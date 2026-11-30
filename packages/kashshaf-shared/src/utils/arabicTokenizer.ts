@@ -5,10 +5,12 @@
  * At display time, we walk the visible text and count Arabic words.
  * Token #N is the Nth Arabic word encountered.
  *
- * IMPORTANT: Token counting must match Python's preprocessing pipeline.
- * The Python tokenizer applies: strip_punct, strip_latin, strip_digits,
- * normalize_unicode before CAMeL tokenization. Here we  skip the same
- * characters when counting tokens for display highlighting to match.
+ * IMPORTANT: Token counting must match the pipeline that tagged the corpus
+ * (5.0.0 and later). There a word is a run of Arabic letters: punctuation,
+ * digits, Latin letters and anything else end it, a vowel mark belongs to the
+ * word it stands in, and a run of tatweel with no letter is not a word. The
+ * pipeline checks these rules against its own tokenizer on every page before
+ * tagging (`tools/tokeniser-agreement-canonical.py` there).
  */
 
 // Arabic Unicode ranges
@@ -22,7 +24,7 @@ const ARABIC_LETTER_RANGES = [
 const TASHKIL_RANGE = [0x064B, 0x065F];
 const SUPERSCRIPT_ALEF = 0x0670;
 
-// Punctuation symbols that Python strips (must match process_batch.py)
+// Punctuation (must match the pipeline's process_batch.py)
 const PUNCT_SYMBOLS = new Set([
   // Common punctuation
   '.', ',', '،', ':', ';', '!', '?', '؟', '؛', '«', '»', '"', '"', "'", "'",
@@ -67,10 +69,11 @@ function isDigit(char: string): boolean {
 }
 
 /**
- * Check if character should be skipped during token counting.
- * This matches Python's strip_punct, strip_latin, strip_digits.
+ * Punctuation, a Latin letter or a digit: never part of a word. What matters
+ * is the members inside the Arabic block (، ؛ ؟ ۔ and the Arabic digits),
+ * since nothing outside it is a letter of a word anyway.
  */
-function shouldSkipForTokenCounting(char: string): boolean {
+function endsAWord(char: string): boolean {
   if (PUNCT_SYMBOLS.has(char)) return true;
   if (isLatinLetter(char)) return true;
   if (isDigit(char)) return true;
@@ -99,12 +102,15 @@ export function isArabicChar(char: string): boolean {
   return isArabicLetter(char) || isTashkil(char);
 }
 
+const TATWEEL = '\u0640';
+
 /**
  * Build a mapping from character position to token index.
  *
- * IMPORTANT: Token counting must match Python's preprocessing pipeline.
- * Python strips punctuation, Latin letters, and digits BEFORE tokenizing.
- * We must count tokens the same way, but map display characters to those tokens.
+ * A word is a run of Arabic letters; a vowel mark neither begins nor ends one;
+ * anything else ends it, punctuation, digits and Latin letters included
+ * (`كتا.ب` is two words). A run with no letter but tatweel is no word, and its
+ * characters belong to no token.
  *
  * @param text - The display text (after HTML stripping)
  * @returns Array where each element is the token index for that character, or null for non-Arabic
@@ -112,32 +118,34 @@ export function isArabicChar(char: string): boolean {
 export function buildCharToTokenMap(text: string): (number | null)[] {
   const charToToken: (number | null)[] = new Array(text.length);
   let currentTokenIdx = 0;
-  let inWord = false;
+  let runStart = -1;      // where the run being read began, -1 outside a run
+  let hasLetter = false;  // the run holds a letter other than tatweel
+
+  const endRun = (end: number) => {
+    if (runStart === -1) return;
+    if (hasLetter) {
+      currentTokenIdx++;
+    } else {
+      for (let j = runStart; j < end; j++) charToToken[j] = null;
+    }
+    runStart = -1;
+    hasLetter = false;
+  };
 
   for (let i = 0; i < text.length; i++) {
     const char = text[i];
-
-    // Skip characters that Python strips (they don't affect token counting)
-    if (shouldSkipForTokenCounting(char)) {
-      charToToken[i] = null;
-      // Note: we do NOT end the word here because these chars are stripped,
-      // not treated as word boundaries. The word continues through them.
-      continue;
-    }
-
-    if (isArabicLetter(char) || isTashkil(char)) {
+    if (isTashkil(char)) {
+      charToToken[i] = runStart === -1 ? null : currentTokenIdx;
+    } else if (isArabicLetter(char) && !endsAWord(char)) {
+      if (runStart === -1) runStart = i;
+      if (char !== TATWEEL) hasLetter = true;
       charToToken[i] = currentTokenIdx;
-      inWord = true;
     } else {
-      // Non-Arabic, non-skipped character (whitespace, newlines, etc.)
-      // This is a true word boundary
+      endRun(i);
       charToToken[i] = null;
-      if (inWord) {
-        currentTokenIdx++;
-        inWord = false;
-      }
     }
   }
+  endRun(text.length);
 
   return charToToken;
 }

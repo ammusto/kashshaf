@@ -3,13 +3,13 @@
 //! or stale sidecar must fall back cleanly, and a search must return the same
 //! hits either way.
 //!
-//! Gated on `KASHSHAF_SAMPLE_DIR` (a directory with `corpus.db` schema 4,
-//! `tantivy_index_compound_root/`, and `triples.bin` written by
-//! `kashshaf-data-clean/build_triples_sidecar.py`); skipped without it.
+//! Gated on `KASHSHAF_SAMPLE_DIR` (a directory with `corpus.db` schema 5,
+//! `tantivy_index/`, and `triples.bin` written by
+//! the pipeline's `build_triples_sidecar.py`); skipped without it.
 //!
 //! ```text
-//! python build_triples_sidecar.py --data-dir data/sample-mini --check
-//! KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-clean/data/sample-mini" \
+//! python tools/build-sample.py data/sample-5.0   (in the pipeline; writes triples.bin too)
+//! KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-pipeline/data/sample-5.0/data/build/5.0.0" \
 //!     cargo test --release --test triples_sidecar -- --nocapture
 //! ```
 
@@ -270,7 +270,7 @@ fn searches_return_the_same_hits_either_way() {
         eprintln!("KASHSHAF_SAMPLE_DIR not set: skipped");
         return;
     };
-    let index = sample.join("tantivy_index_compound_root");
+    let index = sample.join("tantivy_index");
     if !index.is_dir() {
         eprintln!("{:?} missing: skipped", index);
         return;
@@ -316,8 +316,8 @@ fn searches_return_the_same_hits_either_way() {
         assert_eq!(keys_of(&a), keys_of(&b), "wildcard {:?}: rows or highlights", query);
         compared += 1;
     }
-    let t1 = SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false };
-    let t2 = SearchTerm { query: "قال".into(), mode: SearchMode::Lemma, clitics: false };
+    let t1 = SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false, readings: Default::default() };
+    let t2 = SearchTerm { query: "قال".into(), mode: SearchMode::Lemma, clitics: false, readings: Default::default() };
     let a = sql.proximity_search(&t1, &t2, 10, &f, 50, 0).expect("sql proximity");
     let b = side.proximity_search(&t1, &t2, 10, &f, 50, 0).expect("sidecar proximity");
     assert_eq!(a.total_hits, b.total_hits, "proximity total_hits");

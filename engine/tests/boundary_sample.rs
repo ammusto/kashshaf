@@ -1,11 +1,11 @@
 //! Matches across page breaks, end to end on the sample corpus.
 //!
 //! Gated on `KASHSHAF_SAMPLE_DIR` — a directory holding `corpus.db`,
-//! `tantivy_index_compound_root/` and `boundary_index/` (built by
+//! `tantivy_index/` and `boundary_index/` (built by
 //! `build_boundary_index.py --data-dir data/sample`). Without it every test
 //! passes vacuously.
 //!
-//!     KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data/data/sample" cargo test --release --test boundary_sample
+//!     KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-pipeline/data/sample-5.0/data/build/5.0.0" cargo test --release --test boundary_sample
 
 use kashshaf_engine::{EngineConfig, PageKey, SearchEngine, SearchFilters, SearchMode, SearchResult, SearchTerm, TokenCache};
 use std::collections::{HashMap, HashSet};
@@ -28,7 +28,7 @@ fn open() -> Option<Sample> {
     let db = dir.join("corpus.db");
     let mut config = EngineConfig::default();
     config.exact_counts = true;
-    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index_compound_root"), Some(&db), config).expect("open sample engine");
+    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index"), Some(&db), config).expect("open sample engine");
     let cache = Arc::new(TokenCache::new(db.clone(), 100_000).expect("token cache"));
     engine.set_token_cache(cache.clone());
     let conn = rusqlite::Connection::open(&db).expect("sqlite");
@@ -47,7 +47,7 @@ fn surfaces(s: &Sample, key: PageKey) -> Vec<String> {
 }
 
 fn term(q: &str) -> SearchTerm {
-    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false }
+    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false, readings: Default::default() }
 }
 
 fn one_book(id: u64) -> SearchFilters {

@@ -1,14 +1,14 @@
 //! `TokenCache::book_pages` / `resolve_pages` against the per-page path.
 //!
-//! The bulk path exists to make a whole book affordable (Lab spec §8); it is
+//! The bulk path exists to make a whole book affordable; it is
 //! only usable if it returns exactly what the per-page path returns, in
 //! reading order, for every page. That is what these check.
 //!
-//! Gated on `KASHSHAF_SAMPLE_DIR` (a directory with `corpus.db`, schema 3 or
+//! Gated on `KASHSHAF_SAMPLE_DIR` (a directory with `corpus.db`, schema 5 or
 //! 4); skipped without it.
 //!
 //! ```text
-//! KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-clean/data/sample-mini" \
+//! KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-pipeline/data/sample-5.0/data/build/5.0.0" \
 //!     cargo test --release --test book_pages -- --nocapture
 //! ```
 

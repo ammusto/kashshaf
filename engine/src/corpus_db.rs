@@ -10,8 +10,28 @@ use std::path::Path;
 /// * 2 — `parts` column in `metadata.db` (no change to `corpus.db` reads)
 /// * 3 — `page_tokens.encoding`, `WITHOUT ROWID`, `token_codec`, root index
 /// * 4 — `triples` table + `token_definitions.triple_id` (compound index)
-pub const MIN_SUPPORTED_DB_SCHEMA: i64 = 1;
-pub const MAX_SUPPORTED_DB_SCHEMA: i64 = 4;
+/// * 5 — `sources` and `token_definitions.source_id` (where a token's analysis came from);
+///   read the same way as 4. Corpus 5.0.0 also adds `triple_alts`, which is optional.
+pub const MIN_SUPPORTED_DB_SCHEMA: i64 = 5;
+pub const MAX_SUPPORTED_DB_SCHEMA: i64 = 5;
+
+/// The oldest corpus this engine reads. From 5.0.0 punctuation, digits and
+/// Latin letters end a word, years are signed and authors are persons; an
+/// earlier corpus would have its highlights on the wrong words.
+pub const MIN_SUPPORTED_CORPUS_MAJOR: u64 = 5;
+
+/// The major number of a corpus version (`5` of `5.0.0` or `v5.1`), if it has one.
+pub fn corpus_major(version: &str) -> Option<u64> {
+    let v = version.trim();
+    let v = v.strip_prefix('v').or_else(|| v.strip_prefix('V')).unwrap_or(v);
+    let digits: String = v.chars().take_while(|c| c.is_ascii_digit()).collect();
+    digits.parse().ok()
+}
+
+/// True when a corpus of this version is one this engine reads.
+pub fn corpus_version_supported(version: &str) -> bool {
+    corpus_major(version).map_or(false, |m| m >= MIN_SUPPORTED_CORPUS_MAJOR)
+}
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DbInfo {
@@ -50,10 +70,28 @@ pub fn read_db_info_conn(conn: &Connection) -> Result<Option<DbInfo>> {
     }))
 }
 
-/// Refuse to open a `corpus.db` whose schema this build cannot read.
-/// Returns the `DbInfo` (or `None` for a legacy database without one).
+/// Refuse to open a `corpus.db` this build cannot read: one from before
+/// corpus 5.0.0 (or with no version at all), or with a newer schema.
 pub fn check_corpus_schema_supported(corpus_db: &Path) -> Result<Option<DbInfo>> {
     let info = read_db_info(corpus_db)?;
+    match &info {
+        None => {
+            return Err(anyhow!(
+                "corpus.db has no version: it is from before corpus {}.0.0, which this app requires. \
+                 Re-download the corpus.",
+                MIN_SUPPORTED_CORPUS_MAJOR
+            ))
+        }
+        Some(i) if !corpus_version_supported(&i.corpus_version) => {
+            return Err(anyhow!(
+                "corpus {} is too old for this app, which requires corpus {}.0.0 or later. \
+                 Re-download the corpus.",
+                i.corpus_version,
+                MIN_SUPPORTED_CORPUS_MAJOR
+            ))
+        }
+        Some(_) => {}
+    }
     if let Some(ref i) = info {
         if i.schema_version > MAX_SUPPORTED_DB_SCHEMA {
             return Err(anyhow!(

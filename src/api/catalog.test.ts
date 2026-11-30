@@ -82,3 +82,48 @@ describe('the catalogue', () => {
     expect(urls.some((u) => u.startsWith('https://cdn.kashshaf.com/'))).toBe(false);
   });
 });
+
+/**
+ * The persons of a 5.0.0 corpus: the keyed file `/health.persons` names, the
+ * API's `/persons` when the CDN fails, and nothing, without asking the CDN,
+ * for a server that names no file (a corpus without persons).
+ */
+describe('the persons', () => {
+  const PERSONS = [{ id: 10, name_ar: 'الجاحظ', name_lat_short: 'al-Jāḥiẓ', name_lat_full: null, death_ah: 255, death_uncertain: false }];
+  const KEYED = 'catalog/5.0.0/persons.33774ec4c0d9.json';
+
+  function stub(health: unknown, cdn: number) {
+    urls = [];
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (input: string) => {
+        const url = String(input);
+        urls.push(url);
+        if (url.endsWith('/health')) return new Response(JSON.stringify(health), { status: 200 });
+        if (url.startsWith('https://cdn.kashshaf.com/')) return new Response(cdn === 200 ? JSON.stringify(PERSONS) : 'no', { status: cdn });
+        if (url.endsWith('/persons')) return new Response(JSON.stringify(PERSONS.map((p) => ({ ...p, from: 'api' }))), { status: 200 });
+        return new Response('{}', { status: 404 });
+      })
+    );
+  }
+
+  it('come from the file /health names, and carry no links: the book rows have their person ids', async () => {
+    stub({ corpus_version: '5.0.0', persons: KEYED }, 200);
+    expect(await api().getPersons()).toEqual({ persons: PERSONS, links: [] });
+    expect(urls).toContain(`https://cdn.kashshaf.com/${KEYED}`);
+    expect(urls.some((u) => u.endsWith('/persons'))).toBe(false);
+  });
+
+  it('fall back to /persons when the file cannot be had', async () => {
+    stub({ corpus_version: '5.0.0', persons: KEYED }, 404);
+    expect((await api().getPersons()).persons[0]).toMatchObject({ id: 10, from: 'api' });
+  });
+
+  it('are none, and nothing is fetched, when /health names no file or not a keyed one', async () => {
+    for (const persons of [undefined, '../../evil.json', 'catalog/5.0.0/books.33774ec4c0d9.json']) {
+      stub({ corpus_version: '4.4.0', persons }, 200);
+      expect(await api().getPersons()).toEqual({ persons: [], links: [] });
+      expect(urls.filter((u) => !u.endsWith('/health'))).toEqual([]);
+    }
+  });
+});

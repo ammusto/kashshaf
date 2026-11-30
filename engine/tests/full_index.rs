@@ -1,9 +1,9 @@
 //! Tests that need the full compound index. Gated on `KASHSHAF_FULL_DIR`
-//! (a directory holding `corpus.db` schema 4 and `tantivy_index/`); skipped
+//! (a directory holding `corpus.db` schema 5 and `tantivy_index/`); skipped
 //! otherwise.
 //!
 //! ```text
-//! KASHSHAF_FULL_DIR="D:/DH Projects/kashshaf-data-clean/data/compound-work" cargo test --release --test full_index -- --nocapture
+//! KASHSHAF_FULL_DIR="D:/DH Projects/kashshaf-data-pipeline/data/build/5.0.0" cargo test --release --test full_index -- --nocapture
 //! ```
 
 use kashshaf_engine::{EngineConfig, SearchEngine, SearchFilters, SearchMode, SearchTerm, TokenCache, MAX_VERIFIED_HITS};
@@ -30,8 +30,8 @@ fn inline_allowance_settles_the_first_page() {
         eprintln!("KASHSHAF_FULL_DIR not set: skipped");
         return;
     };
-    let t1 = SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false };
-    let t2 = SearchTerm { query: "عرف".into(), mode: SearchMode::Root, clitics: false };
+    let t1 = SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false, readings: Default::default() };
+    let t2 = SearchTerm { query: "عرف".into(), mode: SearchMode::Root, clitics: false, readings: Default::default() };
     let filters = SearchFilters::default();
     // Warm the postings once (cold-cache disk reads are not the subject).
     let _ = engine.proximity_search(&t1, &t2, 10, &filters, 250, 0).unwrap();

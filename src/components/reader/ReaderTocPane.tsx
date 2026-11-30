@@ -7,8 +7,8 @@ import { clampTocWidth } from '../../hooks/useTocPane';
 /**
  * The contents pane on the right of the reader.
  *
- * The tree itself is `TocTree` from `@kashshaf/shared`, the same component
- * Lab's Read panel draws; this wraps it with what is Kashshaf's: the width
+ * The tree itself is `TocTree` from `@kashshaf/shared`; this wraps it with
+ * what is the reader's: the width
  * dragged from its left border, and what to say when there is nothing to
  * draw — a book with no headings, a corpus or server that cannot serve one.
  */

@@ -18,6 +18,7 @@
 #[doc(hidden)]
 pub mod name_probe;
 
+use crate::alts::{Alternates, Readings};
 use crate::cache::TokenCache;
 use crate::collectors::{AllDocsCollector, ReadingOrderCollector};
 use crate::boundary::{ask_until, AndDocs, BoundaryIndex, CrossHit, CrossStream, Interleave, MatchKind, OrderKey as CrossOrderKey, Pull, ScanSources};
@@ -193,6 +194,11 @@ pub struct SearchTerm {
     /// "any form of either", ~30,000 pages for a pair that shares 13).
     #[serde(default)]
     pub clitics: bool,
+    /// Lemma and root mode: how far into the readings that tied in the
+    /// tagger the term reaches (`alts.rs`). Absent in a request = the stored
+    /// reading only, as every client before 0.9.0 means.
+    #[serde(default)]
+    pub readings: Readings,
 }
 
 /// A proximity search: up to three terms in a chain, each link with its
@@ -273,7 +279,7 @@ pub struct SearchResult {
     pub page_id: u64,
     /// The text's death year from the index's reading-order column. Author,
     /// century and genre are metadata and are not on the row.
-    pub death_ah: Option<u64>,
+    pub death_ah: Option<i64>,
     pub part_label: String,
     pub page_number: String,
     /// A search row: the page's snippet around its first highlight
@@ -661,14 +667,17 @@ pub struct SearchEngine {
     cache: Option<Arc<TokenCache>>,
     /// Matches across page breaks; `None` for a corpus without `boundary_index/`.
     boundary: Option<Arc<BoundaryIndex>>,
+    /// Tied readings (`triple_alts`); `None` for a corpus before 5.0.0.
+    alternates: Option<Arc<Alternates>>,
 }
 
-/// Reading-order key: (death_ah or MAX, text_id, part_index, page_id).
+/// Reading-order key: (the death year's key or `NO_DEATH`, text_id, part_index, page_id).
+/// See `death.rs` for the key: it orders signed years.
 type OrderKey = (u64, u64, u64, u64);
 
 /// Opened fast-field columns of one segment.
 struct SegmentColumns {
-    death: Option<tantivy::columnar::Column<u64>>,
+    death: Option<crate::death::DeathColumn>,
     text: Option<tantivy::columnar::Column<u64>>,
     part: Option<tantivy::columnar::Column<u64>>,
     page: Option<tantivy::columnar::Column<u64>>,
@@ -681,7 +690,7 @@ impl SegmentColumns {
     }
     fn order_key(&self, doc: DocId) -> OrderKey {
         (
-            Self::get(&self.death, doc, u64::MAX),
+            self.death.as_ref().map_or(crate::death::NO_DEATH, |c| c.key(doc)),
             Self::get(&self.text, doc, 0),
             Self::get(&self.part, doc, 0),
             Self::get(&self.page, doc, 0),
@@ -693,7 +702,12 @@ impl SegmentColumns {
 }
 
 fn sort_results_by_reading_order(results: &mut [SearchResult]) {
-    results.sort_by_key(|r| (r.death_ah.unwrap_or(u64::MAX), r.id, r.part_index, r.page_id));
+    results.sort_by_key(|r| (r.death_ah.map_or(crate::death::NO_DEATH, crate::death::death_key), r.id, r.part_index, r.page_id));
+}
+
+/// The stored death year, whichever type the index keeps it in.
+fn death_of(doc: &TantivyDocument, f: Field) -> Option<i64> {
+    doc.get_first(f).and_then(|v| v.as_i64().or_else(|| v.as_u64().map(|x| x as i64)))
 }
 
 fn u64_of(doc: &TantivyDocument, f: Field) -> Option<u64> {
@@ -846,11 +860,20 @@ impl SearchEngine {
             (IndexKind::ThreeField, _) => None,
         };
 
+        let alternates = match (kind, corpus_db) {
+            (IndexKind::Compound, Some(db)) => Alternates::load(db)?.map(Arc::new),
+            _ => None,
+        };
+        if let Some(a) = &alternates {
+            eprintln!("[alternates] {} tied readings", a.len());
+        }
+
         Ok(Self {
             index,
             reader,
             fields,
             kind,
+            alternates,
             walks: WalkCache::with_limits(config.prefix_cache_entries, config.prefix_cache_bytes, config.max_concurrent_walks),
             walk_pages: std::sync::Mutex::new(lru::LruCache::new(std::num::NonZeroUsize::new(WALK_PAGE_MEMO_ENTRIES).unwrap())),
             glob_cache: std::sync::Mutex::new(lru::LruCache::new(std::num::NonZeroUsize::new(GLOB_CACHE_ENTRIES).unwrap())),
@@ -1596,11 +1619,45 @@ impl SearchEngine {
                         v.sort_unstable();
                         v.dedup();
                     }
+                    self.add_readings(&mut v, term.readings, |a, min| match t.lemma_id(w) {
+                        Some(id) => a.triples_reading_lemma(id, min).collect(),
+                        None => Vec::new(),
+                    });
                     v
                 }
-                SearchMode::Root => t.triples_for_root(w),
+                SearchMode::Root => {
+                    let mut v = t.triples_for_root(w);
+                    self.add_readings(&mut v, term.readings, |a, min| match t.root_id(w) {
+                        Some(id) => a.triples_reading_root(id, min).collect(),
+                        None => Vec::new(),
+                    });
+                    v
+                }
             })
             .collect()
+    }
+
+    /// Add to a slot the triples stored under another reading that also read
+    /// as the term's lemma or root, down to the share its level asks for.
+    /// Nothing at `Readings::Stored`, or on a corpus without tied readings.
+    fn add_readings(&self, slot: &mut Vec<u32>, level: Readings, more: impl FnOnce(&Alternates, f32) -> Vec<u32>) {
+        let (Some(alternates), Some(min_share)) = (self.alternates.as_deref(), level.min_share()) else {
+            return;
+        };
+        let extra = more(alternates, min_share);
+        if extra.is_empty() {
+            return;
+        }
+        crate::probe::amount("readings.added", extra.len() as u64);
+        slot.extend(extra);
+        slot.sort_unstable();
+        slot.dedup();
+    }
+
+    /// True when the corpus stores tied readings (5.0.0), so a lemma or root
+    /// term's `readings` level has something to reach.
+    pub fn has_tied_readings(&self) -> bool {
+        self.alternates.is_some()
     }
 
     fn set_query(&self, set: &[u32]) -> Box<dyn Query> {
@@ -1691,7 +1748,10 @@ impl SearchEngine {
                 })
             }
             IndexKind::Compound => {
-                if term.mode == SearchMode::Root && self.config.prefer_root_text {
+                // `root_text` holds the stored root only: a term that reaches
+                // into tied readings goes by its triple set.
+                let stored_only = term.readings == Readings::Stored || self.alternates.is_none();
+                if term.mode == SearchMode::Root && self.config.prefer_root_text && stored_only {
                     if let Some(root_field) = self.fields.root {
                         let words = self.term_words(term);
                         if words.len() == 1 {
@@ -1810,14 +1870,7 @@ impl SearchEngine {
             crate::probe::stage("collect", t);
             return Ok((total, docs));
         }
-        let (total, top) = searcher.search(
-            query,
-            &(
-                Count,
-                TopDocs::with_limit((limit + offset).max(1)).order_by_u64_field("death_ah", tantivy::Order::Asc),
-            ),
-        )?;
-        let addrs: Vec<DocAddress> = top.into_iter().map(|(_, a): (u64, DocAddress)| a).collect();
+        let (total, addrs) = earliest_by_death(searcher, query, (limit + offset).max(1))?;
         let mut keyed: Vec<(OrderKey, DocAddress)> = self.order_keys(searcher, &addrs).into_iter().zip(addrs).collect();
         keyed.sort_by_key(|(k, _)| *k);
         Ok((total, keyed.into_iter().skip(offset).take(limit).map(|(_, a)| a).collect()))
@@ -1829,11 +1882,7 @@ impl SearchEngine {
             let (total, docs) = searcher.search(query, &ReadingOrderCollector { offset: 0, limit: cap })?;
             return Ok((total, docs));
         }
-        let (total, top) = searcher.search(
-            query,
-            &(Count, TopDocs::with_limit(cap.max(1)).order_by_u64_field("death_ah", tantivy::Order::Asc)),
-        )?;
-        let addrs: Vec<DocAddress> = top.into_iter().map(|(_, a): (u64, DocAddress)| a).collect();
+        let (total, addrs) = earliest_by_death(searcher, query, cap.max(1))?;
         let mut keyed: Vec<(OrderKey, DocAddress)> = self.order_keys(searcher, &addrs).into_iter().zip(addrs).collect();
         keyed.sort_by_key(|(k, _)| *k);
         Ok((total, keyed.into_iter().map(|(_, a)| a).collect()))
@@ -1869,7 +1918,7 @@ impl SearchEngine {
             id: u64_of(doc, f.text_id).unwrap_or(0),
             part_index: u64_of(doc, f.part_index).unwrap_or(0),
             page_id: u64_of(doc, f.page_id).unwrap_or(0),
-            death_ah: u64_of(doc, f.death_ah),
+            death_ah: death_of(doc, f.death_ah),
             part_label: str_of(doc, f.part_label),
             page_number: str_of(doc, f.page_number),
             body: str_of(doc, f.body),
@@ -1973,13 +2022,12 @@ impl SearchEngine {
     // ------------------------------------------------------------------
 
     /// Every page a phrase occurs on with up to `slop` positions of leniency
-    /// between its words, unscored and unpaginated, with the exact count —
-    /// Kashshaf Lab's whole-passage fallback (its spec §4.3, amendment 1.4).
+    /// between its words, unscored and unpaginated, with the exact count.
     /// A single word is a term query; a compound-index phrase too wide for
     /// the positional path is refused rather than approximated.
     pub fn phrase_hits(&self, query: &str, mode: SearchMode, slop: u32, filters: &SearchFilters) -> Result<(Vec<(u64, u64, u64)>, usize)> {
         let searcher = self.reader.searcher();
-        let term = SearchTerm { query: query.to_string(), mode, clitics: false };
+        let term = SearchTerm { query: query.to_string(), mode, clitics: false, readings: Default::default() };
         let plan = self.build_term_plan_slop(&term, slop)?;
         if plan.verify.is_some() {
             return Err(anyhow::anyhow!("phrase too wide for a slop search"));
@@ -1992,7 +2040,7 @@ impl SearchEngine {
     /// Enumerate every matching page hit for a query, unscored and unpaginated.
     pub fn collect_all_hits(&self, query: &str, mode: SearchMode, filters: &SearchFilters) -> Result<(Vec<(u64, u64, u64)>, usize)> {
         let searcher = self.reader.searcher();
-        let term = SearchTerm { query: query.to_string(), mode, clitics: false };
+        let term = SearchTerm { query: query.to_string(), mode, clitics: false, readings: Default::default() };
         let text_query = self.build_term_query(&term)?;
         let final_query = self.with_filters(text_query, filters);
         let (triples, count_total) = searcher.search(&*final_query, &(AllDocsCollector, Count))?;
@@ -2000,8 +2048,22 @@ impl SearchEngine {
     }
 
     pub fn search(&self, query: &str, mode: SearchMode, filters: &SearchFilters, limit: usize, offset: usize) -> Result<SearchResults> {
+        self.search_reading(query, mode, Readings::Stored, filters, limit, offset)
+    }
+
+    /// [`Self::search`] with the term's readings level (lemma and root; a
+    /// surface term has no other readings and ignores it).
+    pub fn search_reading(
+        &self,
+        query: &str,
+        mode: SearchMode,
+        readings: Readings,
+        filters: &SearchFilters,
+        limit: usize,
+        offset: usize,
+    ) -> Result<SearchResults> {
         let start = std::time::Instant::now();
-        let term = SearchTerm { query: query.to_string(), mode, clitics: false };
+        let term = SearchTerm { query: query.to_string(), mode, clitics: false, readings };
         let mut r = self.combined_search(std::slice::from_ref(&term), &[], filters, limit, offset)?;
         r.query = query.to_string();
         r.mode = mode;
@@ -2012,8 +2074,8 @@ impl SearchEngine {
     /// Every page of one book as `(part_index, page_id, part_label,
     /// page_number)`, in reading order.
     ///
-    /// The printed numbers live only in the index, and Kashshaf Lab shows
-    /// them on every page label (its spec 1.5 C1), so it needs all of a
+    /// The printed numbers live only in the index, and the reader shows
+    /// them on every page label, so it needs all of a
     /// book's at once. One term query and one stored-field read per page:
     /// about 130 ms for the largest book in the corpus, against seconds for
     /// a `get_page` loop, which also decompresses each page's body.
@@ -2145,7 +2207,7 @@ impl SearchEngine {
     }
 
     pub fn get_match_positions(&self, id: u64, part_index: u64, page_id: u64, query: &str, mode: SearchMode) -> Result<Vec<u32>> {
-        let term = SearchTerm { query: query.to_string(), mode, clitics: false };
+        let term = SearchTerm { query: query.to_string(), mode, clitics: false, readings: Default::default() };
         let cap = self.config.page_highlight_cap;
         match self.kind {
             IndexKind::Compound => {
@@ -2982,7 +3044,7 @@ impl SearchEngine {
     fn name_retrieval_sets(&self, patterns: &[String]) -> Vec<Sets> {
         let mut groups: Vec<(Vec<String>, Sets)> = Vec::new();
         for p in crate::names::minimal_patterns(patterns) {
-            let term = SearchTerm { query: p.clone(), mode: SearchMode::Surface, clitics: false };
+            let term = SearchTerm { query: p.clone(), mode: SearchMode::Surface, clitics: false, readings: Default::default() };
             let w = self.term_words(&term);
             if w.is_empty() {
                 continue;
@@ -3048,7 +3110,7 @@ impl SearchEngine {
                 }
                 IndexKind::ThreeField => {
                     for pattern in crate::names::minimal_patterns(patterns) {
-                        let term = SearchTerm { query: pattern, mode: SearchMode::Surface, clitics: false };
+                        let term = SearchTerm { query: pattern, mode: SearchMode::Surface, clitics: false, readings: Default::default() };
                         if self.term_words(&term).is_empty() {
                             continue;
                         }
@@ -3059,7 +3121,7 @@ impl SearchEngine {
                 }
             }
             for pattern in patterns {
-                let term = SearchTerm { query: pattern.clone(), mode: SearchMode::Surface, clitics: false };
+                let term = SearchTerm { query: pattern.clone(), mode: SearchMode::Surface, clitics: false, readings: Default::default() };
                 if self.term_words(&term).is_empty() {
                     continue;
                 }
@@ -3220,7 +3282,7 @@ impl SearchEngine {
                 let key = PageKey::new(id, part_index, page_id);
                 let sets: Vec<Sets> = patterns
                     .iter()
-                    .map(|p| self.highlight_sets(&SearchTerm { query: p.clone(), mode: SearchMode::Surface, clitics: false }))
+                    .map(|p| self.highlight_sets(&SearchTerm { query: p.clone(), mode: SearchMode::Surface, clitics: false, readings: Default::default() }))
                     .collect();
                 let mut m = self.forward_highlights(&[key], &sets, usize::MAX)?;
                 Ok(m.remove(&key).unwrap_or_default())
@@ -3649,10 +3711,32 @@ fn doc_by_order_key(cols: &SegmentColumns, max_doc: DocId, key: OrderKey) -> Opt
     (lo < max_doc && cols.order_key(lo) == key).then_some(lo)
 }
 
+/// The `limit` matches of `query` with the earliest death years, and the count of all
+/// matches. The index keeps the year signed (from corpus 5.0.0) or unsigned.
+fn earliest_by_death(searcher: &Searcher, query: &dyn Query, limit: usize) -> Result<(usize, Vec<DocAddress>)> {
+    let schema = searcher.schema();
+    let signed = schema.get_field("death_ah").map(|f| crate::death::is_signed(schema, f)).unwrap_or(false);
+    if signed {
+        let (total, top) = searcher.search(
+            query,
+            &(Count, TopDocs::with_limit(limit).order_by_fast_field::<i64>("death_ah", tantivy::Order::Asc)),
+        )?;
+        Ok((total, top.into_iter().map(|(_, a): (i64, DocAddress)| a).collect()))
+    } else {
+        let (total, top) = searcher.search(
+            query,
+            &(Count, TopDocs::with_limit(limit).order_by_u64_field("death_ah", tantivy::Order::Asc)),
+        )?;
+        Ok((total, top.into_iter().map(|(_, a): (u64, DocAddress)| a).collect()))
+    }
+}
+
 fn segment_columns(searcher: &Searcher, seg_ord: u32) -> SegmentColumns {
-    let ff = searcher.segment_reader(seg_ord).fast_fields();
+    let seg = searcher.segment_reader(seg_ord);
+    let ff = seg.fast_fields();
+    let schema = searcher.schema();
     SegmentColumns {
-        death: ff.u64("death_ah").ok(),
+        death: schema.get_field("death_ah").ok().and_then(|f| crate::death::DeathColumn::open(seg, schema, f)),
         text: ff.u64("text_id").ok(),
         part: ff.u64("part_index").ok(),
         page: ff.u64("page_id").ok(),
@@ -3684,11 +3768,7 @@ fn page_triples_with(cache: &TokenCache, t: &TripleMaps, keys: &[PageKey]) -> Re
 /// Every match of `query` in reading order (multi-segment fallback: collect
 /// and sort by the reading-order key).
 fn candidates_sorted(searcher: &Searcher, query: &dyn Query) -> Result<(usize, Vec<DocAddress>)> {
-    let (total, top) = searcher.search(
-        query,
-        &(Count, TopDocs::with_limit(usize::MAX.min(10_000_000)).order_by_u64_field("death_ah", tantivy::Order::Asc)),
-    )?;
-    let addrs: Vec<DocAddress> = top.into_iter().map(|(_, a): (u64, DocAddress)| a).collect();
+    let (total, addrs) = earliest_by_death(searcher, query, usize::MAX.min(10_000_000))?;
     let mut cols: HashMap<u32, SegmentColumns> = HashMap::new();
     let mut keyed: Vec<(OrderKey, DocAddress)> = addrs
         .into_iter()
@@ -3882,7 +3962,9 @@ fn phrase_positions_from_starts(starts: &[u32], n: u32, cap: usize) -> Vec<u32> 
 fn verify_reading_order(searcher: &Searcher) -> Result<bool> {
     for seg in searcher.segment_readers() {
         let ff = seg.fast_fields();
-        let death = ff.u64("death_ah")?;
+        let schema = searcher.schema();
+        let death = crate::death::DeathColumn::open(seg, schema, schema.get_field("death_ah")?)
+            .ok_or_else(|| anyhow::anyhow!("the index has no readable death_ah column"))?;
         let text = ff.u64("text_id")?;
         let part = ff.u64("part_index")?;
         let page = ff.u64("page_id")?;
@@ -3892,7 +3974,7 @@ fn verify_reading_order(searcher: &Searcher) -> Result<bool> {
                 continue;
             }
             let key: OrderKey = (
-                death.first(doc).unwrap_or(u64::MAX),
+                death.key(doc),
                 text.first(doc).unwrap_or(0),
                 part.first(doc).unwrap_or(0),
                 page.first(doc).unwrap_or(0),

@@ -19,7 +19,9 @@ export function normalizeProximityQuery(raw: unknown): ProximitySearchQuery | nu
     const query = typeof t.query === 'string' ? t.query : typeof t.term === 'string' ? t.term : '';
     const mode = t.mode ?? t.field;
     if (!query.trim()) return null;
-    return { query, mode: mode === 'lemma' || mode === 'root' ? mode : 'surface' };
+    const kept: ProximityTerm = { query, mode: mode === 'lemma' || mode === 'root' ? mode : 'surface' };
+    if (kept.mode !== 'surface' && (t.readings === 'likely' || t.readings === 'every')) kept.readings = t.readings;
+    return kept;
   };
   if (Array.isArray(r.terms)) {
     const terms = r.terms.map(term).filter((t): t is ProximityTerm => t !== null);

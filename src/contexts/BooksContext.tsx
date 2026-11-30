@@ -1,7 +1,7 @@
 import { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
 import type { BookMetadata } from '../types';
 import type { SearchAPI } from '../api';
-import { fetchFullBook, isLightRow } from '../utils/catalog';
+import { buildCatalogue, fetchFullBook, isLightRow, keyedAs, type AuthorEntry } from '../utils/catalog';
 
 interface BooksContextValue {
   /** All books loaded at startup */
@@ -12,6 +12,13 @@ interface BooksContextValue {
   authors: [number, string][];
   /** Map of author ID to author name for O(1) lookups */
   authorsMap: Map<number, string>;
+  /**
+   * The authors with their romanized names, their own years and the text a
+   * typed query is matched against. In a 5.0.0 corpus the ids here, in
+   * `authors` and on `book.author_id` are person ids (`authorsByPerson`).
+   */
+  authorEntries: Map<number, AuthorEntry>;
+  authorsByPerson: boolean;
   /** All genres as [id, name] pairs */
   genres: [number, string][];
   /** Map of genre ID to genre name for O(1) lookups */
@@ -38,6 +45,8 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
   const [books, setBooks] = useState<BookMetadata[]>([]);
   const [authors, setAuthors] = useState<[number, string][]>([]);
   const [genres, setGenres] = useState<[number, string][]>([]);
+  const [authorEntries, setAuthorEntries] = useState<Map<number, AuthorEntry>>(new Map());
+  const [authorsByPerson, setAuthorsByPerson] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,17 +55,26 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
     try {
       setLoading(true);
       console.log('[BooksContext] Loading metadata from API...');
-      const [booksData, authorsData, genresData] = await Promise.all([
+      const [booksData, authorsData, genresData, personsData] = await Promise.all([
         api.getAllBooks(),
         api.getAuthors(),
         api.getGenres(),
+        // Persons are an addition: a corpus without them, or a failure to
+        // fetch them, leaves the catalogue keyed by author id as before.
+        (api.getPersons?.() ?? Promise.resolve({ persons: [], links: [] })).catch((err) => {
+          console.warn('[BooksContext] persons unavailable:', err);
+          return { persons: [], links: [] };
+        }),
       ]);
       // The light catalogue (online) is in-corpus only and carries no
       // in_corpus field; the desktop's full rows carry it and may say false.
       const inCorpusBooks = booksData.filter(book => book.in_corpus !== false);
       console.log(`[BooksContext] Loaded ${booksData.length} total books (${inCorpusBooks.length} in corpus), ${authorsData.length} authors, ${genresData.length} genres`);
-      setBooks(inCorpusBooks);
-      setAuthors(authorsData);
+      const catalogue = buildCatalogue(inCorpusBooks, authorsData, personsData.persons, personsData.links);
+      setBooks(catalogue.books);
+      setAuthors(catalogue.authors);
+      setAuthorEntries(catalogue.entries);
+      setAuthorsByPerson(catalogue.byPerson);
       setGenres(genresData);
       setError(null);
     } catch (err) {
@@ -104,6 +122,8 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
     booksMap,
     authors,
     authorsMap,
+    authorEntries,
+    authorsByPerson,
     genres,
     genresMap,
     loading,
@@ -144,7 +164,8 @@ export function useFullBook(book: BookMetadata | null | undefined): BookMetadata
     let cancelled = false;
     fetchFullBook(api, book)
       .then((row) => {
-        if (!cancelled && row) setFull(row);
+        // The fetched row has the source's author id: keep the catalogue's key.
+        if (!cancelled && row) setFull(keyedAs(book, row));
       })
       .catch((err) => console.warn('book detail failed:', err));
     return () => {

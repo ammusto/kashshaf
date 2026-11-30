@@ -1,4 +1,5 @@
 import type { ProximitySearchQuery } from '../../types/search';
+import { readingsToSend } from '../../types/search';
 import { PROXIMITY_MAX_PAGE_TERMS, PROXIMITY_MAX_TERMS } from '../../types/search';
 import { ProximityInputRow, type ProximityInput } from './ProximityInputRow';
 import { AddRowButton } from './AddRowButton';
@@ -81,10 +82,10 @@ export function ProximitySearchPanel({ onSearch, onClearForm, loading, showToast
       }
     }
     onSearch({
-      terms: proximityTerms.map((t) => ({ query: t.term.trim(), mode: t.field })),
+      terms: proximityTerms.map((t) => ({ query: t.term.trim(), mode: t.field, ...readingsToSend(t.field, t.readings) })),
       distances: proximityDistances.map(clampDistance),
       ordered: proximityOrdered,
-      pageTerms: proximityPageTerms.filter((t) => t.term.trim()).map((t) => ({ query: t.term.trim(), mode: t.field })),
+      pageTerms: proximityPageTerms.filter((t) => t.term.trim()).map((t) => ({ query: t.term.trim(), mode: t.field, ...readingsToSend(t.field, t.readings) })),
     });
   };
 

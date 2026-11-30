@@ -1,5 +1,6 @@
 import { Fragment, useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { formatYear } from '../../utils/years';
 
 // Check if a character is Arabic
 function isArabic(char: string): boolean {
@@ -75,7 +76,9 @@ export function TooltipContent({ position, width = 200, large = false, ...props 
   useEffect(() => {
     const tooltipWidth = width;
     const rowHeight = large ? 36 : 28;
-    const tooltipHeight = props.rows ? props.rows.length * rowHeight + (large ? 32 : 24) : 80;
+    // Text of any length: the height it was laid out at (the effect runs after
+    // the tooltip is in the page), so a long one sits clear of its trigger.
+    const tooltipHeight = props.rows ? props.rows.length * rowHeight + (large ? 32 : 24) : tooltipRef.current?.offsetHeight || 80;
     const padding = 8;
 
     // Calculate horizontal position (centered on trigger)
@@ -252,7 +255,8 @@ export function MetadataTooltip({
   book: {
     title?: string;
     author_id?: number;
-    death_ah?: number;
+    death_ah?: number | null;
+    death_uncertain?: boolean;
     corpus?: string;
   };
   position: { x: number; y: number };
@@ -265,7 +269,8 @@ export function MetadataTooltip({
   const rows: TooltipRow[] = [
     { label: 'Title', value: book.title, parseArabic: true },
     { label: 'Author', value: authorName, parseArabic: true },
-    { label: 'Death', value: book.death_ah ? String(book.death_ah) : undefined },
+    // The card gives the bare year, as it always has; only a year before the Hijra needs saying.
+    { label: 'Death', value: formatYear(book.death_ah, book.death_uncertain).replace(/ AH$/, '') || undefined },
     { label: 'Corpus', value: corpusSourceName(book.corpus) },
   ];
 

@@ -2180,7 +2180,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf"
-version = "0.8.7"
+version = "0.9.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2208,7 +2208,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf-api"
-version = "0.8.7"
+version = "0.9.0"
 dependencies = [
  "anyhow",
  "axum",
@@ -2230,7 +2230,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf-common"
-version = "0.8.7"
+version = "0.9.0"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2248,7 +2248,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf-engine"
-version = "0.8.7"
+version = "0.9.0"
 dependencies = [
  "anyhow",
  "lru",
@@ -2259,6 +2259,17 @@ dependencies = [
  "tantivy",
  "windows-sys 0.59.0",
  "zstd",
+]
+
+[[package]]
+name = "kashshaf-mcp"
+version = "0.9.0"
+dependencies = [
+ "anyhow",
+ "dirs 5.0.1",
+ "kashshaf-engine",
+ "rusqlite",
+ "serde_json",
 ]
 
 [[package]]

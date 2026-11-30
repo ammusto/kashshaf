@@ -4,7 +4,7 @@
  * Uses Tauri commands to access local corpus data.
  */
 
-import type { SearchAPI, CombinedSearchQuery, SearchTerm, NameSearchForm, PageBundle, PageBundleRequest, BookExportFields } from './index';
+import type { SearchAPI, CombinedSearchQuery, SearchTerm, NameSearchForm, PageBundle, PageBundleRequest, BookExportFields, PersonsData } from './index';
 import type { ProximitySearchQuery } from '../types/search';
 import type {
   SearchMode,
@@ -172,6 +172,11 @@ export class OfflineAPI implements SearchAPI {
 
   async getGenres(): Promise<[number, string][]> {
     return tauri.getGenres();
+  }
+
+  async getPersons(): Promise<PersonsData> {
+    const [persons, links] = await Promise.all([tauri.getPersons(), tauri.getBookPersons()]);
+    return { persons, links };
   }
 }
 

@@ -7,6 +7,7 @@
 
 import type { SearchAPI, CombinedSearchQuery, SearchTerm, NameSearchForm, BookExportFields } from './index';
 import type { ProximitySearchQuery, ProximityTerm } from '../types/search';
+import { readingsToSend } from '../types/search';
 import type {
   SearchMode,
   SearchFilters,
@@ -26,7 +27,8 @@ import { buildCombinedRequest } from '../utils/combinedRequest';
 import { getApiBaseUrl } from '../utils/platform';
 import { noteRateLimited, retryAfterMs, waitIfThrottled } from './rateLimit';
 import { expandDisplayPatterns } from '../utils/namePatterns';
-import type { PageBundle, PageBundleRequest } from './index';
+import type { PageBundle, PageBundleRequest, PersonsData } from './index';
+import type { Person } from '@kashshaf/shared';
 
 // VITE_API_URL at build time points a web build at another server, as the
 // rate-limit test does with a local API.
@@ -38,6 +40,8 @@ export function catalogUrl(corpusVersion: string): string {
 }
 /** `/health.catalog`: the catalogue named by metadata.db's hash. */
 const KEYED_CATALOG = /^catalog\/[A-Za-z0-9._-]+\/books\.[0-9a-f]{12}\.json$/;
+/** `/health.persons`: the persons of that catalogue (corpus 5.0.0), under the same key. */
+const KEYED_PERSONS = /^catalog\/[A-Za-z0-9._-]+\/persons\.[0-9a-f]{12}\.json$/;
 
 /** How many times a rate-limited request is sent again before giving up. */
 const RATE_LIMIT_RETRIES = 3;
@@ -170,7 +174,7 @@ export class OnlineAPI implements SearchAPI {
     limit: number,
     offset: number
   ): Promise<SearchResults> {
-    const clean = (t: ProximityTerm) => ({ query: stripPunctuation(t.query), mode: t.mode });
+    const clean = (t: ProximityTerm) => ({ query: stripPunctuation(t.query), mode: t.mode, ...readingsToSend(t.mode, t.readings) });
     return fetchAPI<SearchResults>('/search/proximity', {
       method: 'POST',
       body: JSON.stringify({
@@ -293,11 +297,13 @@ export class OnlineAPI implements SearchAPI {
       params.append('q', t.query);
       params.append('mode', t.mode);
       params.append('clitics', t.clitics ? '1' : '0');
+      params.append('readings', t.readings ?? 'stored');
     }
     for (const t of request.pageTerms ?? []) {
       params.append('and_q', t.query);
       params.append('and_mode', t.mode);
       params.append('and_clitics', t.clitics ? '1' : '0');
+      params.append('and_readings', t.readings ?? 'stored');
     }
     for (const n of request.namePatterns ?? []) params.append('name', n);
 
@@ -503,6 +509,37 @@ export class OnlineAPI implements SearchAPI {
 
   async getGenres(): Promise<[number, string][]> {
     return fetchAPI<[number, string][]>('/genres');
+  }
+
+  /**
+   * The persons of a 5.0.0 corpus: the immutable file `/health.persons`
+   * names on the CDN, or the API's `/persons` when that cannot be had. A
+   * server that names no file has a corpus without persons. The book rows
+   * of the catalogue carry their own person ids, so there are no links.
+   */
+  async getPersons(): Promise<PersonsData> {
+    const none: PersonsData = { persons: [], links: [] };
+    let named: string | undefined;
+    try {
+      named = (await fetchAPI<{ persons?: string }>('/health')).persons;
+    } catch {
+      return none;
+    }
+    if (!named || !KEYED_PERSONS.test(named)) return none;
+    try {
+      const res = await fetch(`${CDN_URL}/${named}`, { headers: { accept: 'application/json' } });
+      if (res.ok) {
+        const rows = (await res.json()) as unknown;
+        if (Array.isArray(rows)) return { persons: rows as Person[], links: [] };
+      }
+    } catch (err) {
+      console.warn('persons from the CDN unavailable, using the API:', err);
+    }
+    try {
+      return { persons: await fetchAPI<Person[]>('/persons'), links: [] };
+    } catch {
+      return none;
+    }
   }
 }
 

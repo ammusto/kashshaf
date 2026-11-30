@@ -8,7 +8,7 @@
 use crate::blob::{decode_blob, BlobCodec};
 use crate::corpus_db::page_tokens_has_encoding;
 use crate::normalize::normalize_arabic;
-use crate::tokens::{PageKey, Token, TokenClitic, TokenField};
+use crate::tokens::{AltReading, PageKey, Token, TokenClitic, TokenField};
 use anyhow::{Context, Result};
 use lru::LruCache;
 use rusqlite::Connection;
@@ -16,6 +16,9 @@ use std::collections::HashMap;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
+
+/// Definition id -> the readings that tied with its stored one, likeliest first.
+type DefAlts = HashMap<u32, Arc<Vec<AltReading>>>;
 
 struct LookupTables {
     roots: HashMap<i64, String>,
@@ -32,6 +35,8 @@ pub struct TokenCache {
     lookups: LookupTables,
     codec: Option<BlobCodec>,
     has_encoding_column: bool,
+    /// Tied readings by definition (corpus 5.0.0); empty for a corpus without them.
+    def_alts: DefAlts,
 }
 
 /// Parallel arrays of a fetched page blob.
@@ -72,6 +77,10 @@ impl TokenCache {
         let lookups = Self::load_lookup_tables(&conn)?;
         let codec = BlobCodec::load(&conn).context("loading token_codec")?;
         let has_encoding_column = page_tokens_has_encoding(&conn)?;
+        let def_alts = Self::load_def_alts(&conn, &lookups).context("loading triple_alts")?;
+        if !def_alts.is_empty() {
+            eprintln!("[corpus.db] tied readings for {} definitions", def_alts.len());
+        }
         if let Some(c) = &codec {
             eprintln!(
                 "[corpus.db] token codec loaded: {} ranked definitions",
@@ -85,7 +94,59 @@ impl TokenCache {
             lookups,
             codec,
             has_encoding_column,
+            def_alts,
         })
+    }
+
+    /// The tied readings of every definition that has any, from `triple_alts`
+    /// through the definition's triple. A corpus before 5.0.0 has no such
+    /// table and the map is empty.
+    fn load_def_alts(conn: &Connection, lookups: &LookupTables) -> Result<DefAlts> {
+        let has = |sql: &str| conn.query_row(sql, [], |_| Ok(true)).unwrap_or(false);
+        if !has("SELECT 1 FROM sqlite_master WHERE type='table' AND name='triple_alts'")
+            || !has("SELECT 1 FROM pragma_table_info('token_definitions') WHERE name='triple_id'")
+        {
+            return Ok(HashMap::new());
+        }
+        // By triple first: a triple's readings are shared by all its definitions.
+        let mut by_triple: HashMap<i64, Vec<AltReading>> = HashMap::new();
+        {
+            let mut stmt = conn.prepare("SELECT triple_id, lemma_id, root_id, share FROM triple_alts")?;
+            let rows = stmt.query_map([], |r| {
+                Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?, r.get::<_, Option<i64>>(2)?, r.get::<_, f64>(3)?))
+            })?;
+            for row in rows {
+                let (triple, lemma_id, root_id, share) = row?;
+                let Some(lemma) = lookups.lemmas.get(&lemma_id) else { continue };
+                by_triple.entry(triple).or_default().push(AltReading {
+                    lemma: lemma.clone(),
+                    root: root_id.and_then(|r| lookups.roots.get(&r).cloned()),
+                    share: share as f32,
+                });
+            }
+        }
+        if by_triple.is_empty() {
+            return Ok(HashMap::new());
+        }
+        let by_triple: HashMap<i64, Arc<Vec<AltReading>>> = by_triple
+            .into_iter()
+            .map(|(t, mut v)| {
+                v.sort_by(|a, b| b.share.partial_cmp(&a.share).unwrap_or(std::cmp::Ordering::Equal));
+                (t, Arc::new(v))
+            })
+            .collect();
+        let mut out: DefAlts = HashMap::new();
+        let mut stmt = conn.prepare(
+            "SELECT id, triple_id FROM token_definitions WHERE triple_id IN (SELECT DISTINCT triple_id FROM triple_alts)",
+        )?;
+        let rows = stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, i64>(1)?)))?;
+        for row in rows {
+            let (def, triple) = row?;
+            if let Some(alts) = by_triple.get(&triple) {
+                out.insert(def as u32, alts.clone());
+            }
+        }
+        Ok(out)
     }
 
     pub fn has_codec(&self) -> bool {
@@ -448,6 +509,7 @@ impl TokenCache {
                     pos: String::from("UNK"),
                     features: Vec::new(),
                     clitics: Vec::new(),
+                    alts: Vec::new(),
                 },
                 Some((surface, lemma_id, root_id, pos_id, fs_id, cs_id)) => Token {
                     idx,
@@ -468,6 +530,7 @@ impl TokenCache {
                         .unwrap_or_else(|| String::from("UNK")),
                     features: self.lookups.feature_sets.get(fs_id).cloned().unwrap_or_default(),
                     clitics: self.lookups.clitic_sets.get(cs_id).cloned().unwrap_or_default(),
+                    alts: self.def_alts.get(&token_id).map(|a| (**a).clone()).unwrap_or_default(),
                 },
             })
             .collect()
@@ -677,7 +740,7 @@ impl TokenCache {
 }
 
 /// Where a page fetch spends its time, as process-wide counters: cheap
-/// enough to leave on, read by `lab-cli --profile`.
+/// enough to leave on.
 pub mod prof {
     use std::sync::atomic::{AtomicU64, Ordering};
     pub static HITS: AtomicU64 = AtomicU64::new(0);

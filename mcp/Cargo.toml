@@ -1,0 +1,19 @@
+[package]
+name = "kashshaf-mcp"
+version.workspace = true
+edition.workspace = true
+description = "A Model Context Protocol server over the local Kashshaf corpus: stdio only, read only, no network"
+
+# Not "kashshaf-mcp": the Tauri build copies the bundled server into the same
+# target folder under that name (src-tauri/build.rs), and would overwrite this.
+[[bin]]
+name = "kashshaf-mcp-server"
+path = "src/main.rs"
+
+[dependencies]
+kashshaf-engine = { path = "../engine" }
+rusqlite = { version = "0.32", features = ["bundled"] }
+serde_json = "1"
+anyhow = "1"
+# Where the desktop app keeps its data when it is not beside the executable.
+dirs = "5"

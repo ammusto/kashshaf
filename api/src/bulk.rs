@@ -1,7 +1,7 @@
-//! `GET /book/{id}/tokens` — the bulk token fetch (Lab spec §5.1).
+//! `GET /book/{id}/tokens` — the bulk token fetch.
 //!
-//! Kashshaf Lab's unit of work is a whole book: every statistic in spec §4.1
-//! needs all of a book's tokens, and fetching them a page at a time over HTTP
+//! Work on a whole book
+//! needs all of its tokens, and fetching them a page at a time over HTTP
 //! is not viable. This streams the book as zstd-compressed NDJSON, one line
 //! per page, in reading order.
 //!
@@ -25,9 +25,9 @@ use std::net::{IpAddr, SocketAddr};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-/// Spec §5.1: at most 4 bulk requests in flight per client.
+/// At most 4 bulk requests in flight per client.
 pub const MAX_CONCURRENT: usize = 4;
-/// Spec §5.1: at most 30 per client per hour.
+/// At most 30 per client per hour.
 pub const MAX_PER_HOUR: usize = 30;
 const HOUR: Duration = Duration::from_secs(3600);
 
@@ -125,7 +125,7 @@ impl BulkLimiter {
     }
 }
 
-/// `corpus_version + book_id`, per spec §5.1. Quoted, as an ETag must be.
+/// `corpus_version + book_id`. Quoted, as an ETag must be.
 fn etag(corpus_version: Option<&str>, book_id: u64) -> String {
     format!("\"{}-{}\"", corpus_version.unwrap_or("unknown"), book_id)
 }
@@ -158,7 +158,7 @@ fn not_found(book_id: u64) -> Response {
 }
 
 /// Is this book in the corpus? `in_corpus = 0` books have metadata but no
-/// pages, and §5.1 says they are 404, not an empty stream.
+/// pages, and they are 404, not an empty stream.
 fn book_in_corpus(state: &AppState, book_id: u64) -> Result<bool, rusqlite::Error> {
     let conn = rusqlite::Connection::open(&state.metadata_db_path)?;
     let found: Option<i64> = conn
@@ -173,7 +173,7 @@ fn book_in_corpus(state: &AppState, book_id: u64) -> Result<bool, rusqlite::Erro
 /// streamed chunk by chunk: a 500-page book is a few MB compressed, the work
 /// is CPU-bound, and a single buffered body lets the response carry
 /// `Content-Length`, which makes the client's progress reporting honest. The
-/// nginx `proxy_read_timeout 300s` in §5.1 covers the time to first byte.
+/// nginx `proxy_read_timeout 300s` covers the time to first byte.
 fn render(state: &AppState, book_id: u64) -> anyhow::Result<Vec<u8>> {
     let pages = state.token_cache.book_pages(book_id)?;
     let ids: Vec<Vec<u32>> = pages.iter().map(|(_, _, ids)| ids.clone()).collect();
@@ -182,8 +182,8 @@ fn render(state: &AppState, book_id: u64) -> anyhow::Result<Vec<u8>> {
     let mut ndjson = Vec::with_capacity(pages.len() * 4096);
     for ((part_index, page_id, _), tokens) in pages.iter().zip(&resolved) {
         // A page with no document in the index has no body to align against;
-        // LocalSource skips it, so the stream must skip it too, or the two
-        // modes would disagree (spec §9, "mode parity").
+        // a local read of the book skips it, so the stream must skip it too,
+        // or the two would disagree.
         let Some(result) = state.search_engine.get_page(book_id, *part_index, *page_id)? else {
             continue;
         };
@@ -201,7 +201,7 @@ fn render(state: &AppState, book_id: u64) -> anyhow::Result<Vec<u8>> {
     Ok(zstd::encode_all(&ndjson[..], 3)?)
 }
 
-/// `GET /book/{id}/tokens` (spec §5.1).
+/// `GET /book/{id}/tokens`.
 pub async fn get_book_tokens(
     State(state): State<Arc<AppState>>,
     Path(book_id): Path<u64>,

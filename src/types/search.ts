@@ -71,6 +71,8 @@ export interface SearchInput {
   query: string;
   mode: SearchInputMode;
   cliticToggle: boolean;
+  /** Lemma and root mode: how far into tied readings the term reaches. Absent = the stored reading. */
+  readings?: 'stored' | 'likely' | 'every';
 }
 
 export type ProximityTermMode = 'surface' | 'lemma' | 'root';
@@ -78,6 +80,16 @@ export type ProximityTermMode = 'surface' | 'lemma' | 'root';
 export interface ProximityTerm {
   query: string;
   mode: ProximityTermMode;
+  /** Lemma and root: how far into tied readings the term reaches. Absent = the stored reading. */
+  readings?: 'stored' | 'likely' | 'every';
+}
+
+/**
+ * The level a term sends: only for a lemma or root term that asks for more
+ * than the stored reading, so the default request is the one it always was.
+ */
+export function readingsToSend(mode: string, readings: ProximityTerm['readings']): { readings?: 'likely' | 'every' } {
+  return mode !== 'surface' && (readings === 'likely' || readings === 'every') ? { readings } : {};
 }
 
 /** A chain of up to three terms may be searched for, and up to two page terms asked of every hit. */

@@ -3,7 +3,7 @@
 //! one expansion (`expand_name_patterns`) feeds both. Gated on
 //! `KASHSHAF_SAMPLE_DIR`; without it every test passes vacuously.
 //!
-//!     KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data/data/sample" cargo test --release --test name_bundle_parity
+//!     KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-pipeline/data/sample-5.0/data/build/5.0.0" cargo test --release --test name_bundle_parity
 
 use kashshaf_engine::{expand_name_forms, expand_name_patterns, EngineConfig, PageKey, SearchEngine, SearchFilters, TokenCache};
 use std::path::PathBuf;
@@ -12,7 +12,7 @@ use std::sync::Arc;
 fn open() -> Option<(SearchEngine, Arc<TokenCache>, Vec<PageKey>)> {
     let dir = PathBuf::from(std::env::var_os("KASHSHAF_SAMPLE_DIR")?);
     let db = dir.join("corpus.db");
-    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index_compound_root"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
+    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
     let cache = Arc::new(TokenCache::new(db.clone(), 100_000).ok()?);
     engine.set_token_cache(cache.clone());
     let conn = rusqlite::Connection::open(&db).ok()?;

@@ -47,3 +47,25 @@ describe('buildCombinedRequest', () => {
     expect(r.and_terms[0].query).toBe('كتاب');
   });
 });
+
+describe('readings level (corpus 5.0.0)', () => {
+  const root = (readings?: SearchInput['readings']): SearchInput => ({ id: 1, query: 'كون', mode: 'root', cliticToggle: false, readings });
+
+  it('travels on a lemma or root term that asks for more than the stored reading', () => {
+    const r = buildCombinedRequest({ andInputs: [root('likely'), { ...root('every'), mode: 'lemma' }], orInputs: [] });
+    expect(r.and_terms).toEqual([
+      { query: 'كون', mode: 'root', readings: 'likely' },
+      { query: 'كون', mode: 'lemma', readings: 'every' },
+    ]);
+  });
+
+  it('is left off at the default, so the request is the one earlier clients sent', () => {
+    const r = buildCombinedRequest({ andInputs: [root(), root('stored')], orInputs: [] });
+    expect(r.and_terms).toEqual([{ query: 'كون', mode: 'root' }, { query: 'كون', mode: 'root' }]);
+  });
+
+  it('is never sent on a surface term', () => {
+    const r = buildCombinedRequest({ andInputs: [{ ...root('every'), mode: 'surface' }], orInputs: [] });
+    expect(r.and_terms).toEqual([{ query: 'كون', mode: 'surface' }]);
+  });
+});

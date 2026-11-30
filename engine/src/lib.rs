@@ -4,6 +4,7 @@
 //! Both hosts open the same artifacts (`tantivy_index/`, `corpus.db`) through
 //! this crate; the only per-host differences are in [`search::EngineConfig`].
 
+pub mod alts;
 pub mod bench_cases;
 #[cfg(feature = "remote")]
 pub mod bench_remote;
@@ -12,9 +13,11 @@ pub mod boundary;
 pub mod cache;
 pub mod collectors;
 pub mod corpus_db;
+pub mod death;
 pub mod forward;
 pub mod glob;
 pub mod memory;
+pub mod metadata;
 pub mod names;
 pub mod normalize;
 pub mod positional;
@@ -35,7 +38,8 @@ pub use blob::{decode_blob, BlobCodec, ENCODING_RANK_VARINT_ZSTD, ENCODING_RAW_U
 pub use cache::TokenCache;
 pub use boundary::{BoundaryIndex, BoundaryMeta, CrossHit, MAX_SPAN as BOUNDARY_MAX_SPAN};
 pub use corpus_db::{
-    check_corpus_schema_supported, ensure_corpus_indexes, read_db_info, verify_corpus_versions_match, DbInfo,
+    check_corpus_schema_supported, corpus_major, corpus_version_supported, ensure_corpus_indexes, read_db_info, verify_corpus_versions_match, DbInfo,
+    MIN_SUPPORTED_CORPUS_MAJOR,
     MAX_SUPPORTED_DB_SCHEMA, MIN_SUPPORTED_DB_SCHEMA,
 };
 pub use normalize::{normalize_arabic, normalize_root_query};
@@ -54,6 +58,7 @@ pub use walk::{
     default_max_concurrent_walks, CrossRef, WalkCache, WalkHit, WalkLimits, WalkStats, WalkStatus, MAX_VERIFIED_HITS,
     PREFIX_CACHE_BYTES, PREFIX_CACHE_ENTRIES, WALK_BUDGET_MS, WALK_INLINE_MS, WALK_QUEUE_MS,
 };
-pub use tokens::{PageKey, Token, TokenClitic, TokenField};
+pub use alts::{Alternates, Readings, LIKELY_SHARE};
+pub use tokens::{AltReading, PageKey, Token, TokenClitic, TokenField};
 pub use toc::{TocDb, TocNode, TocRow};
 pub use variants::{compute_variants, Variant, VariantsResponse, MAX_SCANNED_HITS};

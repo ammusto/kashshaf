@@ -1,3 +1,4 @@
+import { readingsToSend } from '../types/search';
 import { useCallback } from 'react';
 import { perfMark, perfReset } from '../utils/perf';
 import type { SearchResult, SearchMode } from '../types';
@@ -22,7 +23,7 @@ export interface UseReaderNavigationReturn {
 /** A proximity search's page-level terms, or none. */
 export function pageTermsOf(context: SearchContext): SearchTerm[] {
   if (context.type !== 'proximity' || !context.proximityQuery) return [];
-  return context.proximityQuery.pageTerms.map((t) => ({ query: t.query, mode: t.mode as SearchMode }));
+  return context.proximityQuery.pageTerms.map((t) => ({ query: t.query, mode: t.mode as SearchMode, ...readingsToSend(t.mode, t.readings) }));
 }
 
 export function getSearchTermsFromContext(context: SearchContext): SearchTerm[] | null {
@@ -37,7 +38,8 @@ export function getSearchTermsFromContext(context: SearchContext): SearchTerm[] 
 
   if (context.type === 'proximity' && context.proximityQuery) {
     // The chain's terms; the page terms are highlighted apart (`pageTermsOf`).
-    return context.proximityQuery.terms.map((t) => ({ query: t.query, mode: t.mode as SearchMode }));
+    // With each term's readings level, so the reader highlights what the search matched.
+    return context.proximityQuery.terms.map((t) => ({ query: t.query, mode: t.mode as SearchMode, ...readingsToSend(t.mode, t.readings) }));
   }
 
   if (context.type === 'wildcard' && context.wildcardQuery) {

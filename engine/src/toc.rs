@@ -1,4 +1,4 @@
-//! `toc.db` — every book's table of contents (Lab spec 1.5, §3.1).
+//! `toc.db` — every book's table of contents.
 //!
 //! The pipeline keeps Shamela's heading markup as `<title id=N parent=M>` in
 //! each page body; `kashshaf-data-clean/build_toc.py` crawls it into one
@@ -14,11 +14,11 @@
 //! restart it per part.
 //!
 //! The file is optional at this layer: a corpus published before it exists
-//! simply has none, and every caller degrades with the reason (ground rule
-//! 5). The whole corpus is 2,384,556 entries in 242 MB, carrying one index,
+//! simply has none, and every caller degrades with the reason.
+//! The whole corpus is 2,384,556 entries in 242 MB, carrying one index,
 //! `(book_id, parent)`; a book's rows are few enough that ordering them for
 //! display costs nothing, and a second index cost 35 MB. It is opened
-//! read-only, so Lab, Kashshaf and the API can share one file.
+//! read-only, so the desktop app and the API can share one file.
 
 use anyhow::{anyhow, Context, Result};
 use rusqlite::{Connection, OpenFlags};
@@ -33,7 +33,7 @@ pub struct TocRow {
     pub title: String,
     pub part_index: u32,
     pub page_id: u64,
-    /// The printed page number, for display (spec 1.5 §C1).
+    /// The printed page number, for display.
     pub page_number: String,
 }
 

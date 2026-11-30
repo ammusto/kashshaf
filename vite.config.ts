@@ -29,9 +29,9 @@ export default defineConfig({
   },
   resolve: {
     alias: {
-      // Code shared with Kashshaf Lab (Lab spec §2.2). Source, not a build
-      // artefact: one Vite/TS config resolves it for each app, so there is
-      // nothing to compile, version or publish between the two.
+      // The shared package. Source, not a build artefact: this alias and
+      // the TS config resolve it, so there is nothing to compile, version
+      // or publish.
       '@kashshaf/shared': fileURLToPath(new URL('./packages/kashshaf-shared/src/index.ts', import.meta.url)),
       ...(isWebTarget ? {
         // Stub out Tauri imports for web build

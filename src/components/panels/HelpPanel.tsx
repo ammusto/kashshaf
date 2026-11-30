@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { McpTab } from './HelpMcpTab';
 
-type HelpTab = 'overview' | 'term-search' | 'name-search' | 'search-modes' | 'wildcards' | 'features';
+type HelpTab = 'overview' | 'term-search' | 'name-search' | 'search-modes' | 'wildcards' | 'features' | 'mcp';
 
 interface TabButtonProps {
   id: HelpTab;
@@ -217,6 +218,15 @@ function SearchModesTab() {
           <li>Best for exploring semantic fields</li>
         </ul>
       </Section>
+
+      <Section title="Other Readings (Advanced)">
+        <p className="text-app-text-secondary leading-relaxed">
+          When a token has several possible roots or lemmas, the analyzer chooses one, sometimes incorrectly.
+          <strong> Advanced</strong>, under a lemma or root term, lets the search include the others:
+          <strong> First reading</strong> is the one chosen, <strong>Likely readings</strong> adds the common
+          alternatives, and <strong>Every reading</strong> adds any alternative, with more wrong results.
+        </p>
+      </Section>
     </div>
   );
 }
@@ -402,6 +412,7 @@ export function HelpPanel({ onClose }: HelpPanelProps) {
     { id: 'wildcards', label: 'Wildcards' },
     { id: 'name-search', label: 'Name Search' },
     { id: 'features', label: 'Features' },
+    { id: 'mcp', label: 'MCP' },
   ];
 
   const renderContent = () => {
@@ -418,6 +429,8 @@ export function HelpPanel({ onClose }: HelpPanelProps) {
         return <WildcardsTab />;
       case 'features':
         return <FeaturesTab />;
+      case 'mcp':
+        return <McpTab />;
     }
   };
 

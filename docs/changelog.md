@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.9.0] — 2026-11-29
+
+Requires corpus 5.0.0: the app asks for the download if the corpus on disk is older.
+
+**Authors.** Author metadata is cleaned and standardized
+
+**Dates.** Authors who died before the Hijra are dated BH and sort firs. Other dates are estimated for unknown deaths.
+
+**Metadata.** Metadata is now read from tsv files.
+
+**Roots and lemmas.** CAMeL analyzer scores roots based on grammatical features. Where there is a tie CAMeL chooses based on frequency, sometimes incorrectly. Now users can search both CAMeL's first choice as well as secondary roots
+
+**MCP.** Kashshāf MCP is installed with the application, allowing  AI assistant that supports the Model Context Protocol search the corpus on your computer. Help → MCP says how to connect it.
+
+**Citations.** Bibliography entries use the author's full name. Notes on a record are in plain sentences. The citation in Arabic is shown where the source has one.
+
+**Page numbers.** Texts whose page numbers are not those of a printed edition say so, and why; their citations leave the volume and page out.
+
+**Words.** Punctuation, digits and Latin letters end a word, so highlights fall on the words that matched.
+
 ## [0.8.8] — 2026-11-9
 
 **Metadata.** Author, century and genre are read from the metadata database only; the search index no longer carries them
@@ -36,7 +56,7 @@
 
 **Bug? and About.** Report a problem from the top bar, by GitHub issue or e-mail, with the app's details ready to copy. About shows the version and corpus.
 
-**Settings.** Whether a search folds the sidebar, and whether a book opens with its table of contents, are now preferences (both on by default), in Kashshaf and in Lab.
+**Settings.** Whether a search folds the sidebar, and whether a book opens with its table of contents, are now preferences (both on by default).
 
 **Open Text.** Browse Texts → a text → Open Text reads it from its first page, with the contents pane open and the results pane folded down; your selection and results stay.
 

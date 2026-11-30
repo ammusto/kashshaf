@@ -12,14 +12,14 @@ use std::sync::Arc;
 fn open() -> Option<SearchEngine> {
     let dir = PathBuf::from(std::env::var_os("KASHSHAF_SAMPLE_DIR")?);
     let db = dir.join("corpus.db");
-    let index = dir.join("tantivy_index_compound_root");
+    let index = dir.join("tantivy_index");
     let mut engine = SearchEngine::open_with_corpus(&index, Some(&db), EngineConfig::default()).expect("open sample engine");
     engine.set_token_cache(Arc::new(TokenCache::new(db, 100_000).expect("token cache")));
     Some(engine)
 }
 
 fn term(q: &str) -> SearchTerm {
-    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false }
+    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false, readings: Default::default() }
 }
 
 type Pages = BTreeSet<(u64, u64, u64)>;

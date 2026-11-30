@@ -27,33 +27,29 @@ pub fn normalize_arabic(text: &str) -> String {
         .collect()
 }
 
-/// Convert a root query to the indexed format: letters joined with `.`,
-/// weak letters (و ي ا ء) replaced with `#`. `قول` -> `ق.#.ل`.
+/// Convert a root query to the form the corpus stores: its radicals joined
+/// with `.`. `قول` -> `ق.و.ل`.
 ///
-/// Idempotent: a query already in the indexed form is returned as it stands,
-/// with its weak letters folded. A reader who copies a root out of a result
-/// and pastes it into the next query gets the same answer as one who types
-/// the bare radicals (spec 1.5 E).
+/// From corpus 5.0.0 a root is written with its real letters, weak ones
+/// included (`ك.و.ن`, `و.ق.ي`), and a hamza is always `أ` (`ن.ب.أ`). So every
+/// hamza a reader may type, and a bare alif, become `أ` (`سال`, `سأل` and
+/// `سئل` are all `س.أ.ل`), and `ى` becomes `ي`. Before 5.0.0 the weak letters
+/// were folded to `#`; that form is no longer written and no longer matched.
+///
+/// Idempotent: a root copied out of a result and pasted into the next query
+/// gives the same answer as the bare radicals.
 pub fn normalize_root_query(query: &str) -> String {
-    let normalized = normalize_arabic(query);
-    let weak_letters = ['و', 'ي', 'ا', 'ء'];
-    let fold = |c: char| if weak_letters.contains(&c) { "#".to_string() } else { c.to_string() };
-
-    normalized
-        .split_whitespace()
-        .map(|word| {
-            if word.contains('.') {
-                // Already separated: fold each radical, keep the separators.
-                word.split('.')
-                    .map(|part| part.chars().map(fold).collect::<String>())
-                    .collect::<Vec<_>>()
-                    .join(".")
-            } else {
-                word.chars().map(fold).collect::<Vec<_>>().join(".")
-            }
-        })
-        .collect::<Vec<_>>()
-        .join(" ")
+    let radicals = |word: &str| -> Vec<String> {
+        word.chars()
+            .filter(|c| *c != '.')
+            .flat_map(|c| match c {
+                'أ' | 'إ' | 'آ' | 'ء' | 'ؤ' | 'ئ' | 'ا' | 'ٱ' => vec!['أ'],
+                other => normalize_arabic(&other.to_string()).chars().collect(),
+            })
+            .map(|c| c.to_string())
+            .collect()
+    };
+    query.split_whitespace().map(|word| radicals(word).join(".")).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" ")
 }
 
 /// Count Arabic letters (excluding diacritics). Used by wildcard validation.
@@ -80,11 +76,20 @@ mod tests {
     #[test]
     fn root_query_dots_and_weak_letters() {
         assert_eq!(normalize_root_query("علم"), "ع.ل.م");
-        assert_eq!(normalize_root_query("قول"), "ق.#.ل");
-        assert_eq!(normalize_root_query("قول كتب"), "ق.#.ل ك.ت.ب");
-        // Idempotent: the indexed form of a root is itself a valid query.
-        assert_eq!(normalize_root_query("ق.#.ل"), "ق.#.ل");
-        assert_eq!(normalize_root_query("ق.و.ل"), "ق.#.ل");
+        assert_eq!(normalize_root_query("قول"), "ق.و.ل");
+        assert_eq!(normalize_root_query("قول كتب"), "ق.و.ل ك.ت.ب");
+        assert_eq!(normalize_root_query("وقى"), "و.ق.ي");
+        // A hamza is `أ` in a stored root, however it is typed.
+        for typed in ["نبأ", "نبا", "نبء", "نبإ"] {
+            assert_eq!(normalize_root_query(typed), "ن.ب.أ");
+        }
+        assert_eq!(normalize_root_query("سئل"), "س.أ.ل");
+        assert_eq!(normalize_root_query("رؤس"), "ر.أ.س");
+        // Vowel marks are not radicals.
+        assert_eq!(normalize_root_query("عَلِمَ"), "ع.ل.م");
+        // Idempotent: the stored form of a root is itself a valid query.
+        assert_eq!(normalize_root_query("ق.و.ل"), "ق.و.ل");
+        assert_eq!(normalize_root_query("ن.ب.أ"), "ن.ب.أ");
         assert_eq!(normalize_root_query("ع.ل.م"), "ع.ل.م");
     }
 

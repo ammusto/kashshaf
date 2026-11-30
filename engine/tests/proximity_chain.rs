@@ -7,7 +7,7 @@
 //! Gated on `KASHSHAF_SAMPLE_DIR` with `boundary_index/` built beside the
 //! sample; without it every test passes vacuously.
 //!
-//!     KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data/data/sample" cargo test --release --test proximity_chain
+//!     KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-pipeline/data/sample-5.0/data/build/5.0.0" cargo test --release --test proximity_chain
 
 use kashshaf_engine::{forward, EngineConfig, PageKey, ProximityQuery, SearchEngine, SearchFilters, SearchMode, SearchTerm, TokenCache, TripleMaps};
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -26,7 +26,7 @@ struct Sample {
 fn open() -> Option<Sample> {
     let dir = PathBuf::from(std::env::var_os("KASHSHAF_SAMPLE_DIR")?);
     let db = dir.join("corpus.db");
-    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index_compound_root"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
+    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
     let cache = Arc::new(TokenCache::new(db.clone(), 100_000).ok()?);
     engine.set_token_cache(cache.clone());
     let triples = TripleMaps::load(&db).ok()??;
@@ -51,7 +51,7 @@ fn open() -> Option<Sample> {
 }
 
 fn surface(q: &str) -> SearchTerm {
-    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false }
+    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false, readings: Default::default() }
 }
 
 fn plain(w: &str) -> bool {

@@ -6,7 +6,7 @@ import { readBody, buildCharToTokenMap, getHighlightRanges, type HeadingRange } 
  * One page of the continuous reader.
  *
  * Every page builds its own char-to-token map from its own body. That is the
- * alignment contract (Lab spec §3.3) and the reason the stack is a stack of
+ * alignment contract and the reason the stack is a stack of
  * independent pages rather than one concatenated string: nothing here can
  * move a token index, because no page can see another page's text.
  *

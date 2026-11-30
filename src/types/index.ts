@@ -1,9 +1,9 @@
 /**
  * Kashshaf frontend types.
  *
- * The types both frontends need — Token, SearchResult, BookMetadata,
- * CorpusStatus and the download progress they share — live in
- * `@kashshaf/shared` (Lab spec §2.2) and are re-exported here so existing
+ * The corpus types — Token, SearchResult, BookMetadata,
+ * CorpusStatus and the download progress — live in
+ * `@kashshaf/shared` and are re-exported here so existing
  * imports from `../types` keep working.
  */
 import type { SearchResult } from '@kashshaf/shared';

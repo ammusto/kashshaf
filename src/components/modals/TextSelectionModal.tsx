@@ -3,6 +3,8 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { BookMetadata } from '../../types';
 import type { Collection } from '../../types/collections';
 import { useBooks } from '../../contexts/BooksContext';
+import { bookMatchesQuery, normalizeForCatalogSearch } from '../../utils/catalog';
+import { compareYears, formatYear, parseYearInput, yearInRange } from '../../utils/years';
 
 export type TextSelectionMode = 'select' | 'create-collection' | 'edit-collection';
 
@@ -16,21 +18,6 @@ interface TextSelectionModalProps {
   collections?: Collection[];
   onSaveCollection?: () => void;
   onUpdateCollection?: (id: number, bookIds: number[]) => Promise<void>;
-}
-
-// Normalize Arabic text for search matching
-function normalizeArabicForSearch(text: string): string {
-  return text
-    .replace(/[\u064B-\u065F\u0670\u0671]/g, '') // Remove diacritics
-    .replace(/[أإآ]/g, 'ا') // Normalize hamza carriers
-    .replace(/ؤ/g, 'و')
-    .replace(/ئ/g, 'ي')
-    .replace(/ى/g, 'ي')
-    .replace(/ک/g, 'ك') // Persian/Urdu
-    .replace(/[یے]/g, 'ي')
-    .replace(/[ۀە]/g, 'ه')
-    .replace(/ۃ/g, 'ة')
-    .toLowerCase();
 }
 
 const ROW_HEIGHT = 48;
@@ -56,17 +43,7 @@ function compareBooks(
     const bName = b.author_id !== undefined ? authorsMap.get(b.author_id) ?? '' : '';
     cmp = aName.localeCompare(bName, 'ar');
   } else if (sortKey === 'death') {
-    const aDeath = a.death_ah ?? Infinity;
-    const bDeath = b.death_ah ?? Infinity;
-    if (aDeath === bDeath) {
-      cmp = 0;
-    } else if (!isFinite(aDeath)) {
-      return 1;
-    } else if (!isFinite(bDeath)) {
-      return -1;
-    } else {
-      cmp = aDeath - bDeath;
-    }
+    return compareYears(a.death_ah, b.death_ah, sortDir);
   } else if (sortKey === 'genre') {
     const aGenre = a.genre_id !== undefined ? genresMap.get(a.genre_id) ?? '' : '';
     const bGenre = b.genre_id !== undefined ? genresMap.get(b.genre_id) ?? '' : '';
@@ -86,7 +63,7 @@ export function TextSelectionModal({
   onUpdateCollection,
 }: TextSelectionModalProps) {
   // Get cached books from context - no loading needed!
-  const { books: allBooks, genres, authorsMap, genresMap, loading } = useBooks();
+  const { books: allBooks, genres, authorsMap, authorEntries, genresMap, loading } = useBooks();
 
   const [activeTab, setActiveTab] = useState<'all' | 'selected'>('all');
 
@@ -231,13 +208,11 @@ export function TextSelectionModal({
     let result = allBooks;
 
     // Date range filter
-    if (deathAhMin) {
-      const min = parseInt(deathAhMin, 10);
-      result = result.filter(book => book.death_ah !== undefined && book.death_ah >= min);
-    }
-    if (deathAhMax) {
-      const max = parseInt(deathAhMax, 10);
-      result = result.filter(book => book.death_ah !== undefined && book.death_ah <= max);
+    // Years are signed: a negative bound is before the Hijra. A book with no year passes no bound.
+    const min = parseYearInput(deathAhMin);
+    const max = parseYearInput(deathAhMax);
+    if (min !== undefined || max !== undefined) {
+      result = result.filter(book => yearInRange(book.death_ah, min, max));
     }
 
     // Genre filter
@@ -252,17 +227,13 @@ export function TextSelectionModal({
 
     // Search query (title/author)
     if (searchQuery.trim()) {
-      const normalized = normalizeArabicForSearch(searchQuery);
-      result = result.filter(book => {
-        const normalizedTitle = normalizeArabicForSearch(book.title);
-        const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
-        const normalizedAuthor = authorName ? normalizeArabicForSearch(authorName) : '';
-        return normalizedTitle.includes(normalized) || normalizedAuthor.includes(normalized);
-      });
+      // An author is found by any of their names, the romanized ones without their diacritics.
+      const normalized = normalizeForCatalogSearch(searchQuery.trim());
+      result = result.filter(book => bookMatchesQuery(book, normalized, authorEntries));
     }
 
     return result;
-  }, [allBooks, deathAhMin, deathAhMax, selectedGenreIds, collectionBookIds, searchQuery, authorsMap]);
+  }, [allBooks, deathAhMin, deathAhMax, selectedGenreIds, collectionBookIds, searchQuery, authorEntries]);
 
   // Toggle book selection
   const toggleBook = useCallback((bookId: number) => {
@@ -320,14 +291,9 @@ export function TextSelectionModal({
 
   const filteredSelectedBooks = useMemo(() => {
     if (!selectedSearch.trim()) return selectedBooks;
-    const normalized = normalizeArabicForSearch(selectedSearch);
-    return selectedBooks.filter(book => {
-      const normalizedTitle = normalizeArabicForSearch(book.title);
-      const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
-      const normalizedAuthor = authorName ? normalizeArabicForSearch(authorName) : '';
-      return normalizedTitle.includes(normalized) || normalizedAuthor.includes(normalized);
-    });
-  }, [selectedBooks, selectedSearch, authorsMap]);
+    const normalized = normalizeForCatalogSearch(selectedSearch.trim());
+    return selectedBooks.filter(book => bookMatchesQuery(book, normalized, authorEntries));
+  }, [selectedBooks, selectedSearch, authorEntries]);
 
   // Sort the filtered lists for both tabs.
   const sortedFilteredBooks = useMemo(() => {
@@ -869,8 +835,7 @@ function BookRow({
   authorsMap: Map<number, string>;
 }) {
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
-  const death =
-    book.death_ah !== undefined && book.death_ah !== 0 ? `${book.death_ah} AH` : '—';
+  const death = formatYear(book.death_ah, book.death_uncertain, '—');
 
   return (
     <div

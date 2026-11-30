@@ -19,6 +19,7 @@ import type {
   TocNode,
 } from '../types';
 import type { NameSearchForm } from './tauri';
+import type { BookPerson, Person } from '@kashshaf/shared';
 import type { ProximitySearchQuery } from '../types/search';
 
 /**
@@ -61,6 +62,11 @@ export interface SearchTerm {
   mode: SearchMode;
   /** Surface mode: the first word also matches with a proclitic (و ف ب ل ك); the engine expands it inside this term's slot. */
   clitics?: boolean;
+  /**
+   * Lemma and root mode: how far into the readings that tied in the tagger
+   * the term reaches (corpus 5.0.0). Absent = the stored reading only.
+   */
+  readings?: 'stored' | 'likely' | 'every';
 }
 
 /**
@@ -71,6 +77,8 @@ export interface CombinedSearchInput {
   query: string;
   mode: SearchMode;
   cliticToggle: boolean;
+  /** Lemma and root mode: how far into tied readings the term reaches. Absent = the stored reading. */
+  readings?: 'stored' | 'likely' | 'every';
 }
 
 export interface CombinedSearchQuery {
@@ -250,6 +258,17 @@ export interface SearchAPI {
   getExportFields(ids: number[]): Promise<BookExportFields[]>;
   getAuthors(): Promise<[number, string][]>;
   getGenres(): Promise<[number, string][]>;
+  /**
+   * The persons of the corpus (5.0.0) and, where the book rows do not carry
+   * their person ids themselves (the desktop), the links between the two.
+   * Both empty for a corpus from before persons.
+   */
+  getPersons?(): Promise<PersonsData>;
+}
+
+export interface PersonsData {
+  persons: Person[];
+  links: BookPerson[];
 }
 
 /** What `getExportFields` returns per book. */

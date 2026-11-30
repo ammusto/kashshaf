@@ -8,8 +8,8 @@
  * stripped text's own coordinates. The reader styles those characters and
  * gives them their own line; nothing about the string changes.
  *
- * Ported from Lab's `src/api/bodyText.ts`, which fixed the same two faults
- * there: newlines collapsed by CSS, and headings running into the prose.
+ * It answers two faults: newlines collapsed by CSS, and headings running
+ * into the prose.
  */
 
 import { stripHtml } from './arabicTokenizer';

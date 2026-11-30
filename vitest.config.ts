@@ -16,7 +16,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: false,
     // The shared package's tests run here too: it has no build of its own,
-    // and the tokenizer's alignment contract (Lab spec §3.3) is the reason
+    // and the tokenizer's alignment contract is the reason
     // it exists.
     include: ['src/**/*.test.{ts,tsx}', 'packages/kashshaf-shared/src/**/*.test.{ts,tsx}'],
     setupFiles: ['src/test/setup.ts'],

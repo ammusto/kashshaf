@@ -5,8 +5,8 @@
  * This is deliberately separate from `arabicTokenizer.ts`. That module is the
  * token-alignment contract with the pipeline and must not move; this one only
  * decides whether a reader's typing matches a title, and is free to be as
- * forgiving as a catalogue search should be. Both Kashshaf's Metadata Browser
- * and Kashshaf Lab's text browser call it, so the two answer a query alike.
+ * forgiving as a catalogue search should be. The Metadata Browser
+ * calls it.
  *
  * It strips the diacritics and unifies the letters that a cataloguer may have
  * written either way: the hamza carriers, the two yāʾs, the Persian kāf and

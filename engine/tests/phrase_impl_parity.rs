@@ -12,13 +12,13 @@ use std::sync::Arc;
 fn open() -> Option<SearchEngine> {
     let dir = PathBuf::from(std::env::var_os("KASHSHAF_SAMPLE_DIR")?);
     let db = dir.join("corpus.db");
-    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index_compound_root"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
+    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
     engine.set_token_cache(Arc::new(TokenCache::new(db, 100_000).ok()?));
     Some(engine)
 }
 
 fn t(q: &str, mode: SearchMode) -> SearchTerm {
-    SearchTerm { query: q.to_string(), mode, clitics: false }
+    SearchTerm { query: q.to_string(), mode, clitics: false, readings: Default::default() }
 }
 
 fn shape(r: &SearchResults) -> (usize, Vec<(u64, u64, u64, bool, Vec<u32>)>) {

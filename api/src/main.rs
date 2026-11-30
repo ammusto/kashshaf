@@ -11,10 +11,11 @@ use axum::{
 };
 use kashshaf_engine::{
     check_corpus_schema_supported, compute_variants, ensure_corpus_indexes, EngineConfig, PageKey, PageWithMatches,
-    ProximityQuery, SearchEngine, SearchFilters, SearchMode, SearchResult, SearchResults, SearchTerm, Token, TokenCache,
+    ProximityQuery, Readings, SearchEngine, SearchFilters, SearchMode, SearchResult, SearchResults, SearchTerm, Token, TokenCache,
     VariantsResponse, WalkStatus, WildcardGrammar, MAX_SUPPORTED_DB_SCHEMA,
 };
 use kashshaf_engine::memory::process_memory;
+use kashshaf_engine::metadata;
 use axum::response::IntoResponse;
 use std::net::SocketAddr;
 use tower_governor::{governor::GovernorConfigBuilder, key_extractor::SmartIpKeyExtractor, GovernorError, GovernorLayer};
@@ -36,13 +37,15 @@ struct AppState {
     db_schema_version: Option<i64>,
     /// `/health.catalog`, computed once at startup from `metadata.db`.
     catalog: Option<String>,
+    /// `/health.persons`: the catalogue's persons file, when `metadata.db` has persons (5.0.0).
+    persons_catalog: Option<String>,
     /// Page-cache warm-up: 0 disabled, 1 pending, 2 complete (`/health.warm_cache`).
     warm_cache: Arc<std::sync::atomic::AtomicU8>,
-    /// Per-client caps for `GET /book/{id}/tokens` (Lab spec §5.1), which is
+    /// Per-client caps for `GET /book/{id}/tokens`, which is
     /// exempt from the per-request limiter.
     bulk_limiter: Arc<bulk::BulkLimiter>,
-    /// `toc.db` beside the corpus, when the published corpus has one (Lab
-    /// spec 1.5 B2). `None` on a corpus that predates it; the route then
+    /// `toc.db` beside the corpus, when the published corpus has one.
+    /// `None` on a corpus that predates it; the route then
     /// answers 404 with the reason and `/health.toc` is false.
     toc: Option<kashshaf_engine::TocDb>,
 }
@@ -75,6 +78,8 @@ fn parse_book_ids(s: Option<String>) -> Option<Vec<u64>> {
 struct SimpleSearchQuery {
     q: String,
     mode: Option<SearchMode>,
+    /// Lemma and root: `stored` (the default), `likely` or `every`.
+    readings: Option<Readings>,
     limit: Option<usize>,
     offset: Option<usize>,
     book_ids: Option<String>,
@@ -228,6 +233,10 @@ struct HealthResponse {
     /// re-publish changes the name, so browsers holding the old immutable file
     /// fetch the new one. `None` when the corpus has no version or the hash failed.
     catalog: Option<String>,
+    /// The persons of that catalogue, `catalog/<version>/persons.<key>.json`,
+    /// under the same key. Absent when `metadata.db` has no persons (before 5.0.0).
+    #[serde(skip_serializing_if = "Option::is_none")]
+    persons: Option<String>,
     max_supported_db_schema: i64,
     max_limit: usize,
     /// `glob` (compound index) or `legacy` (three-field index); the client
@@ -245,10 +254,10 @@ struct HealthResponse {
     /// Page-cache warm-up state: `pending`, `complete` or `disabled`
     /// (`KASHSHAF_WARM_CACHE`). Deploys wait for `complete` before the smoke test.
     warm_cache: String,
-    /// This server implements `GET /book/{id}/tokens` (Lab spec §5.1).
-    /// Kashshaf Lab reads it to tell "unsupported" from "failed".
+    /// This server implements `GET /book/{id}/tokens`.
+    /// A client reads it to tell "unsupported" from "failed".
     bulk_tokens: bool,
-    /// This server has `toc.db`, so `GET /book/{id}/toc` answers (Lab spec 1.5 B2).
+    /// This server has `toc.db`, so `GET /book/{id}/toc` answers.
     toc: bool,
     /// Matches across page breaks are found: the corpus ships `boundary_index/` (4.3.0).
     boundary_index: bool,
@@ -283,6 +292,16 @@ struct BookMetadata {
     parts: Option<i64>,
     metadata_json: Option<String>,
     citation_json: Option<String>,
+    // Corpus 5.0.0; null from a metadata.db before it.
+    author_canonical_key: Option<String>,
+    pagination_basis: Option<String>,
+    citation_arabic: Option<String>,
+    /// The book's authors and the authors of the work it is built on, as
+    /// person ids in position order; absent when the corpus has no persons.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    persons: Option<Vec<i64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    original_persons: Option<Vec<i64>>,
 }
 
 /// One row of the light catalogue: what the search form, the filters, the
@@ -300,6 +319,16 @@ struct BookSummary {
     page_count: Option<i64>,
     token_count: Option<i64>,
     parts: Option<i64>,
+    // What the catalogue file adds for a corpus with persons (5.0.0), and
+    // only then: the same keys `publish_corpus.py` writes.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    century_ah: Option<i64>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pagination_basis: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    persons: Option<Vec<i64>>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    original_persons: Option<Vec<i64>>,
 }
 
 /// The columns the metadata export writes beyond the catalogue.
@@ -339,6 +368,7 @@ async fn health(State(state): State<Arc<AppState>>) -> Json<HealthResponse> {
         corpus_version: state.corpus_version.clone(),
         db_schema_version: state.db_schema_version,
         catalog: state.catalog.clone(),
+        persons: state.persons_catalog.clone(),
         max_supported_db_schema: MAX_SUPPORTED_DB_SCHEMA,
         max_limit: MAX_LIMIT,
         wildcard_grammar: state.search_engine.wildcard_grammar(),
@@ -387,7 +417,7 @@ async fn simple_search(
         let filters = SearchFilters { book_ids: parse_book_ids(params.book_ids), ..Default::default() };
         state
             .search_engine
-            .search(&params.q, mode, &filters, limit, offset)
+            .search_reading(&params.q, mode, params.readings.unwrap_or_default(), &filters, limit, offset)
             .map(Json)
             .map_err(internal)
     })
@@ -537,6 +567,8 @@ fn page_params(pairs: &[(String, String)]) -> Result<PageParams, ApiError> {
     let mut and_modes: Vec<SearchMode> = Vec::new();
     let mut clitics: Vec<bool> = Vec::new();
     let mut and_clitics: Vec<bool> = Vec::new();
+    let mut readings: Vec<Readings> = Vec::new();
+    let mut and_readings: Vec<Readings> = Vec::new();
     let mut names: Vec<String> = Vec::new();
     let bad = |what: &str, v: &str| bad_request(format!("{what}: {v:?}"));
     let mode_of = |v: &str| -> Result<SearchMode, ApiError> {
@@ -545,6 +577,14 @@ fn page_params(pairs: &[(String, String)]) -> Result<PageParams, ApiError> {
             "lemma" => SearchMode::Lemma,
             "root" => SearchMode::Root,
             _ => return Err(bad("mode", v)),
+        })
+    };
+    let readings_of = |v: &str| -> Result<Readings, ApiError> {
+        Ok(match v {
+            "stored" => Readings::Stored,
+            "likely" => Readings::Likely,
+            "every" => Readings::Every,
+            _ => return Err(bad("readings", v)),
         })
     };
     for (k, v) in pairs {
@@ -560,11 +600,14 @@ fn page_params(pairs: &[(String, String)]) -> Result<PageParams, ApiError> {
             // One per q / and_q, in order; "1" is on. Absent = off.
             "clitics" => clitics.push(v == "1" || v == "true"),
             "and_clitics" => and_clitics.push(v == "1" || v == "true"),
+            // One per q / and_q, in order, as `clitics`. Absent = the stored reading.
+            "readings" => readings.push(readings_of(v)?),
+            "and_readings" => and_readings.push(readings_of(v)?),
             "name" => names.push(v.clone()),
             _ => {}
         }
     }
-    let pair_up = |qs: Vec<String>, ms: &[SearchMode], cs: &[bool]| -> Vec<SearchTerm> {
+    let pair_up = |qs: Vec<String>, ms: &[SearchMode], cs: &[bool], rs: &[Readings]| -> Vec<SearchTerm> {
         qs.into_iter()
             .enumerate()
             .filter(|(_, q)| !q.trim().is_empty())
@@ -572,11 +615,12 @@ fn page_params(pairs: &[(String, String)]) -> Result<PageParams, ApiError> {
                 query,
                 mode: ms.get(i).copied().unwrap_or(SearchMode::Lemma),
                 clitics: cs.get(i).copied().unwrap_or(false),
+                readings: rs.get(i).copied().unwrap_or_default(),
             })
             .collect()
     };
-    let terms = pair_up(queries, &modes, &clitics);
-    let and_terms = pair_up(and_queries, &and_modes, &and_clitics);
+    let terms = pair_up(queries, &modes, &clitics, &readings);
+    let and_terms = pair_up(and_queries, &and_modes, &and_clitics, &and_readings);
     Ok(PageParams {
         id: id.ok_or_else(|| bad_request("id is required"))?,
         part_index,
@@ -775,8 +819,8 @@ async fn get_book_pages(
     .await
 }
 
-/// `GET /book/{id}/toc` - the book's table of contents as a tree (Lab spec
-/// 1.5 B2). Tiny JSON: a few hundred entries at most, so it is neither
+/// `GET /book/{id}/toc` - the book's table of contents as a tree.
+/// Tiny JSON: a few hundred entries at most, so it is neither
 /// compressed nor rate-limited beyond the per-request layer.
 async fn get_book_toc(
     State(state): State<Arc<AppState>>,
@@ -794,8 +838,22 @@ async fn get_book_toc(
     .await
 }
 
-const BOOK_COLUMNS: &str = "id, corpus, title, author_id, death_ah, century_ah, genre_id, page_count, token_count,
-    original_id, paginated, tags, book_meta, author_meta, in_corpus, parts, metadata_json, citation_json";
+/// Each book's person ids by role, in position order: `(authors, original authors)`.
+/// Empty for a `metadata.db` from before persons.
+type PersonLinks = std::collections::HashMap<i64, (Vec<i64>, Vec<i64>)>;
+
+fn person_links(conn: &rusqlite::Connection) -> rusqlite::Result<PersonLinks> {
+    let mut links = PersonLinks::new();
+    for link in metadata::book_persons(conn)? {
+        let entry = links.entry(link.book_id).or_default();
+        match link.role.as_str() {
+            "author" => entry.0.push(link.person_id),
+            "original_author" => entry.1.push(link.person_id),
+            _ => {}
+        }
+    }
+    Ok(links)
+}
 
 fn row_to_book(row: &rusqlite::Row) -> rusqlite::Result<BookMetadata> {
     Ok(BookMetadata {
@@ -803,8 +861,9 @@ fn row_to_book(row: &rusqlite::Row) -> rusqlite::Result<BookMetadata> {
         corpus: row.get(1)?,
         title: row.get(2)?,
         author_id: row.get(3)?,
-        death_ah: row.get(4)?,
-        century_ah: row.get(5)?,
+        // Signed from 5.0.0 (negative: before the Hijra); 0 is the sources' "not known".
+        death_ah: metadata::known_year(row.get(4)?),
+        century_ah: metadata::known_year(row.get(5)?),
         genre_id: row.get(6)?,
         page_count: row.get(7)?,
         token_count: row.get(8)?,
@@ -817,6 +876,11 @@ fn row_to_book(row: &rusqlite::Row) -> rusqlite::Result<BookMetadata> {
         parts: row.get(15)?,
         metadata_json: row.get(16)?,
         citation_json: row.get(17)?,
+        author_canonical_key: row.get(18)?,
+        pagination_basis: row.get(19)?,
+        citation_arabic: row.get(20)?,
+        persons: None,
+        original_persons: None,
     })
 }
 
@@ -826,12 +890,12 @@ async fn get_all_books(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Bo
         let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
         let mut stmt = conn
             .prepare(
-                "SELECT id, title, author_id, death_ah, genre_id, page_count, token_count, parts
+                "SELECT id, title, author_id, death_ah, genre_id, page_count, token_count, parts, century_ah
                  FROM books WHERE COALESCE(in_corpus, 1) = 1
                  ORDER BY death_ah ASC NULLS LAST, id ASC",
             )
             .map_err(internal)?;
-        let books = stmt
+        let mut books: Vec<BookSummary> = stmt
             .query_map([], |row| {
                 Ok(BookSummary {
                     id: row.get(0)?,
@@ -842,11 +906,32 @@ async fn get_all_books(State(state): State<Arc<AppState>>) -> Result<Json<Vec<Bo
                     page_count: row.get(5)?,
                     token_count: row.get(6)?,
                     parts: row.get(7)?,
+                    century_ah: row.get(8)?,
+                    pagination_basis: None,
+                    persons: None,
+                    original_persons: None,
                 })
             })
             .map_err(internal)?
             .filter_map(|r| r.ok())
             .collect();
+        // With persons, the rows are the catalogue file's: its four more keys.
+        // Without, the eight fields of before (and no `century_ah`).
+        let mut links = person_links(&conn).map_err(internal)?;
+        if links.is_empty() {
+            books.iter_mut().for_each(|b| b.century_ah = None);
+        } else {
+            let mut bases: std::collections::HashMap<i64, Option<String>> = conn
+                .prepare("SELECT id, pagination_basis FROM books")
+                .and_then(|mut s| s.query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?.collect())
+                .map_err(internal)?;
+            for book in &mut books {
+                let (authors, originals) = links.remove(&book.id).unwrap_or_default();
+                book.pagination_basis = bases.remove(&book.id).flatten();
+                book.persons = Some(authors);
+                book.original_persons = Some(originals).filter(|o| !o.is_empty());
+            }
+        }
         Ok(Json(books))
     })
     .await
@@ -860,9 +945,21 @@ async fn get_book(
 ) -> Result<Json<BookMetadata>, ApiError> {
     blocking(&state, move |state| {
         let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
-        let sql = format!("SELECT {BOOK_COLUMNS} FROM books WHERE id = ?1 AND COALESCE(in_corpus, 1) = 1");
+        let columns = metadata::book_columns(&conn).map_err(internal)?;
+        let sql = format!("SELECT {columns} FROM books WHERE id = ?1 AND COALESCE(in_corpus, 1) = 1");
         match conn.query_row(&sql, [id], row_to_book) {
-            Ok(book) => Ok(Json(book)),
+            Ok(mut book) => {
+                if metadata::has_persons(&conn) {
+                    let role = |role: &str| -> rusqlite::Result<Vec<i64>> {
+                        conn.prepare("SELECT person_id FROM book_persons WHERE book_id = ?1 AND role = ?2 ORDER BY position")?
+                            .query_map(rusqlite::params![id, role], |r| r.get(0))?
+                            .collect()
+                    };
+                    book.persons = Some(role("author").map_err(internal)?);
+                    book.original_persons = Some(role("original_author").map_err(internal)?).filter(|o| !o.is_empty());
+                }
+                Ok(Json(book))
+            }
             Err(rusqlite::Error::QueryReturnedNoRows) => Err((
                 StatusCode::NOT_FOUND,
                 Json(ErrorResponse { error: format!("no book {id} in this corpus") }),
@@ -928,6 +1025,26 @@ async fn get_all_authors(State(state): State<Arc<AppState>>) -> Result<Json<Vec<
     .await
 }
 
+/// The persons who have a book in the corpus: `persons.json` of the catalogue,
+/// for when the CDN file cannot be had. `[]` from a corpus before 5.0.0.
+async fn get_all_persons(State(state): State<Arc<AppState>>) -> Result<Json<Vec<metadata::Person>>, ApiError> {
+    blocking(&state, move |state| {
+        let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
+        Ok(Json(metadata::persons(&conn).map_err(internal)?))
+    })
+    .await
+}
+
+/// `book_persons` for in-corpus books: who wrote each (`author`) and whose
+/// work it is built on (`original_author`). `[]` from a corpus before 5.0.0.
+async fn get_all_book_persons(State(state): State<Arc<AppState>>) -> Result<Json<Vec<metadata::BookPerson>>, ApiError> {
+    blocking(&state, move |state| {
+        let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
+        Ok(Json(metadata::book_persons(&conn).map_err(internal)?))
+    })
+    .await
+}
+
 async fn get_all_genres(State(state): State<Arc<AppState>>) -> Result<Json<Vec<(i64, String)>>, ApiError> {
     blocking(&state, move |state| {
         let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
@@ -969,6 +1086,15 @@ fn catalog_path(metadata_db: &Path, corpus_version: &str) -> std::io::Result<Str
     std::io::copy(&mut std::fs::File::open(metadata_db)?, &mut hasher)?;
     let key = hex::encode(hasher.finalize());
     Ok(format!("catalog/{}/books.{}.json", corpus_version, &key[..12]))
+}
+
+/// The persons file beside a keyed catalogue: `books.<key>.json` becomes
+/// `persons.<key>.json`, as `publish_corpus.py` names it.
+fn persons_path(catalog: &str) -> String {
+    match catalog.rsplit_once('/') {
+        Some((dir, file)) => format!("{}/{}", dir, file.replacen("books.", "persons.", 1)),
+        None => catalog.replacen("books.", "persons.", 1),
+    }
 }
 
 /// Run an engine call off the runtime's workers, on the blocking pool.
@@ -1055,6 +1181,10 @@ async fn async_main(blocking_threads: usize) -> anyhow::Result<()> {
         }
     });
 
+    let with_persons =
+        rusqlite::Connection::open(&metadata_db_path).map(|conn| metadata::has_persons(&conn)).unwrap_or(false);
+    let persons_catalog = catalog.as_deref().filter(|_| with_persons).map(persons_path);
+
     let warm_enabled = std::env::var("KASHSHAF_WARM_CACHE").map(|v| v == "1").unwrap_or(false);
     let warm_cache = Arc::new(std::sync::atomic::AtomicU8::new(if warm_enabled { WARM_PENDING } else { WARM_DISABLED }));
     let state = Arc::new(AppState {
@@ -1064,6 +1194,7 @@ async fn async_main(blocking_threads: usize) -> anyhow::Result<()> {
         corpus_version,
         db_schema_version,
         catalog,
+        persons_catalog,
         warm_cache: warm_cache.clone(),
         bulk_limiter: Arc::new(bulk::BulkLimiter::default()),
         toc,
@@ -1126,6 +1257,8 @@ async fn async_main(blocking_threads: usize) -> anyhow::Result<()> {
         .route("/books/citations", post(get_books_citations))
         .route("/book/:id", get(get_book))
         .route("/authors", get(get_all_authors))
+        .route("/persons", get(get_all_persons))
+        .route("/book-persons", get(get_all_book_persons))
         .route("/genres", get(get_all_genres));
     let reader = Router::new()
         .route("/page", get(get_page).post(post_page))
@@ -1192,8 +1325,8 @@ async fn async_main(blocking_threads: usize) -> anyhow::Result<()> {
         None => (searches, reader),
     };
 
-    // /book/{id}/tokens is exempt from the per-request limiter (Lab spec
-    // §5.1): one legitimate call transfers a whole book and would otherwise
+    // /book/{id}/tokens is exempt from the per-request limiter:
+    // one legitimate call transfers a whole book and would otherwise
     // burn a client's entire burst. It carries its own per-client caps —
     // 4 concurrent, 30 per hour — inside the handler.
     let app = Router::new()
@@ -1278,6 +1411,13 @@ mod catalog_tests {
         std::fs::remove_file(&path).ok();
         assert_eq!(got.unwrap(), "catalog/4.4.0/books.ba7816bf8f01.json");
     }
+
+    #[test]
+    fn the_persons_file_has_the_catalogues_key() {
+        // publish_corpus.py: keyed.replace("books.", "persons.", 1), on the file name only.
+        assert_eq!(persons_path("catalog/5.0.0/books.ba7816bf8f01.json"), "catalog/5.0.0/persons.ba7816bf8f01.json");
+        assert_eq!(persons_path("catalog/books.1/books.ba7816bf8f01.json"), "catalog/books.1/persons.ba7816bf8f01.json");
+    }
 }
 
 #[cfg(test)]
@@ -1285,7 +1425,7 @@ mod proximity_request_tests {
     use super::*;
 
     fn term(q: &str) -> SearchTerm {
-        SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false }
+        SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false, readings: Default::default() }
     }
 
     #[test]
@@ -1341,6 +1481,6 @@ mod proximity_request_tests {
         let p = page_params(&pairs).unwrap();
         assert_eq!(p.terms.len(), 2);
         assert_eq!(p.terms[1].mode, SearchMode::Root);
-        assert_eq!(p.and_terms, vec![SearchTerm { query: "x".into(), mode: SearchMode::Lemma, clitics: false }]);
+        assert_eq!(p.and_terms, vec![SearchTerm { query: "x".into(), mode: SearchMode::Lemma, clitics: false, readings: Default::default() }]);
     }
 }

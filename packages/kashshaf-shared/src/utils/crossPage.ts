@@ -1,6 +1,6 @@
 /**
- * Matches across page breaks (corpus 4.3.0's boundary index), as both apps
- * show them.
+ * Matches across page breaks (corpus 4.3.0's boundary index), as the app
+ * shows them.
  *
  * A hit that straddles a break is one result on its primary page — the page
  * holding more of the match, the earlier on a tie — with the other page as

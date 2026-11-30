@@ -25,6 +25,10 @@ const bodies: { label: string; body: string; center: number }[] = [
   { label: 'punctuation, digits, latin, tashkil', body: `قَالَ، ثُمَّ 123 said abc الفَقِيهُ؛ ٱلْحَمْدُ… ${words(70, 'كلمةٌ')}`, center: 3 },
   { label: 'no tokens', body: '123 abc ...', center: 0 },
   { label: 'newlines survive', body: `سطر اول\nسطر ثان\n\n${words(55)}`, center: 4 },
+  { label: 'punctuation and digits inside words', body: `كتا.ب عبد-الله كتا5ب كتا٥ب كتاxب قال،رسول ${words(60)}`, center: 6 },
+  { label: 'hemistichs and a tatweel rule', body: `قفا نبك * من ذكرى\nـــــــــ\nالرحمـــن ـَ ‹لا› ${words(60)}`, center: 5 },
+  { label: 'ends on a tatweel rule', body: `${words(8)} ـــ`, center: 7 },
+  { label: 'only a tatweel rule', body: 'ـــــ', center: 0 },
 ];
 
 const out = bodies.map(({ label, body, center }) => {

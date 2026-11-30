@@ -1,11 +1,10 @@
 /**
- * `@kashshaf/shared` — code used by both the Kashshaf and the Kashshaf Lab
- * frontends (Lab lives in the sibling `kashshaf-lab` repository and resolves this
- * package by path; its spec is kashshaf-lab/dev-docs/KASHSHAF_LAB_SPEC.md §2.2).
+ * `@kashshaf/shared` — the frontend code that depends on neither Tauri nor
+ * the app's own state.
  *
- * Resolved by a path alias in each app's `vite.config.ts` / `vitest.config.ts`
+ * Resolved by a path alias in `vite.config.ts` / `vitest.config.ts`
  * / `tsconfig.json`; there is no build step and no publish. Anything added
- * here must be importable by both apps, which means: no Tauri imports, no
+ * here must work on the desktop and on the web, which means: no Tauri imports, no
  * app-specific contexts, no router or tab-model assumptions.
  */
 

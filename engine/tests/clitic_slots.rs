@@ -1,7 +1,7 @@
 //! "Ignore clitics" on a Boolean term expands inside that term's slot.
 //!
 //! Gated on `KASHSHAF_SAMPLE_DIR` (a directory with `corpus.db` and
-//! `tantivy_index_compound_root`). Two surface AND terms, both with the
+//! `tantivy_index`). Two surface AND terms, both with the
 //! flag, must give exactly the pages that have some form of the first word
 //! and some form of the second: the intersection of the two OR searches
 //! over the six forms, not their union (which is what the clients sent
@@ -15,14 +15,14 @@ use std::sync::Arc;
 fn open() -> Option<SearchEngine> {
     let dir = PathBuf::from(std::env::var_os("KASHSHAF_SAMPLE_DIR")?);
     let db = dir.join("corpus.db");
-    let index = dir.join("tantivy_index_compound_root");
+    let index = dir.join("tantivy_index");
     let mut engine = SearchEngine::open_with_corpus(&index, Some(&db), EngineConfig::default()).expect("open sample engine");
     engine.set_token_cache(Arc::new(TokenCache::new(db, 100_000).expect("token cache")));
     Some(engine)
 }
 
 fn term(q: &str, clitics: bool) -> SearchTerm {
-    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics }
+    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics, readings: Default::default() }
 }
 
 /// Every page a Boolean search yields, as (book, part, page).

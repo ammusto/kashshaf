@@ -80,7 +80,7 @@ of 30. The two limiters' 429 bodies differ (`retry in 0 s` from the app,
 
 ## `/book/{id}/tokens` is exempt too, and carries its own caps
 
-The bulk token fetch for Kashshaf Lab (its spec, `kashshaf-lab/dev-docs/KASHSHAF_LAB_SPEC.md` §5.1)
+The bulk token fetch
 sends a whole book as one zstd-compressed NDJSON body. One legitimate call
 would burn most of a client's burst of 30, so it bypasses the per-request
 limiter at both layers the same way `/health` does:
@@ -95,7 +95,7 @@ the governor uses): at most **4 in flight** and **30 per hour**, answering 429
 with the standard JSON body naming which cap was hit. A conditional request
 whose `If-None-Match` matches the ETag (`"<corpus_version>-<book_id>"`) is
 answered 304 before either cap is consulted. `/health` reports
-`"bulk_tokens": true` so Lab can tell an old server from a broken one.
+`"bulk_tokens": true` so a client can tell an old server from a broken one.
 
 ## nginx on the box: which file is live, applying a change, the catch-all
 

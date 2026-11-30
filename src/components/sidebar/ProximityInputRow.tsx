@@ -1,9 +1,12 @@
 import type { TokenField } from '../../types';
-import { LONG_PHRASE_NOTE, phraseExceedsCrossPageSpan } from '@kashshaf/shared';
+import { LONG_PHRASE_NOTE, phraseExceedsCrossPageSpan, type ReadingsLevel } from '@kashshaf/shared';
+import { ReadingsSelect } from './ReadingsSelect';
 
 export interface ProximityInput {
   term: string;
   field: TokenField;
+  /** Lemma and root: how far into tied readings the term reaches. Absent = the stored reading. */
+  readings?: ReadingsLevel;
 }
 
 interface ProximityInputRowProps {
@@ -73,6 +76,11 @@ export function ProximityInputRow({
           </button>
         ))}
       </div>
+
+      {/* Readings: lemma and root terms */}
+      {input.field !== 'surface' && (
+        <ReadingsSelect kind={input.field} value={input.readings} onChange={(readings) => onChange({ ...input, readings })} />
+      )}
     </div>
   );
 }

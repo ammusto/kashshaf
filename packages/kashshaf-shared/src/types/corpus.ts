@@ -1,13 +1,12 @@
 import type { SecondarySpan } from '../utils/crossPage';
 /**
- * Corpus types shared by the Kashshaf and Kashshaf Lab frontends.
+ * Corpus types.
  *
- * These are the TypeScript mirrors of Rust types that both backends return:
+ * These are the TypeScript mirrors of Rust types that the backends return:
  * `Token`/`TokenClitic` and `SearchResult` from `kashshaf-engine`,
  * `BookMetadata` from `metadata.db`, and `CorpusStatus`/`DownloadProgress`
- * from `kashshaf-common`. Changing one without the other breaks the bridge in
- * whichever app was not updated, so they live in one place
- * (kashshaf-lab/dev-docs/KASHSHAF_LAB_SPEC.md §2.2).
+ * from `kashshaf-common`. Changing one without the other breaks the bridge,
+ * so they live in one place.
  */
 
 // ---------------------------------------------------------------- tokens ---
@@ -16,6 +15,22 @@ export interface TokenClitic {
   type: string;
   display: string;
 }
+
+/** A reading that tied with the stored one in the tagger (corpus 5.0.0). */
+export interface AltReading {
+  lemma: string;
+  root?: string | null;
+  /** How often the corpus has this lemma for each time it has the stored one. */
+  share: number;
+}
+
+/**
+ * How far a lemma or root term reaches into the readings that tied in the
+ * tagger: the stored one only; also the likely ones; also every one. Absent
+ * = 'stored'. A corpus before 5.0.0 has no tied readings and every level is
+ * the first.
+ */
+export type ReadingsLevel = 'stored' | 'likely' | 'every';
 
 export interface Token {
   idx: number;
@@ -26,6 +41,8 @@ export interface Token {
   pos: string;
   features: string[];
   clitics: TokenClitic[];
+  /** The word's other readings, likeliest first; absent when it has none. */
+  alts?: AltReading[];
 }
 
 // ---------------------------------------------------------------- search ---
@@ -83,6 +100,48 @@ export interface BookMetadata {
   parts?: number;      // Number of parts/volumes in the book
   metadata_json?: string;  // Structured metadata blob (replaces book_meta for display)
   citation_json?: string;  // Structured citation data for MLA/Chicago formatting
+
+  // Corpus 5.0.0. All absent from a corpus before it.
+  /**
+   * The book's authors as person ids, in position order. Where it is set,
+   * `author_id` is the first of them (the catalogue is keyed by person) and
+   * `source_author_id` keeps the id the source gave, for old links.
+   */
+  persons?: number[];
+  /** The authors of the work this one is built on (a commentary, an abridgement), as person ids. */
+  original_persons?: number[];
+  source_author_id?: number;
+  /** The year is an estimate or a floruit: shown as approximate. */
+  death_uncertain?: boolean;
+  author_canonical_key?: string;
+  /** `print_matched`, `not_print_matched`, `machine_cut`, `auto_numbered` or `unknown`. */
+  pagination_basis?: string;
+  /** The citation in Arabic script, where the source gave one. Never in place of `citation_json`. */
+  citation_arabic?: string;
+}
+
+/**
+ * One person (corpus 5.0.0): `persons` in `metadata.db`, `persons.json` in
+ * the catalogue. One row a person, whatever author ids the sources gave them.
+ * `death_ah` is signed, negative before the Hijra; null or 0 is unknown.
+ */
+export interface Person {
+  id: number;
+  name_ar?: string | null;
+  /** The short Arabic name, the one lists show (`ابن الإفليلي`); absent from a corpus built before it. */
+  name_ar_short?: string | null;
+  name_lat_short?: string | null;
+  name_lat_full?: string | null;
+  death_ah?: number | null;
+  death_uncertain?: boolean | number | null;
+}
+
+/** One link of `book_persons`: `role` is `author` or `original_author`. */
+export interface BookPerson {
+  book_id: number;
+  person_id: number;
+  role: string;
+  position: number;
 }
 
 // ---------------------------------------------------------------- corpus ---

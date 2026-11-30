@@ -3,10 +3,11 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { BookMetadata } from '../../types';
 import { useBooks, useFullBook } from '../../contexts/BooksContext';
 import { exportBooks, exportAuthors, type ExportFormat } from '../../utils/exportData';
-import { withExportFields } from '../../utils/catalog';
+import { bookMatchesQuery, namesOf, normalizeForCatalogSearch, withExportFields } from '../../utils/catalog';
+import { compareYears, formatDeath, formatYear, formatYearArabic, parseYearInput, yearInRange } from '../../utils/years';
+import { paginationBasisLabel, paginationNotice } from '../../utils/pagination';
 import { CitationBlock } from '../shared/CitationBlock';
 import { InfoTooltip } from '../ui';
-import { normalizeArabicForSearch } from '@kashshaf/shared';
 
 interface MetadataBrowserProps {
   onClose: () => void;
@@ -22,6 +23,13 @@ interface AuthorInfo {
   author: string;
   author_id?: number;
   death_ah?: number;
+  /** The year is an estimate or a floruit. */
+  death_uncertain?: boolean;
+  /** The full Arabic name, where `author` is the short one. */
+  nameFull?: string;
+  /** Romanized names (corpus 5.0.0). */
+  nameLatShort?: string;
+  nameLatFull?: string;
   bookCount: number;
   totalPages: number;
   genres: Set<string>;
@@ -30,7 +38,7 @@ interface AuthorInfo {
 const ROW_HEIGHT = 64;
 
 export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
-  const { books: allBooks, genres, authorsMap, genresMap, loading, api } = useBooks();
+  const { books: allBooks, genres, authorsMap, authorEntries, genresMap, loading, api } = useBooks();
 
   // Tab state
   const [activeTab, setActiveTab] = useState<BrowserTab>('texts');
@@ -260,29 +268,23 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
   const filteredBooks = useMemo(() => {
     let result = allBooks;
 
-    if (deathAhMin) {
-      const min = parseInt(deathAhMin, 10);
-      result = result.filter(book => book.death_ah !== undefined && book.death_ah >= min);
-    }
-    if (deathAhMax) {
-      const max = parseInt(deathAhMax, 10);
-      result = result.filter(book => book.death_ah !== undefined && book.death_ah <= max);
+    // Years are signed: a negative bound is before the Hijra. A book with no year passes no bound.
+    const min = parseYearInput(deathAhMin);
+    const max = parseYearInput(deathAhMax);
+    if (min !== undefined || max !== undefined) {
+      result = result.filter(book => yearInRange(book.death_ah, min, max));
     }
     if (selectedGenreIds.size > 0) {
       result = result.filter(book => book.genre_id !== undefined && selectedGenreIds.has(book.genre_id));
     }
     if (searchQuery.trim()) {
-      const normalized = normalizeArabicForSearch(searchQuery);
-      result = result.filter(book => {
-        const normalizedTitle = normalizeArabicForSearch(book.title);
-        const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
-        const normalizedAuthor = authorName ? normalizeArabicForSearch(authorName) : '';
-        return normalizedTitle.includes(normalized) || normalizedAuthor.includes(normalized);
-      });
+      // An author is found by any of their names, the romanized ones without their diacritics.
+      const normalized = normalizeForCatalogSearch(searchQuery.trim());
+      result = result.filter(book => bookMatchesQuery(book, normalized, authorEntries));
     }
 
     return result;
-  }, [allBooks, deathAhMin, deathAhMax, selectedGenreIds, searchQuery, authorsMap]);
+  }, [allBooks, deathAhMin, deathAhMax, selectedGenreIds, searchQuery, authorEntries]);
 
   // Get unique authors from filtered books
   const filteredAuthors = useMemo(() => {
@@ -293,10 +295,16 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
       const authorName = authorId >= 0 ? authorsMap.get(authorId) ?? 'Unknown' : 'Unknown';
 
       if (!authorIdMap.has(authorId)) {
+        // The author's own year where the corpus has persons; their book's otherwise.
+        const entry = authorId >= 0 ? authorEntries.get(authorId) : undefined;
         authorIdMap.set(authorId, {
           author: authorName,
           author_id: authorId >= 0 ? authorId : undefined,
-          death_ah: book.death_ah,
+          death_ah: entry?.death_ah ?? book.death_ah,
+          death_uncertain: entry?.death_ah !== undefined ? entry.death_uncertain : book.death_uncertain,
+          nameFull: entry?.nameFull,
+          nameLatShort: entry?.nameLatShort,
+          nameLatFull: entry?.nameLatFull,
           bookCount: 0,
           totalPages: 0,
           genres: new Set(),
@@ -319,12 +327,8 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
     }
 
     // Convert to array and sort by death date ascending (unknown dates at end)
-    return Array.from(authorIdMap.values()).sort((a, b) => {
-      const aDate = a.death_ah ?? Infinity;
-      const bDate = b.death_ah ?? Infinity;
-      return aDate - bDate;
-    });
-  }, [filteredBooks, authorsMap, genresMap]);
+    return Array.from(authorIdMap.values()).sort((a, b) => compareYears(a.death_ah, b.death_ah));
+  }, [filteredBooks, authorsMap, authorEntries, genresMap]);
 
   // Get books for a specific author
   const getAuthorBooks = useCallback((authorId: number | undefined) => {
@@ -888,17 +892,7 @@ function compareBooks(
     const bName = b.author_id !== undefined ? authorsMap.get(b.author_id) ?? '' : '';
     cmp = aName.localeCompare(bName, 'ar');
   } else if (sortKey === 'death') {
-    const aDeath = a.death_ah ?? Infinity;
-    const bDeath = b.death_ah ?? Infinity;
-    if (aDeath === bDeath) {
-      cmp = 0;
-    } else if (!isFinite(aDeath)) {
-      return 1;
-    } else if (!isFinite(bDeath)) {
-      return -1;
-    } else {
-      cmp = aDeath - bDeath;
-    }
+    return compareYears(a.death_ah, b.death_ah, sortDir);
   } else if (sortKey === 'genre') {
     const aGenre = a.genre_id !== undefined ? genresMap.get(a.genre_id) ?? '' : '';
     const bGenre = b.genre_id !== undefined ? genresMap.get(b.genre_id) ?? '' : '';
@@ -929,17 +923,7 @@ function compareAuthors(
   if (sortKey === 'name') {
     cmp = a.author.localeCompare(b.author, 'ar');
   } else if (sortKey === 'death') {
-    const aDeath = a.death_ah ?? Infinity;
-    const bDeath = b.death_ah ?? Infinity;
-    if (aDeath === bDeath) {
-      cmp = 0;
-    } else if (!isFinite(aDeath)) {
-      return 1;
-    } else if (!isFinite(bDeath)) {
-      return -1;
-    } else {
-      cmp = aDeath - bDeath;
-    }
+    return compareYears(a.death_ah, b.death_ah, sortDir);
   } else if (sortKey === 'books') {
     cmp = a.bookCount - b.bookCount;
   } else if (sortKey === 'genres') {
@@ -987,8 +971,7 @@ function BookListRow({
 }) {
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
   const genreName = book.genre_id !== undefined ? genresMap.get(book.genre_id) : undefined;
-  const death =
-    book.death_ah !== undefined && book.death_ah !== 0 ? `${book.death_ah} AH` : '';
+  const death = formatYear(book.death_ah, book.death_uncertain);
 
   return (
     <div
@@ -1117,8 +1100,7 @@ function AuthorListRow({
   onClick: () => void;
   colWidths: AuthorColWidths;
 }) {
-  const death =
-    author.death_ah !== undefined && author.death_ah !== 0 ? `${author.death_ah} AH` : '—';
+  const death = formatYear(author.death_ah, author.death_uncertain, '—');
   const genresText = Array.from(author.genres).join(', ') || '—';
 
   return (
@@ -1242,9 +1224,19 @@ function AuthorBooksView({
         <h1 className="text-3xl font-bold text-app-text-primary font-arabic" dir="rtl">
           {author.author}
         </h1>
+        {author.nameFull && (
+          <div className="mt-1 text-xl text-app-text-secondary font-arabic" dir="rtl">
+            {author.nameFull}
+          </div>
+        )}
+        {(author.nameLatFull || author.nameLatShort) && (
+          <div className="mt-1 text-lg text-app-text-secondary">
+            {author.nameLatFull || author.nameLatShort}
+          </div>
+        )}
         <div className="flex items-center gap-4 mt-3 text-app-text-secondary">
-          {author.death_ah !== undefined && author.death_ah !== 0 && (
-            <span>d. {author.death_ah} AH</span>
+          {formatDeath(author.death_ah, author.death_uncertain) && (
+            <span>{formatDeath(author.death_ah, author.death_uncertain)}</span>
           )}
           <span className="text-app-accent font-medium">
             {author.bookCount} {author.bookCount === 1 ? 'book' : 'books'}
@@ -1346,9 +1338,15 @@ export function BookDetailView({
   // The light row is shown at once; the full row (tags, metadata,
   // citation) fills in when it arrives.
   const book = useFullBook(bookProp) ?? bookProp;
+  const { authorEntries, authorsByPerson } = useBooks();
   const tags = parseJsonArray(book.tags);
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
   const genreName = book.genre_id !== undefined ? genresMap.get(book.genre_id) : undefined;
+  const author = book.author_id !== undefined ? authorEntries.get(book.author_id) : undefined;
+  // Corpus 5.0.0: a second author, and the author of the work this one is built on.
+  const coAuthors = namesOf(book.persons?.slice(1), authorEntries);
+  const originalAuthors = namesOf(book.original_persons, authorEntries);
+  const deathArabic = formatYearArabic(book.death_ah, book.death_uncertain);
 
   return (
     <div className="fixed inset-0 bg-app-bg z-50 flex flex-col">
@@ -1398,11 +1396,22 @@ export function BookDetailView({
 
           {/* Author */}
           <div className="text-2xl text-app-text-secondary font-arabic" dir="rtl">
-            {authorName || 'Unknown Author'}
-            {book.death_ah !== undefined && book.death_ah !== 0 && (
-              <span className="text-app-text-tertiary"> (ت {book.death_ah})</span>
+            {[authorName || 'Unknown Author', ...coAuthors].join('، ')}
+            {deathArabic && (
+              <span className="text-app-text-tertiary"> (ت {deathArabic})</span>
             )}
           </div>
+          {(author?.nameLatFull || author?.nameLatShort) && (
+            <div className="text-lg text-app-text-secondary -mt-4">
+              {author.nameLatFull || author.nameLatShort}
+            </div>
+          )}
+          {originalAuthors.length > 0 && (
+            <div className="text-lg text-app-text-secondary font-arabic" dir="rtl">
+              <span className="text-app-text-tertiary font-sans text-sm" dir="ltr">On a work by </span>
+              {originalAuthors.join('، ')}
+            </div>
+          )}
 
           {/* Tags */}
           <TagsRow tags={tags} />
@@ -1423,8 +1432,14 @@ export function BookDetailView({
               <MetadataField
               label="Author ID" 
               value={book.author_id?.toString() || '—'}
-              tooltip="Unique author ID within the Kashshāf corpus" />
-              <MetadataField label="Death" value={book.death_ah !== undefined ? `${book.death_ah} AH` : '—'} />
+              tooltip={authorsByPerson
+                ? 'Unique person ID within the Kashshāf corpus: one ID a person, whatever IDs the sources gave them'
+                : 'Unique author ID within the Kashshāf corpus'} />
+              <MetadataField
+                label="Death"
+                value={formatYear(book.death_ah, book.death_uncertain, '—')}
+                tooltip={book.death_uncertain ? 'An estimate, or the period in which the author was active' : undefined}
+              />
               <MetadataField label="Page Count" value={book.page_count?.toLocaleString() || '—'} />
               {/* Row 3 (Source ID spans the remaining 2 columns) */}
               <MetadataField
@@ -1438,11 +1453,19 @@ export function BookDetailView({
                 className="md:col-span-2"
                 tooltip="The unique ID of this text within the source corpus"
               />
+              {paginationBasisLabel(book.pagination_basis) && (
+                <MetadataField
+                  label="Page Numbers"
+                  value={paginationBasisLabel(book.pagination_basis)!}
+                  className="md:col-span-3"
+                  tooltip="Whether the page numbers shown are those of the printed edition"
+                />
+              )}
             </div>
           </div>
 
           {/* Structured metadata from metadata_json */}
-          <MetadataJsonView jsonStr={book.metadata_json} paginated={book.paginated} />
+          <MetadataJsonView jsonStr={book.metadata_json} paginated={book.paginated} basis={book.pagination_basis} />
 
           {/* Citation */}
           <div className="bg-white rounded-xl p-6 shadow-app-md">
@@ -1546,14 +1569,16 @@ const PUBLICATION_FIELDS: Array<[string, string]> = [
 function MetadataJsonView({
   jsonStr,
   paginated,
+  basis,
 }: {
   jsonStr?: string | null;
   paginated?: boolean;
+  basis?: string | null;
 }) {
   const meta = useMemo(() => parseMetadataJson(jsonStr), [jsonStr]);
   // Render the block whenever there's metadata OR a pagination warning to surface.
   // The block itself decides whether to bail when there's truly nothing to show.
-  return <BookAndEditionMetadataBlock meta={meta} paginated={paginated} />;
+  return <BookAndEditionMetadataBlock meta={meta} paginated={paginated} basis={basis} />;
 }
 
 interface MetadataRowSpec {
@@ -1564,9 +1589,11 @@ interface MetadataRowSpec {
 function BookAndEditionMetadataBlock({
   meta,
   paginated,
+  basis,
 }: {
   meta: ParsedMetadata | null;
   paginated?: boolean;
+  basis?: string | null;
 }) {
   const rows: MetadataRowSpec[] = [];
 
@@ -1604,7 +1631,8 @@ function BookAndEditionMetadataBlock({
 
   // Only flag pagination as mismatched when paginated is explicitly false.
   // Undefined/missing means "we don't know," which we don't claim about.
-  const showPaginationWarning = paginated === false;
+  const paginationWarning = paginationNotice(paginated, basis);
+  const showPaginationWarning = paginationWarning !== null;
 
   if (rows.length === 0 && !showPaginationWarning) return null;
 
@@ -1626,7 +1654,7 @@ function BookAndEditionMetadataBlock({
             rows.length > 0 ? 'mt-4 pt-4 border-t border-app-border-light' : ''
           }`}
         >
-          Kashshāf pagination does not match a printed edition
+          {paginationWarning}
         </div>
       )}
     </div>

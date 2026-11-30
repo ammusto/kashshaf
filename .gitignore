@@ -13,6 +13,8 @@ target-test/
 # Build outputs
 dist/
 src-tauri/target/
+# kashshaf-mcp as the bundler takes it; written by mcp/bundle.mjs and build.rs
+src-tauri/binaries/
 
 # Local data (users download separately)
 src-tauri/data/

@@ -1,9 +1,8 @@
 //! Settings-database helpers.
 //!
-//! Kashshaf keeps `settings.db` next to the corpus; Lab keeps `lab_settings.db`
-//! in its own directory (Lab spec §2.5). The schemas differ, so what is shared
-//! is the opening and the key/value access both apps do around a
-//! `(key TEXT PRIMARY KEY, value TEXT NOT NULL)` table (§2.2).
+//! Kashshaf keeps `settings.db` next to the corpus. This is the opening and
+//! the key/value access around a `(key TEXT PRIMARY KEY, value TEXT NOT NULL)`
+//! table.
 
 use anyhow::{anyhow, Result};
 use rusqlite::{Connection, OptionalExtension};

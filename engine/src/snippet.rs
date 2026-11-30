@@ -37,8 +37,7 @@ fn is_digit(c: char) -> bool {
     matches!(c as u32, 0x30..=0x39 | 0x0660..=0x0669 | 0x06F0..=0x06F9)
 }
 
-/// The punctuation the pipeline strips before tokenising (`PUNCT_SYMBOLS`
-/// in the app's tokenizer): inside a word it is skipped, never a boundary.
+/// Punctuation (`PUNCT_SYMBOLS` in the app's tokenizer): never part of a word.
 const PUNCT: &str = ".,،:;!?؟؛«»\"\"''()[]{}⦗⦘﴾﴿/\\–—-_…·•●○◦۔؍٫٬٭±×÷=≠<>≤≥∞∑∏√∫∂∇¡¿†‡§¶©®™°′″‴";
 
 fn skipped(c: char) -> bool {
@@ -73,28 +72,47 @@ pub fn strip_html(html: &str) -> String {
     out
 }
 
-/// `buildCharToTokenMap` on the stripped text: one entry per character,
-/// the token it belongs to or `None`. Stripped punctuation, Latin letters
-/// and digits neither belong to a token nor end one; any other non-Arabic
-/// character ends the word.
+const TATWEEL: char = '\u{0640}';
+
+/// A character a word is made of: an Arabic letter that is not punctuation
+/// or a digit of the Arabic block.
+fn word_letter(c: char) -> bool {
+    is_arabic_letter(c) && !skipped(c)
+}
+
+/// `buildCharToTokenMap` on the stripped text: one entry per character, the
+/// token it belongs to or `None`. A word is a run of Arabic letters, a vowel
+/// mark neither begins nor ends one, anything else ends it; a run with no
+/// letter but tatweel is no word and its characters belong to no token.
 pub fn char_to_token(plain: &str) -> Vec<Option<u32>> {
-    let mut out = Vec::with_capacity(plain.len());
+    let mut out: Vec<Option<u32>> = Vec::with_capacity(plain.len());
     let mut token = 0u32;
-    let mut in_word = false;
+    let mut run_start: Option<usize> = None;
+    let mut has_letter = false;
     for c in plain.chars() {
-        if skipped(c) {
-            out.push(None);
-            continue;
-        }
-        if is_arabic_letter(c) || is_tashkil(c) {
-            out.push(Some(token));
-            in_word = true;
-        } else {
-            out.push(None);
-            if in_word {
-                token += 1;
-                in_word = false;
+        if is_tashkil(c) {
+            out.push(run_start.map(|_| token));
+        } else if word_letter(c) {
+            if run_start.is_none() {
+                run_start = Some(out.len());
             }
+            has_letter |= c != TATWEEL;
+            out.push(Some(token));
+        } else {
+            if let Some(s) = run_start.take() {
+                if has_letter {
+                    token += 1;
+                } else {
+                    out[s..].iter_mut().for_each(|t| *t = None);
+                }
+                has_letter = false;
+            }
+            out.push(None);
+        }
+    }
+    if let Some(s) = run_start {
+        if !has_letter {
+            out[s..].iter_mut().for_each(|t| *t = None);
         }
     }
     out
@@ -145,32 +163,52 @@ pub fn snip(body: &str, first_match: Option<u32>) -> (String, u32) {
     let after = SNIPPET_TOKENS - before - 1;
     let start_token = center - before as u32;
     let end_token = center.saturating_add(after as u32 + 1);
-    // One pass, the same walk `char_to_token` makes, stopping once the
-    // snippet's last token has ended: the byte range of tokens
-    // `[start_token, end_token)`.
+    // One pass, the walk `char_to_token` makes, stopping once the snippet's
+    // last token has ended: the byte range of tokens `[start_token,
+    // end_token)`. A run is a token only once a letter other than tatweel has
+    // been seen in it, so its range is taken when the run ends.
     let mut token = 0u32;
-    let mut in_word = false;
+    let mut run: Option<(usize, usize)> = None; // the run's bytes, start and end
+    let mut has_letter = false;
     let mut start: Option<usize> = None;
     let mut end = 0usize;
     let mut any = false;
     for (i, c) in plain.char_indices() {
-        if skipped(c) {
+        if is_tashkil(c) {
+            if let Some((_, e)) = run.as_mut() {
+                *e = i + c.len_utf8();
+            }
             continue;
         }
-        if is_arabic_letter(c) || is_tashkil(c) {
+        if word_letter(c) {
+            match run.as_mut() {
+                Some((_, e)) => *e = i + c.len_utf8(),
+                None => run = Some((i, i + c.len_utf8())),
+            }
+            has_letter |= c != TATWEEL;
+            continue;
+        }
+        if let Some((s, e)) = run.take() {
+            if std::mem::take(&mut has_letter) {
+                any = true;
+                if token >= start_token && token < end_token {
+                    start.get_or_insert(s);
+                    end = e;
+                }
+                token += 1;
+                if token >= end_token {
+                    break;
+                }
+            }
+        }
+    }
+    // The page ended inside a word.
+    if let Some((s, e)) = run {
+        if has_letter {
             any = true;
             if token >= start_token && token < end_token {
-                if start.is_none() {
-                    start = Some(i);
-                }
-                end = i + c.len_utf8();
-            }
-            in_word = true;
-        } else if in_word {
-            token += 1;
-            in_word = false;
-            if token >= end_token {
-                break;
+                start.get_or_insert(s);
+                end = e;
             }
         }
     }
@@ -196,15 +234,23 @@ mod tests {
     }
 
     #[test]
-    fn punctuation_and_digits_are_skipped_inside_a_word() {
-        // "قال،" is one token; "12" is nothing; the space ends a word.
+    fn punctuation_and_digits_end_a_word() {
+        // "قال،" is one token and the comma none; "12" is nothing.
         let m = char_to_token("قال، 12 رسول");
-        let tokens: Vec<Option<u32>> = m;
-        assert_eq!(tokens[0..3], [Some(0), Some(0), Some(0)]);
-        assert_eq!(tokens[3], None); // ،
-        assert_eq!(tokens[4], None); // space
-        assert_eq!(tokens[5], None); // 1
-        assert_eq!(tokens.last(), Some(&Some(1)));
+        assert_eq!(m[0..3], [Some(0), Some(0), Some(0)]);
+        assert_eq!(m[3], None); // ،
+        assert_eq!(m[4], None); // space
+        assert_eq!(m[5], None); // 1
+        assert_eq!(m.last(), Some(&Some(1)));
+        let count = |s: &str| char_to_token(s).iter().flatten().max().map_or(0, |t| t + 1);
+        assert_eq!(count("كتا.ب"), 2);
+        assert_eq!(count("كتا5ب"), 2);
+        assert_eq!(count("قفا نبك * من ذكرى"), 4);
+        assert_eq!(count("قال ـــــ رسول"), 2);
+        assert_eq!(count("الرحمـــن الرحيم"), 2);
+        let m = char_to_token("قال ـــ رسول");
+        assert_eq!(m[4..7], [None, None, None]);
+        assert_eq!(m[8], Some(1));
     }
 
     #[test]

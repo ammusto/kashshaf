@@ -2,8 +2,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 
 /**
- * A book's table of contents as a tree, shared by Kashshaf's reader and
- * Lab's Read panel.
+ * A book's table of contents as a tree, as the reader draws it.
  *
  * Nested by the `parent` the heading markup carries, not flattened: a chapter
  * and the sections under it are one thing in the book and one thing here.
@@ -24,7 +23,7 @@ import { useVirtualizer } from '@tanstack/react-virtual';
  * books restart their page ids in every part.
  */
 
-/** One heading. The shape `toc.db` serves, in both apps. */
+/** One heading. The shape `toc.db` serves. */
 export interface TocEntry {
   id: number;
   parent: number;
@@ -58,15 +57,13 @@ export interface TocTreeProps<N extends TocEntry = TocEntry> {
   error: string | null;
   /** What to show when the book has no headings. */
   empty?: ReactNode;
-  /** Something below the list, in the same pane (Lab's annotations). */
-  footer?: ReactNode;
   /** Heading of the pane. */
   title?: string;
   /** The close button's tooltip. */
   closeTitle?: string;
-  /** Layout of the `<aside>` itself; the default is Lab's fixed width. */
+  /** Layout of the `<aside>` itself; its width comes from `style`. */
   className?: string;
-  /** Type of an entry's title; the default is Lab's. Kashshaf reads it larger. */
+  /** Type of an entry's title. */
   titleClassName?: string;
   style?: React.CSSProperties;
   /** Drawn inside the aside before the header (a drag handle, say). */
@@ -101,11 +98,10 @@ export function TocTree<N extends TocEntry = TocEntry>({
   loading,
   error,
   empty,
-  footer,
   title = 'Contents',
   closeTitle = 'Hide the contents (Ctrl+T)',
-  className = 'w-72 shrink-0 border-l border-app-border-light bg-app-surface flex flex-col min-h-0',
-  titleClassName = 'text-sm',
+  className = 'relative shrink-0 border-l border-app-border-light bg-app-surface flex flex-col min-h-0',
+  titleClassName = 'text-lg',
   style,
   children,
 }: TocTreeProps<N>) {
@@ -221,8 +217,6 @@ export function TocTree<N extends TocEntry = TocEntry>({
           })}
         </div>
       </div>
-
-      {footer}
     </aside>
   );
 }

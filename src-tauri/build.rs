@@ -1,3 +1,40 @@
+use std::path::{Path, PathBuf};
+
 fn main() {
+    stand_in_for_mcp();
     tauri_build::build()
+}
+
+/// The installers carry `kashshaf-mcp` beside the app (`bundle.externalBin`),
+/// and tauri-build refuses to compile this crate unless
+/// `binaries/kashshaf-mcp-<target>` exists. `tauri build` puts the real one
+/// there first (`mcp/bundle.mjs`, the beforeBuildCommand). For everything else
+/// (`cargo check`, the tests, `tauri dev`) this fills the gap: with the one
+/// cargo already built in this target directory (`kashshaf-mcp-server`, named
+/// apart so that the copy tauri-build makes here cannot overwrite it), else with an
+/// empty file, which the app reports as "not installed".
+fn stand_in_for_mcp() {
+    let target = std::env::var("TARGET").unwrap_or_default();
+    let ext = if target.contains("windows") { ".exe" } else { "" };
+    let dir = Path::new(&std::env::var("CARGO_MANIFEST_DIR").unwrap_or_default()).join("binaries");
+    let want = dir.join(format!("kashshaf-mcp-{target}{ext}"));
+    println!("cargo:rerun-if-changed={}", want.display());
+    if want.exists() {
+        return;
+    }
+    let _ = std::fs::create_dir_all(&dir);
+    // OUT_DIR is <target dir>/<profile>/build/<crate>-<hash>/out.
+    let built = std::env::var_os("OUT_DIR")
+        .map(PathBuf::from)
+        .and_then(|out| out.ancestors().nth(3).map(|profile| profile.join(format!("kashshaf-mcp-server{ext}"))))
+        .filter(|b| b.metadata().map(|m| m.len() > 0).unwrap_or(false));
+    match built {
+        Some(b) => {
+            let _ = std::fs::copy(b, &want);
+        }
+        None => {
+            let _ = std::fs::write(&want, b"");
+            println!("cargo:warning=kashshaf-mcp is an empty stand-in; `npm run bundle:mcp` builds the real one");
+        }
+    }
 }

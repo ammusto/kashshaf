@@ -13,6 +13,9 @@ use tauri::Emitter;
 pub type ManagedAppState = Arc<RwLock<Option<Arc<AppState>>>>;
 
 fn main() {
+    // `kashshaf --mcp`: this process becomes the MCP server and never opens a window.
+    commands::run_mcp_if_asked();
+
     // Resolve the data directory once (logged by the resolver). Release builds
     // prefer an existing writable <exe>/data, else the per-user data dir.
     // Try to initialize application state; if the directory is unusable or the
@@ -55,6 +58,8 @@ fn main() {
             commands::get_citations,
             commands::get_genres,
             commands::get_authors,
+            commands::get_persons,
+            commands::get_book_persons,
             commands::get_centuries,
             commands::get_stats,
             commands::proximity_search,
@@ -91,6 +96,7 @@ fn main() {
             commands::get_data_directory,
             commands::get_data_directory_info,
             commands::get_os_info,
+            commands::get_mcp_setup,
             commands::open_data_directory,
             commands::archive_old_corpus,
             commands::reload_app_state,

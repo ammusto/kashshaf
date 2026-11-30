@@ -1,11 +1,11 @@
 //! Parity and pagination tests against a real (sample) compound corpus.
 //!
-//! Gated on `KASHSHAF_SAMPLE_DIR` — a directory holding `corpus.db` (schema 4)
-//! and `tantivy_index_compound_root/`. Without it every test passes
+//! Gated on `KASHSHAF_SAMPLE_DIR` — a directory holding `corpus.db` (schema 5)
+//! and `tantivy_index/` (the pipeline's `tools/build-sample.py` builds one). Without it every test passes
 //! trivially (skips). Run with
 //!
 //! ```text
-//! KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-clean/data/sample-mini" cargo test --release --test sample_parity
+//! KASHSHAF_SAMPLE_DIR="D:/DH Projects/kashshaf-data-pipeline/data/sample-5.0/data/build/5.0.0" cargo test --release --test sample_parity
 //! ```
 
 use kashshaf_engine::forward::{self, Members};
@@ -33,7 +33,7 @@ fn sample_dir() -> Option<PathBuf> {
 fn open(config: EngineConfig) -> Option<Sample> {
     let dir = sample_dir()?;
     let db = dir.join("corpus.db");
-    let index = dir.join("tantivy_index_compound_root");
+    let index = dir.join("tantivy_index");
     let mut engine = SearchEngine::open_with_corpus(&index, Some(&db), config).expect("open sample engine");
     let cache = Arc::new(TokenCache::new(db.clone(), 100_000).expect("token cache"));
     engine.set_token_cache(cache.clone());
@@ -116,7 +116,7 @@ fn every_wildcard_shape_matches_brute_force() {
     // prefix, suffix, infix, contains, multi-segment, one-letter infix,
     // phrase with a wide slot (walk), phrase with a narrow slot (regex),
     // phrase with two wildcard words.
-    for q in ["أب*", "*رف", "أح*مد", "*قول*", "مع*رف*", "م*رف", "ال*", "ابن ال*", "ابو *الله", "ابن *ال*", "*ية"] {
+    for q in ["أب*", "*رف", "أح*مد", "*قول*", "مع*رف*", "م*رف", "ال*", "ابن ال*", "عبد *له", "ابن *ال*", "*ية"] {
         let expected = brute_force_wildcard(&s, q);
         let (total, keys) = all_wildcard_pages(&s.engine, q);
         let got: BTreeSet<PageKey> = keys.iter().copied().collect();
@@ -141,7 +141,7 @@ fn pages_are_identical_from_cache_and_fresh_walk() {
     let filters = SearchFilters::default();
     let limit = 250;
     // Wildcard phrase with a wide slot (hybrid walk) and a proximity walk.
-    let prox = (SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false }, SearchTerm { query: "قال".into(), mode: SearchMode::Lemma, clitics: false });
+    let prox = (SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false, readings: Default::default() }, SearchTerm { query: "قال".into(), mode: SearchMode::Lemma, clitics: false, readings: Default::default() });
     let run_wc = |offset: usize| s.engine.wildcard_search("ابن ال*", &filters, limit, offset).unwrap();
     let run_px = |offset: usize| s.engine.proximity_search(&prox.0, &prox.1, 10, &filters, limit, offset).unwrap();
 
@@ -179,8 +179,8 @@ fn exact_and_capped_share_the_same_prefix() {
         return;
     };
     let filters = SearchFilters::default();
-    let t1 = SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false };
-    let t2 = SearchTerm { query: "قال".into(), mode: SearchMode::Lemma, clitics: false };
+    let t1 = SearchTerm { query: "الله".into(), mode: SearchMode::Surface, clitics: false, readings: Default::default() };
+    let t2 = SearchTerm { query: "قال".into(), mode: SearchMode::Lemma, clitics: false, readings: Default::default() };
 
     s.engine.set_exact_counts(true);
     let exact1 = s.engine.proximity_search(&t1, &t2, 10, &filters, 250, 0).unwrap();

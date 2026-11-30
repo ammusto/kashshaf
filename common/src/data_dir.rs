@@ -1,9 +1,5 @@
-//! Where the corpus, `settings.db` and Lab's own data live, and whether a
-//! download would fit there.
-//!
-//! Moved out of the desktop app's `downloader` module so Kashshaf Lab resolves
-//! the same corpus directory by the same rules (Lab spec §2.2, §2.5). The
-//! resolution logic and its tests are unchanged.
+//! Where the corpus and `settings.db` live, and whether a download would fit
+//! there.
 
 use anyhow::{anyhow, Result};
 use serde::{Deserialize, Serialize};
@@ -97,7 +93,7 @@ pub fn resolve_with(
 }
 
 /// Debug builds: the development search — the project `data/` junction,
-/// then up to five levels above the executable, then (Lab spec 1.4, fix 5)
+/// then up to five levels above the executable, then
 /// the installed corpus in the per-user data directory
 /// (`dirs::data_dir()/Kashshaf`), then `<exe_dir>/data` as the place a
 /// download would go. Every path tried is logged with the result, so a
@@ -249,28 +245,6 @@ pub fn get_settings_db_path() -> Result<PathBuf> {
     Ok(get_data_dir()?.join("settings.db"))
 }
 
-/// Kashshaf Lab's own directory: `dirs::data_dir()/KashshafLab`, holding
-/// `analysis.db`, `lab_settings.db`, `exports/` and `cache/` (Lab spec §2.5).
-/// Deliberately a sibling of the corpus directory, never inside it: Kashshaf's
-/// `delete_local_data` and `archive_old_corpus` operate on the corpus
-/// directory and so cannot reach Lab's data (§2.3).
-///
-/// Created on demand with the same write probe as the corpus directory.
-pub fn lab_data_dir() -> Result<PathBuf> {
-    let dir = dirs::data_dir()
-        .map(|d| d.join("KashshafLab"))
-        .ok_or_else(|| anyhow!("no per-user data directory is known for this platform"))?;
-    std::fs::create_dir_all(&dir)
-        .map_err(|e| anyhow!("{} could not be created: {}", dir.display(), e))?;
-    if !write_probe(&dir) {
-        return Err(anyhow!(
-            "{} is not writable. Kashshaf Lab keeps its analyses there; make it writable, then restart.",
-            dir.display()
-        ));
-    }
-    Ok(dir)
-}
-
 #[cfg(test)]
 mod data_dir_tests {
     use super::*;
@@ -377,16 +351,5 @@ mod data_dir_tests {
         assert!(info.total_bytes >= info.free_bytes);
         let small = data_dir_info(Some(0)).unwrap();
         assert_eq!(small.enough_space, Some(small.free_bytes >= FREE_SPACE_MARGIN));
-    }
-
-    #[test]
-    fn lab_dir_is_a_sibling_of_the_corpus_dir_not_inside_it() {
-        // Lab spec §2.3/§2.5: Kashshaf's delete_local_data and archive_old_corpus
-        // act on the corpus directory; Lab's directory must not be under it.
-        let lab = lab_data_dir().unwrap();
-        let corpus = get_data_dir().unwrap();
-        assert!(lab.is_dir());
-        assert!(!lab.starts_with(&corpus), "{} is inside {}", lab.display(), corpus.display());
-        assert!(lab.ends_with("KashshafLab"));
     }
 }

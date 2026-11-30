@@ -2,6 +2,8 @@ import type { SearchMode } from '../../types';
 import type { SearchInput } from '../../types/search';
 import { LONG_PHRASE_NOTE, phraseExceedsCrossPageSpan } from '@kashshaf/shared';
 
+import { ReadingsSelect } from './ReadingsSelect';
+
 interface SearchInputRowProps {
   input: SearchInput;
   onChange: (updated: SearchInput) => void;
@@ -65,6 +67,11 @@ export function SearchInputRow({
           </button>
         ))}
       </div>
+
+      {/* Readings: lemma and root terms */}
+      {input.mode !== 'surface' && (
+        <ReadingsSelect kind={input.mode} value={input.readings} onChange={(readings) => onChange({ ...input, readings })} />
+      )}
 
       {/* Clitic Toggle */}
       <label className="flex items-center gap-2 cursor-pointer">

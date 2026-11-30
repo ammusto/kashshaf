@@ -2,6 +2,7 @@
 
 use anyhow;
 use kashshaf_lib::error::KashshafError;
+use kashshaf_engine::metadata::{self, BookPerson, Person};
 use kashshaf_engine::{process_memory, WalkStatus};
 use kashshaf_lib::search::{
     validate_wildcard_query, EngineCapabilities, PageWithMatches, SearchFilters, SearchMode,
@@ -51,6 +52,10 @@ pub struct BookMetadata {
     pub parts: Option<i64>,          // Number of parts/volumes in the book
     pub metadata_json: Option<String>,  // Structured metadata blob (replaces book_meta for display)
     pub citation_json: Option<String>,  // Structured citation data for MLA/Chicago formatting
+    // Corpus 5.0.0; None from a metadata.db before it.
+    pub author_canonical_key: Option<String>,
+    pub pagination_basis: Option<String>,
+    pub citation_arabic: Option<String>,
 }
 
 /// What the metadata export needs beyond the light catalogue.
@@ -63,7 +68,11 @@ pub struct BookExportFields {
     pub original_id: Option<String>,
 }
 
-const BOOK_COLUMNS: &str = "id, corpus, title, author_id, death_ah, century_ah, genre_id, page_count, token_count, original_id, paginated, tags, book_meta, author_meta, in_corpus, parts, metadata_json, citation_json";
+/// The select list `row_to_book` reads by position: the columns every
+/// metadata.db has, then those of 5.0.0 (NULL from a file before it).
+fn book_columns(conn: &rusqlite::Connection) -> Result<String, KashshafError> {
+    metadata::book_columns(conn).map_err(|e| KashshafError::Database(e.to_string()))
+}
 
 fn row_to_book(row: &Row) -> rusqlite::Result<BookMetadata> {
     Ok(BookMetadata {
@@ -71,8 +80,9 @@ fn row_to_book(row: &Row) -> rusqlite::Result<BookMetadata> {
         corpus: row.get(1)?,
         title: row.get(2)?,
         author_id: row.get(3)?,
-        death_ah: row.get(4)?,
-        century_ah: row.get(5)?,
+        // Signed from 5.0.0 (negative: before the Hijra); 0 is the sources' "not known".
+        death_ah: metadata::known_year(row.get(4)?),
+        century_ah: metadata::known_year(row.get(5)?),
         genre_id: row.get(6)?,
         page_count: row.get(7)?,
         token_count: row.get(8)?,
@@ -85,6 +95,9 @@ fn row_to_book(row: &Row) -> rusqlite::Result<BookMetadata> {
         parts: row.get(15)?,
         metadata_json: row.get(16)?,
         citation_json: row.get(17)?,
+        author_canonical_key: row.get(18)?,
+        pagination_basis: row.get(19)?,
+        citation_arabic: row.get(20)?,
     })
 }
 
@@ -287,7 +300,7 @@ pub fn get_all_books(
     let mut stmt = conn
         .prepare(&format!(
             "SELECT {} FROM books ORDER BY death_ah ASC NULLS LAST, id ASC",
-            BOOK_COLUMNS
+            book_columns(&conn)?
         ))
         .map_err(|e: rusqlite::Error| KashshafError::Database(e.to_string()))?;
 
@@ -298,6 +311,28 @@ pub fn get_all_books(
         .map_err(|e: rusqlite::Error| KashshafError::Database(e.to_string()))?;
 
     Ok(books)
+}
+
+/// The persons who have a book in the corpus (5.0.0): the desktop twin of the
+/// catalogue's `persons.json`. Empty from a metadata.db before persons.
+#[tauri::command]
+pub fn get_persons(state: State<'_, ManagedAppState>) -> Result<Vec<Person>, KashshafError> {
+    let app_state = require_state(&state)?;
+    let conn = app_state
+        .get_metadata_db_connection()
+        .map_err(|e: anyhow::Error| KashshafError::Database(e.to_string()))?;
+    metadata::persons(&conn).map_err(|e| KashshafError::Database(e.to_string()))
+}
+
+/// Who wrote each book (`author`) and whose work it is built on
+/// (`original_author`), in book, role and position order. Empty before 5.0.0.
+#[tauri::command]
+pub fn get_book_persons(state: State<'_, ManagedAppState>) -> Result<Vec<BookPerson>, KashshafError> {
+    let app_state = require_state(&state)?;
+    let conn = app_state
+        .get_metadata_db_connection()
+        .map_err(|e: anyhow::Error| KashshafError::Database(e.to_string()))?;
+    metadata::book_persons(&conn).map_err(|e| KashshafError::Database(e.to_string()))
 }
 
 /// The export's columns for many books: the desktop twin of the API's
@@ -350,7 +385,7 @@ pub fn list_books(
     let limit = limit.unwrap_or(100);
     let offset = offset.unwrap_or(0);
 
-    let mut sql = format!("SELECT {} FROM books WHERE 1=1", BOOK_COLUMNS);
+    let mut sql = format!("SELECT {} FROM books WHERE 1=1", book_columns(&conn)?);
 
     if genre_id.is_some() {
         sql.push_str(" AND genre_id = ?1");
@@ -403,7 +438,7 @@ pub fn list_books_filtered(
     let offset = offset.unwrap_or(0);
 
     // Build query dynamically
-    let mut sql = format!("SELECT {} FROM books WHERE 1=1", BOOK_COLUMNS);
+    let mut sql = format!("SELECT {} FROM books WHERE 1=1", book_columns(&conn)?);
     let mut params: Vec<Box<dyn rusqlite::ToSql>> = Vec::new();
     let mut param_idx = 1;
 
@@ -517,7 +552,7 @@ pub fn get_book(
         .map_err(|e: anyhow::Error| KashshafError::Database(e.to_string()))?;
 
     let mut stmt = conn
-        .prepare(&format!("SELECT {} FROM books WHERE id = ?", BOOK_COLUMNS))
+        .prepare(&format!("SELECT {} FROM books WHERE id = ?", book_columns(&conn)?))
         .map_err(|e: rusqlite::Error| KashshafError::Database(e.to_string()))?;
 
     let book = stmt
@@ -679,8 +714,8 @@ pub async fn proximity_search(
                 return Err(KashshafError::Search("a proximity search needs terms and distances".to_string()));
             };
             kashshaf_engine::ProximityQuery::pair(
-                &SearchTerm { query: term1, mode: token_field_to_search_mode(field1.unwrap_or(TokenField::Surface)), clitics: false },
-                &SearchTerm { query: term2, mode: token_field_to_search_mode(field2.unwrap_or(TokenField::Surface)), clitics: false },
+                &SearchTerm { query: term1, mode: token_field_to_search_mode(field1.unwrap_or(TokenField::Surface)), clitics: false, readings: Default::default() },
+                &SearchTerm { query: term2, mode: token_field_to_search_mode(field2.unwrap_or(TokenField::Surface)), clitics: false, readings: Default::default() },
                 distance,
             )
         }
@@ -1323,11 +1358,8 @@ static DOWNLOAD_CANCEL_TX: Mutex<Option<tokio::sync::watch::Sender<bool>>> = Mut
 pub async fn check_corpus_status() -> Result<CorpusStatus, KashshafError> {
     let data_dir = get_corpus_data_directory().map_err(|e| KashshafError::Other(e.to_string()))?;
 
-    // Kashshaf's rule is the manifest's `min_app_version` against this build
-    // (kashshaf_common::CompatFloor; Lab uses a different floor).
-    let floor = kashshaf_common::CompatFloor::AppVersion(env!("CARGO_PKG_VERSION"));
-
-    Ok(kashshaf_lib::check_corpus_status(&data_dir, floor).await)
+    // The manifest's `min_app_version` is held against this build.
+    Ok(kashshaf_lib::check_corpus_status(&data_dir, env!("CARGO_PKG_VERSION")).await)
 }
 
 /// Start corpus download - emits "download-progress" events
@@ -1431,6 +1463,103 @@ pub fn get_os_info() -> String {
         Some(edition) if !edition.is_empty() && edition != name => format!("{edition} ({version})"),
         _ if version.is_empty() || version == "Unknown" => name,
         _ => format!("{name} {version}"),
+    }
+}
+
+// ============ MCP server (kashshaf-mcp) ============
+
+/// The MCP server the installer put beside this executable, if it is there
+/// and is a real program (a development build may hold an empty stand-in).
+pub fn mcp_program() -> Option<std::path::PathBuf> {
+    let name = if cfg!(windows) { "kashshaf-mcp.exe" } else { "kashshaf-mcp" };
+    let path = std::env::current_exe().ok()?.parent()?.join(name);
+    path.metadata().ok().filter(|m| m.is_file() && m.len() > 0).map(|_| path)
+}
+
+/// `kashshaf --mcp [options]`: hand over to the MCP server beside this
+/// executable, on this process's stdin and stdout, and end with its exit code.
+/// It is how an AppImage is connected: the program inside the image has a new
+/// path at every mount, the image itself does not.
+pub fn run_mcp_if_asked() {
+    let mut args = std::env::args_os().skip(1);
+    if args.next().as_deref() != Some(std::ffi::OsStr::new("--mcp")) {
+        return;
+    }
+    let code = match mcp_program() {
+        Some(program) => match std::process::Command::new(&program).args(args).status() {
+            Ok(status) => status.code().unwrap_or(1),
+            Err(e) => {
+                eprintln!("kashshaf --mcp: could not start {}: {e}", program.display());
+                1
+            }
+        },
+        None => {
+            eprintln!("kashshaf --mcp: kashshaf-mcp is not beside this program");
+            1
+        }
+    };
+    std::process::exit(code);
+}
+
+/// What an MCP client is told to run to reach the MCP server on this computer.
+#[derive(Debug, Serialize, PartialEq)]
+pub struct McpSetup {
+    /// "windows", "macos" or "linux".
+    pub os: &'static str,
+    /// The program, absent when there is nothing stable to point at.
+    pub command: Option<String>,
+    pub args: Vec<String>,
+    /// Why there is no command: "missing" (not installed beside the app) or
+    /// "translocated" (macOS is running the app from a temporary copy because
+    /// it was not moved to Applications).
+    pub problem: Option<&'static str>,
+}
+
+/// `program` is the server beside the app; `appimage` is the AppImage this
+/// process was started from, if it was.
+fn mcp_setup_from(os: &'static str, program: Option<std::path::PathBuf>, appimage: Option<String>) -> McpSetup {
+    let none = |problem| McpSetup { os, command: None, args: Vec::new(), problem: Some(problem) };
+    let Some(program) = program else { return none("missing") };
+    if let Some(image) = appimage.filter(|a| !a.is_empty()) {
+        return McpSetup { os, command: Some(image), args: vec!["--mcp".to_string()], problem: None };
+    }
+    let path = program.display().to_string();
+    if os == "macos" && path.contains("/AppTranslocation/") {
+        return none("translocated");
+    }
+    McpSetup { os, command: Some(path), args: Vec::new(), problem: None }
+}
+
+#[tauri::command]
+pub fn get_mcp_setup() -> McpSetup {
+    let os = if cfg!(windows) { "windows" } else if cfg!(target_os = "macos") { "macos" } else { "linux" };
+    mcp_setup_from(os, mcp_program(), std::env::var("APPIMAGE").ok())
+}
+
+#[cfg(test)]
+mod mcp_setup_tests {
+    use super::*;
+    use std::path::PathBuf;
+
+    #[test]
+    fn a_client_is_pointed_at_the_program_beside_the_app() {
+        let s = mcp_setup_from("windows", Some(PathBuf::from(r"C:\Program Files\Kashshaf\kashshaf-mcp.exe")), None);
+        assert_eq!(s.command.as_deref(), Some(r"C:\Program Files\Kashshaf\kashshaf-mcp.exe"));
+        assert!(s.args.is_empty() && s.problem.is_none());
+    }
+
+    #[test]
+    fn an_appimage_is_pointed_at_itself_with_the_flag() {
+        let s = mcp_setup_from("linux", Some(PathBuf::from("/tmp/.mount_KashXy/usr/bin/kashshaf-mcp")), Some("/home/u/Kashshaf.AppImage".into()));
+        assert_eq!(s.command.as_deref(), Some("/home/u/Kashshaf.AppImage"));
+        assert_eq!(s.args, vec!["--mcp"]);
+    }
+
+    #[test]
+    fn nothing_is_offered_where_the_path_would_not_last() {
+        let moved = mcp_setup_from("macos", Some(PathBuf::from("/private/var/folders/x/AppTranslocation/1-2/d/Kashshaf.app/Contents/MacOS/kashshaf-mcp")), None);
+        assert_eq!((moved.command, moved.problem), (None, Some("translocated")));
+        assert_eq!(mcp_setup_from("linux", None, Some("/home/u/Kashshaf.AppImage".into())).problem, Some("missing"));
     }
 }
 

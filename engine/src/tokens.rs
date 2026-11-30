@@ -9,6 +9,16 @@ pub struct TokenClitic {
     pub display: String,
 }
 
+/// A reading that tied with the stored one in the tagger (corpus 5.0.0,
+/// `triple_alts`): its lemma and root, and how often the corpus has that
+/// lemma for each time it has the stored one.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AltReading {
+    pub lemma: String,
+    pub root: Option<String>,
+    pub share: f32,
+}
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Token {
     pub idx: usize,
@@ -19,6 +29,10 @@ pub struct Token {
     pub pos: String,
     pub features: Vec<String>,
     pub clitics: Vec<TokenClitic>,
+    /// The other readings of the word, likeliest first. Absent when it has
+    /// none, and from any corpus before 5.0.0.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub alts: Vec<AltReading>,
 }
 
 /// Cache key for a page: the full `page_tokens` primary key.

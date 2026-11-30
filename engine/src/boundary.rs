@@ -69,7 +69,8 @@ const STREAM_DEPTH: usize = 1024;
 /// Candidate boundary documents verified per forward-index batch (hybrid path).
 const HYBRID_CHUNK: usize = 2_000;
 
-/// The reading-order key the engine merges by: (death_ah or MAX, text_id, part_index, page_id).
+/// The reading-order key the engine merges by: (the death year's key or `NO_DEATH`, text_id,
+/// part_index, page_id). See `death.rs`.
 pub type OrderKey = (u64, u64, u64, u64);
 
 /// `boundary.json`.
@@ -553,7 +554,7 @@ struct Columns {
     part_r: tantivy::columnar::Column<u64>,
     page_r: tantivy::columnar::Column<u64>,
     page_len_l: tantivy::columnar::Column<u64>,
-    death: Option<tantivy::columnar::Column<u64>>,
+    death: Option<crate::death::DeathColumn>,
 }
 
 impl Columns {
@@ -569,7 +570,7 @@ impl Columns {
             part_r: ff.u64(name(f.part_index_right))?,
             page_r: ff.u64(name(f.page_id_right))?,
             page_len_l: ff.u64(name(f.page_len_left))?,
-            death: ff.u64(name(f.death_ah)).ok(),
+            death: crate::death::DeathColumn::open(seg, schema, f.death_ah),
         })
     }
     fn left_key(&self, doc: u32) -> PageKey {
@@ -584,7 +585,7 @@ impl Columns {
         let (left_pos, right_pos) = split_positions(positions, page_len_l);
         let left = self.left_key(doc);
         let right = self.right_key(doc);
-        let death = self.death.as_ref().and_then(|x| x.first(doc)).unwrap_or(u64::MAX);
+        let death = self.death.as_ref().map_or(crate::death::NO_DEATH, |x| x.key(doc));
         let (primary, primary_positions, secondary, secondary_positions) =
             if attr.primary_is_left { (left, left_pos, right, right_pos) } else { (right, right_pos, left, left_pos) };
         CrossHit {

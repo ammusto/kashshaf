@@ -1,6 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { PageBundle, PageBundleRequest, SearchTerm, BookExportFields } from './index';
+import type { BookPerson, Person } from '@kashshaf/shared';
 import type { ProximitySearchQuery, ProximityTerm } from '../types/search';
+import { readingsToSend } from '../types/search';
 import type {
   SearchMode,
   SearchFilters,
@@ -165,6 +167,16 @@ export async function getAuthors(): Promise<[number, string][]> {
   return invoke('get_authors');
 }
 
+/** The persons who have a book in the corpus (5.0.0); empty before it. */
+export async function getPersons(): Promise<Person[]> {
+  return invoke('get_persons');
+}
+
+/** Who wrote each book and whose work it is built on (5.0.0); empty before it. */
+export async function getBookPersons(): Promise<BookPerson[]> {
+  return invoke('get_book_persons');
+}
+
 export async function getCenturies(): Promise<[number, number][]> {
   return invoke('get_centuries');
 }
@@ -179,7 +191,7 @@ export async function proximitySearch(
   limit?: number,
   offset?: number
 ): Promise<SearchResults> {
-  const clean = (t: ProximityTerm) => ({ query: stripPunctuation(t.query), mode: t.mode });
+  const clean = (t: ProximityTerm) => ({ query: stripPunctuation(t.query), mode: t.mode, ...readingsToSend(t.mode, t.readings) });
   return invoke('proximity_search', {
     terms: query.terms.map(clean),
     distances: query.distances,
@@ -257,6 +269,8 @@ export interface SearchInput {
   query: string;
   mode: SearchMode;
   cliticToggle: boolean;
+  /** Lemma and root mode: how far into tied readings the term reaches. Absent = the stored reading. */
+  readings?: 'stored' | 'likely' | 'every';
 }
 
 export interface CombinedSearchQuery {
@@ -480,6 +494,19 @@ export async function openDataDirectory(): Promise<void> {
 
 export async function getDataDirectory(): Promise<string> {
   return invoke('get_data_directory');
+}
+
+/** What an MCP client is told to run to reach the MCP server installed with the app. */
+export interface McpSetup {
+  os: 'windows' | 'macos' | 'linux';
+  /** Absent when there is nothing stable to point at; `problem` says why. */
+  command: string | null;
+  args: string[];
+  problem: 'missing' | 'translocated' | null;
+}
+
+export async function getMcpSetup(): Promise<McpSetup> {
+  return invoke('get_mcp_setup');
 }
 
 /**

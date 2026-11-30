@@ -1,5 +1,6 @@
 import { stripPunctuation } from '@kashshaf/shared';
 import type { CombinedSearchQuery, SearchInput } from '../types/search';
+import { readingsToSend } from '../types/search';
 import type { SearchTerm } from '../api';
 
 /**
@@ -23,6 +24,8 @@ function toTerm(inp: SearchInput): SearchTerm | null {
   if (!query) return null;
   const term: SearchTerm = { query, mode: inp.mode };
   if (inp.mode === 'surface' && inp.cliticToggle) term.clitics = true;
+  // The level travels only when it asks for more than the stored reading.
+  Object.assign(term, readingsToSend(inp.mode, inp.readings));
   return term;
 }
 

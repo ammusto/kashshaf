@@ -3,7 +3,7 @@
 //! Backend library for the Tauri desktop app. Search, token caching and
 //! variants live in the shared `kashshaf-engine` crate (also used by the API
 //! server); the data directory, corpus manifests, the download and the
-//! settings-DB helpers live in `kashshaf-common` (also used by Kashshaf Lab).
+//! settings-DB helpers live in `kashshaf-common`.
 //! This crate adds app state and the Tauri command surface.
 
 pub use kashshaf_engine::{cache, search, tokens, variants};

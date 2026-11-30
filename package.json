@@ -1,7 +1,7 @@
 {
   "name": "kashshaf",
   "private": true,
-  "version": "0.8.8",
+  "version": "0.9.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -12,6 +12,7 @@
     "preview:web": "cross-env VITE_TARGET=web vite preview",
     "lint": "eslint .",
     "tauri": "tauri",
+    "bundle:mcp": "node mcp/bundle.mjs",
     "test": "vitest run",
     "test:watch": "vitest"
   },

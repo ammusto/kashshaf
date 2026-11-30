@@ -1,7 +1,4 @@
 //! Streaming corpus download with progress, verification and cancellation.
-//!
-//! Moved verbatim out of the desktop app's `downloader` module (Lab spec §2.2).
-//! Lab offers the same download; it never requires it (§2.4).
 
 use crate::data_dir::{has_enough_space, FREE_SPACE_MARGIN};
 use crate::manifest::{

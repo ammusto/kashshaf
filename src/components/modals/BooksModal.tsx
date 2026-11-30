@@ -2,6 +2,8 @@ import { useState, useEffect } from 'react';
 import type { BookMetadata } from '../../types';
 import { listBooks } from '../../api/tauri';
 import { useBooks } from '../../contexts/BooksContext';
+import { bookMatchesQuery, normalizeBook, normalizeForCatalogSearch } from '../../utils/catalog';
+import { formatDeath } from '../../utils/years';
 
 interface BooksModalProps {
   onClose: () => void;
@@ -9,7 +11,7 @@ interface BooksModalProps {
 }
 
 export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
-  const { authorsMap, genres, genresMap } = useBooks();
+  const { booksMap, authorsMap, authorEntries, genres, genresMap } = useBooks();
   const [books, setBooks] = useState<BookMetadata[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
@@ -29,7 +31,8 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
         100,
         0
       );
-      setBooks(result);
+      // The catalogue's row where it has one: in a 5.0.0 corpus it is keyed by person.
+      setBooks(result.map((b) => booksMap.get(b.id) ?? normalizeBook(b)));
     } catch (err) {
       console.error('Failed to load books:', err);
     } finally {
@@ -40,12 +43,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
   // Filter books by search term
   const filteredBooks = books.filter((book) => {
     if (!searchTerm) return true;
-    const term = searchTerm.toLowerCase();
-    const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
-    return (
-      book.title.toLowerCase().includes(term) ||
-      (authorName && authorName.toLowerCase().includes(term))
-    );
+    return bookMatchesQuery(book, normalizeForCatalogSearch(searchTerm.trim()), authorEntries);
   });
 
   return (
@@ -129,9 +127,9 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
                       {authorName || 'Unknown author'}
                     </p>
                     <div className="flex gap-4 mt-4 text-xs text-app-text-tertiary">
-                      {book.death_ah && (
+                      {formatDeath(book.death_ah, book.death_uncertain) && (
                         <span className="bg-app-surface-variant px-3 py-1 rounded">
-                          d. {book.death_ah} AH
+                          {formatDeath(book.death_ah, book.death_uncertain)}
                         </span>
                       )}
                       {genreName && (

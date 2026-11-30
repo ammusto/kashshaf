@@ -24,7 +24,7 @@ fn open() -> Option<Sample> {
         return None;
     }
     let db = dir.join("corpus.db");
-    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index_compound_root"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
+    let mut engine = SearchEngine::open_with_corpus(&dir.join("tantivy_index"), Some(&db), EngineConfig { exact_counts: true, ..EngineConfig::default() }).ok()?;
     let cache = Arc::new(TokenCache::new(db.clone(), 100_000).ok()?);
     engine.set_token_cache(cache.clone());
     let conn = rusqlite::Connection::open(&db).ok()?;
@@ -46,7 +46,7 @@ fn plain(w: &str) -> bool {
 }
 
 fn term(q: &str) -> SearchTerm {
-    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false }
+    SearchTerm { query: q.to_string(), mode: SearchMode::Surface, clitics: false, readings: Default::default() }
 }
 
 fn one_book(id: u64) -> SearchFilters {

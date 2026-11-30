@@ -378,12 +378,22 @@ impl TripleMaps {
         }
     }
 
-    /// Triples for a root in the dotted, `#`-weak-letter form.
+    /// Triples for a root in its stored, dotted form (`ق.و.ل`).
     pub fn triples_for_root(&self, root: &str) -> Vec<u32> {
         match self.key_id(S_ROOT_KEY_BLOB, S_ROOT_KEY_OFFSETS, S_ROOT_KEY_IDS, root) {
             Some(id) => self.csr_get(S_ROOT_CSR_OFFSETS, S_ROOT_CSR_VALUES, id).to_vec(),
             None => Vec::new(),
         }
+    }
+
+    /// The id of a lemma string exactly as CAMeL emits it (`lemmas.id`).
+    pub fn lemma_id(&self, lemma: &str) -> Option<u32> {
+        self.key_id(S_LEMMA_KEY_BLOB, S_LEMMA_KEY_OFFSETS, S_LEMMA_KEY_IDS, lemma)
+    }
+
+    /// The id of a root in its stored, dotted form (`roots.id`).
+    pub fn root_id(&self, root: &str) -> Option<u32> {
+        self.key_id(S_ROOT_KEY_BLOB, S_ROOT_KEY_OFFSETS, S_ROOT_KEY_IDS, root)
     }
 
     /// Binary search a sorted key blob (the image stores keys in byte order).
