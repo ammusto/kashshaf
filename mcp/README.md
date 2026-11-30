@@ -48,8 +48,8 @@ and the ids `read_page` takes; `offset` pages through the rest.
 ## Building and testing
 
 ```
-cargo build --release -p kashshaf-mcp   # gives target/release/kashshaf-mcp-server
-KASHSHAF_SAMPLE_DIR="<a sample corpus>" CARGO_TARGET_DIR=target-test cargo test --release -p kashshaf-mcp
+cargo build --release -p kashshaf-mcp-server   # gives target/release/kashshaf-mcp-server
+KASHSHAF_SAMPLE_DIR="<a sample corpus>" CARGO_TARGET_DIR=target-test cargo test --release -p kashshaf-mcp-server
 ```
 
 Only the protocol goes to stdout; the engine logs to stderr. `tauri build`

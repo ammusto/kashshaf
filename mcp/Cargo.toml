@@ -1,11 +1,15 @@
 [package]
-name = "kashshaf-mcp"
+# Neither the package nor the binary is "kashshaf-mcp", the name it is
+# installed under: tauri-build copies the bundled server (bundle.externalBin)
+# into the target folder under that name. It would overwrite a binary called
+# that, and with cargo's newer layout (build/<package>/<hash>/) it lands in
+# build/, where a package called that already owns a directory: "Is a
+# directory", and the app does not compile.
+name = "kashshaf-mcp-server"
 version.workspace = true
 edition.workspace = true
 description = "A Model Context Protocol server over the local Kashshaf corpus: stdio only, read only, no network"
 
-# Not "kashshaf-mcp": the Tauri build copies the bundled server into the same
-# target folder under that name (src-tauri/build.rs), and would overwrite this.
 [[bin]]
 name = "kashshaf-mcp-server"
 path = "src/main.rs"

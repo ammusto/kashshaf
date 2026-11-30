@@ -23,10 +23,17 @@ fn stand_in_for_mcp() {
         return;
     }
     let _ = std::fs::create_dir_all(&dir);
-    // OUT_DIR is <target dir>/<profile>/build/<crate>-<hash>/out.
+    // OUT_DIR is <target dir>/<profile>/build/<crate>-<hash>/out, or with
+    // cargo's newer layout .../build/<crate>/<hash>/out: the profile folder is
+    // the one that holds `build`, however deep that is.
     let built = std::env::var_os("OUT_DIR")
         .map(PathBuf::from)
-        .and_then(|out| out.ancestors().nth(3).map(|profile| profile.join(format!("kashshaf-mcp-server{ext}"))))
+        .and_then(|out| {
+            out.ancestors()
+                .find(|a| a.file_name().is_some_and(|n| n == "build"))
+                .and_then(Path::parent)
+                .map(|profile| profile.join(format!("kashshaf-mcp-server{ext}")))
+        })
         .filter(|b| b.metadata().map(|m| m.len() > 0).unwrap_or(false));
     match built {
         Some(b) => {

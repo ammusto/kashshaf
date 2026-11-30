@@ -22,7 +22,7 @@ if (triple.startsWith('universal')) {
 // Cargo puts a build for the machine's own target in target/release, and one
 // for a named other target in target/<triple>/release.
 const cross = triple !== host;
-const args = ['build', '--release', '-p', 'kashshaf-mcp', ...(cross ? ['--target', triple] : [])];
+const args = ['build', '--release', '-p', 'kashshaf-mcp-server', ...(cross ? ['--target', triple] : [])];
 console.log(`kashshaf-mcp: cargo ${args.join(' ')}`);
 execFileSync('cargo', args, { cwd: root, stdio: 'inherit' });
 

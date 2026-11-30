@@ -2262,7 +2262,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "kashshaf-mcp"
+name = "kashshaf-mcp-server"
 version = "0.9.0"
 dependencies = [
  "anyhow",
