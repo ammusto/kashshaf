@@ -114,6 +114,6 @@ describe('a long phrase', () => {
     );
     expect(screen.getByTestId('long-phrase-note')).toHaveTextContent('Long phrases may not be found where they cross a page break.');
     // The input keeps its text: nothing is capped.
-    expect((screen.getByPlaceholderText('ابحث...') as HTMLInputElement).value.split(' ')).toHaveLength(22);
+    expect((screen.getByPlaceholderText('ابحث') as HTMLInputElement).value.split(' ')).toHaveLength(22);
   });
 });

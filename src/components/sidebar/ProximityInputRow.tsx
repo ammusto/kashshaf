@@ -38,7 +38,7 @@ export function ProximityInputRow({
           dir="rtl"
           value={input.term}
           onChange={(e) => onChange({ ...input, term: e.target.value })}
-          placeholder="ابحث..."
+          placeholder="ابحث"
           className="flex-1 min-w-0 h-10 px-4 rounded-md border border-app-border-medium
                    focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
                    text-right font-arabic bg-white text-lg"

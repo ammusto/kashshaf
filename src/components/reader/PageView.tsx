@@ -217,12 +217,7 @@ export function PageView({
           <span className="h-0.5 flex-1 bg-app-border-medium rounded-full" />
         </div>
       )}
-      <article className="bg-app-surface border border-app-border-light rounded shadow-app-sm overflow-hidden">
-        {/* The printed page number as a folio number: top-right corner, no
-            band, no rule, muted. */}
-        <div className="flex justify-end px-10 pt-5 select-none">
-          <span className="text-xs font-medium text-app-text-tertiary tabular-nums">{label}</span>
-        </div>
+      <article className="bg-app-surface border border-app-border-light rounded-2xl shadow-app-sm overflow-hidden pt-5">
         {/* A match that began on the page before: a mark at the top edge,
             where the text starts. Colour only, like the highlight itself. */}
         {continues?.prev && (
@@ -259,6 +254,11 @@ export function PageView({
             aria-label="The highlighted match continues on the next page"
           />
         )}
+        {/* The printed volume and page, as a folio at the foot of the page:
+            centred, no band, no rule, muted. */}
+        <div className="flex justify-center px-10 pb-5 select-none">
+          <span className="text-sm font-normal text-app-text-secondary tabular-nums tracking-wide">{label}</span>
+        </div>
       </article>
     </div>
   );

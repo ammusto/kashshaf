@@ -37,6 +37,49 @@
   font-display: swap;
 }
 
+/* Scheherazade New for the Arabic script only. An input box holds Arabic or
+   English, and Scheherazade's own Latin letters look poor at input sizes, so
+   inputs use this face and let everything outside the Arabic blocks fall
+   through to the UI font. The reader keeps the full face. */
+@font-face {
+  font-family: 'Scheherazade Arabic';
+  src: url('/fonts/ScheherazadeNew-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF,
+    U+200C-200F, U+25CC;
+}
+
+/* Geist, drawn smaller, for the Latin text in those inputs. They are sized
+   for Arabic (text-lg), at which English looks oversized; size-adjust shrinks
+   the Latin glyphs alone, so the Arabic stays as it is. */
+@font-face {
+  font-family: 'Geist Input';
+  src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 80%;
+}
+
+@font-face {
+  font-family: 'Geist Input';
+  src: url('../../node_modules/@fontsource-variable/geist/files/geist-latin-ext-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 80%;
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF,
+    U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0,
+    U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+input.font-arabic,
+textarea.font-arabic {
+  font-family: 'Scheherazade Arabic', 'Geist Input', 'Geist Variable', system-ui, -apple-system, sans-serif;
+}
+
 /* Custom theme configuration for Tailwind v4 */
 @theme {
   /* Colors */
@@ -63,7 +106,8 @@
 
   /* Font families */
   --font-arabic: 'Scheherazade New', 'Amiri', 'Noto Naskh Arabic', sans-serif;
-  --font-ui: 'Inter', system-ui, -apple-system, sans-serif;
+  --font-ui: 'Geist Variable', system-ui, -apple-system, sans-serif;
+  --font-sans: 'Geist Variable', system-ui, -apple-system, sans-serif;
 
   /* Box shadows */
   --shadow-app-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
@@ -77,7 +121,7 @@ html {
 }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  font-family: 'Geist Variable', system-ui, -apple-system, sans-serif;
   background-color: #FAFAFA;
   color: #1A1A1A;
   line-height: 1.6;

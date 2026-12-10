@@ -441,7 +441,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
       items.push(
         <div key={`${entry.part_index}:${entry.page_id}`} data-page-index={i} ref={(el) => registerPage(i, el)} className="pb-6">
           <div
-            className="bg-app-surface border border-app-border-light rounded shadow-app-sm
+            className="bg-app-surface border border-app-border-light rounded-2xl shadow-app-sm
                        px-10 py-12 text-sm text-app-text-tertiary"
             style={{ minHeight: placeholderHeight }}
           >

@@ -72,7 +72,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
         <div className="px-8 py-5 border-b border-app-border-light flex gap-5 bg-app-surface-variant">
           <input
             type="text"
-            placeholder="Search titles or authors..."
+            placeholder="Search titles or authors"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1 h-12 px-5 rounded-lg border border-app-border-medium

@@ -66,6 +66,11 @@ export function TextSelectionModal({
   const { books: allBooks, genres, authorsMap, authorEntries, genresMap, loading } = useBooks();
 
   const [activeTab, setActiveTab] = useState<'all' | 'selected'>('all');
+  // The Selected Texts tab is hidden while nothing is selected, so clearing
+  // the selection from inside it returns to All Texts.
+  useEffect(() => {
+    if (selectedBookIds.size === 0) setActiveTab('all');
+  }, [selectedBookIds.size]);
 
   // Filters for All Texts (all client-side)
   const [deathAhMin, setDeathAhMin] = useState<string>('');
@@ -336,19 +341,9 @@ export function TextSelectionModal({
         {/* Header */}
         <div className="px-8 py-5 border-b border-app-border-light flex items-center gap-5">
           <h2 className="text-xl font-semibold text-app-text-primary">{headerTitle}</h2>
-          <div className="flex-1" />
-          <button
-            onClick={cancel}
-            aria-label="Close"
-            className="w-9 h-9 bg-app-surface-variant rounded-lg hover:bg-red-50 hover:text-red-600
-                     flex items-center justify-center text-app-text-secondary text-lg transition-colors"
-          >
-            ×
-          </button>
-        </div>
 
-        {/* Tabs */}
-        <div className="px-8 py-3 border-b border-app-border-light flex gap-4 bg-app-surface-variant">
+          {/* Tabs, in the header row */}
+          <div className="flex gap-2">
           <button
             onClick={() => setActiveTab('all')}
             className={`px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -359,6 +354,8 @@ export function TextSelectionModal({
           >
             All Texts ({filteredBooks.length.toLocaleString()})
           </button>
+          {/* Only once something is selected: an empty tab has nothing to show. */}
+          {selectedBookIds.size > 0 && (
           <button
             onClick={() => setActiveTab('selected')}
             className={`px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
@@ -369,11 +366,14 @@ export function TextSelectionModal({
           >
             Selected Texts ({selectedBookIds.size})
           </button>
+          )}
+          </div>
+
+          <div className="flex-1" />
 
           {/* Save Collection button - only visible when texts selected and in select/create mode */}
           {selectedBookIds.size > 0 && (mode === 'select' || mode === 'create-collection') && onSaveCollection && (
             <>
-              <div className="flex-1" />
               <button
                 onClick={onSaveCollection}
                 className="px-4 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 transition-colors flex items-center gap-2"
@@ -386,6 +386,15 @@ export function TextSelectionModal({
               </button>
             </>
           )}
+
+          <button
+            onClick={cancel}
+            aria-label="Close"
+            className="w-9 h-9 bg-app-surface-variant rounded-lg hover:bg-red-50 hover:text-red-600
+                     flex items-center justify-center text-app-text-secondary text-lg transition-colors"
+          >
+            ×
+          </button>
         </div>
 
         {/* Tab Content */}

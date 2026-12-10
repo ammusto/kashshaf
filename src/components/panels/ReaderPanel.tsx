@@ -307,12 +307,14 @@ export function ReaderPanel({
         >
           {title}{author ? ` - ${author}` : ''}
         </button>
+        {/* The position, for screen readers only: on screen the vol:page
+            boxes already show it. */}
         {stack.spine.length > 0 && active && (
-          <span className="text-xs text-app-text-tertiary flex-shrink-0 tabular-nums">
+          <span className="sr-only">
             {pageLabel(active, multiPart)} of {stack.spine.length.toLocaleString()}
           </span>
         )}
-        <div className="flex items-center gap-1 flex-shrink-0 bg-app-accent-light rounded px-2 py-1">
+        <div className="flex items-center gap-1 flex-shrink-0">
           {multiPart && (
             <>
               <input
@@ -327,11 +329,11 @@ export function ReaderPanel({
                 }}
                 disabled={navigating}
                 aria-label="Volume"
-                className="w-12 text-sm text-app-accent font-medium bg-transparent text-center
-                           border-b border-transparent focus:border-app-accent focus:outline-none
+                className="w-12 h-7 text-sm text-app-text-primary bg-white text-center
+                           border border-app-text-primary rounded focus:outline-none
                            disabled:cursor-not-allowed"
               />
-              <span className="text-sm text-app-accent font-medium">:</span>
+              <span className="text-sm text-app-text-primary">:</span>
             </>
           )}
           <input
@@ -346,20 +348,20 @@ export function ReaderPanel({
             }}
             disabled={navigating}
             aria-label="Page number"
-            className="w-14 text-sm text-app-accent font-medium bg-transparent text-center
-                       border-b border-transparent focus:border-app-accent focus:outline-none
+            className="w-14 h-7 text-sm text-app-text-primary bg-white text-center
+                       border border-app-text-primary rounded focus:outline-none
                        disabled:cursor-not-allowed"
           />
-          <button
-            onClick={() => void handleGoClick()}
-            disabled={navigating}
-            className="ml-1 px-2 py-0.5 text-xs font-medium text-app-accent
-                       border border-app-accent rounded hover:bg-app-accent hover:text-white
-                       transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            Go
-          </button>
         </div>
+        <button
+          onClick={() => void handleGoClick()}
+          disabled={navigating}
+          className="flex-shrink-0 h-7 px-2 text-xs font-medium text-app-text-primary bg-white
+                     border border-app-border-medium rounded
+                     hover:bg-app-accent-light hover:text-app-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+        >
+          Go
+        </button>
         {/* No Prev/Next: the column scrolls, the arrow keys and the wheel
             move it, and the page box with Go places a page. */}
         <button
@@ -413,7 +415,7 @@ export function ReaderPanel({
       </div>
 
       {selectedToken && (
-        <TokenPopup token={selectedToken} position={popupPosition} onClose={handleClosePopup} />
+        <TokenPopup token={selectedToken} position={popupPosition} onClose={handleClosePopup} showAlts={false} />
       )}
 
       {showBookDetail && book && (

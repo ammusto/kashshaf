@@ -181,7 +181,7 @@ export function TocTree<N extends TocEntry = TocEntry>({
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter headings…"
+            placeholder="Filter headings"
             aria-label="Filter headings"
             dir="rtl"
             className="w-full px-2 py-1 font-arabic text-base border border-app-border-medium rounded focus:outline-none focus:border-app-border-focus"

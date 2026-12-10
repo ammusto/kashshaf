@@ -227,7 +227,7 @@ export function CollectionsModal({
                                 onChange={(e) => setDescriptionDraft(e.target.value.slice(0, 150))}
                                 className="w-full p-2 text-sm border border-app-border-light rounded resize-none focus:outline-none focus:ring-1 focus:ring-app-accent"
                                 rows={2}
-                                placeholder="Add a description..."
+                                placeholder="Add a description"
                                 autoFocus
                               />
                               <div className="flex items-center justify-between">

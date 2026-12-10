@@ -622,10 +622,10 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
           <input
             type="text"
             dir="rtl"
-            placeholder={activeTab === 'texts' ? 'Title or author...' : 'Author name...'}
+            placeholder={activeTab === 'texts' ? 'Title or author' : 'Author name'}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 h-9 px-4 text-sm rounded-lg border border-app-border-medium
+            className="flex-1 h-10 px-4 text-xl rounded-lg border border-app-border-medium
                      focus:outline-none focus:border-app-accent focus:ring-1 focus:ring-app-accent
                      text-right font-arabic"
           />

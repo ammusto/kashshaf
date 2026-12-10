@@ -113,7 +113,7 @@ async function boot() {
     </SearchTabsProvider>
   );
   await waitFor(() => expect(status()).toHaveTextContent('Searching: All Texts'));
-  fireEvent.change(screen.getByPlaceholderText('ابحث...'), { target: { value: 'نص' } });
+  fireEvent.change(screen.getByPlaceholderText('ابحث'), { target: { value: 'نص' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await waitFor(() => expect(resultRows().length).toBe(2));
   await waitFor(() => expect(document.querySelector('[data-page-index]')).toBeTruthy());

@@ -121,7 +121,7 @@ export function SaveCollectionModal({
               onChange={(e) => setDescription(e.target.value.slice(0, 150))}
               className="w-full px-3 py-2 border border-app-border-light rounded-lg focus:outline-none focus:ring-1 focus:ring-app-accent resize-none"
               rows={3}
-              placeholder="Add a description..."
+              placeholder="Add a description"
               disabled={saving}
             />
             <div className="text-xs text-app-text-tertiary text-right mt-1">

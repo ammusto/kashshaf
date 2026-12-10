@@ -15,6 +15,8 @@ export interface TokenPopupProps {
   token: Token;
   position: { x: number; y: number };
   onClose: () => void;
+  /** List the tagger's other readings ("Also read as"). Default true. */
+  showAlts?: boolean;
 }
 
 function InfoRow({
@@ -53,7 +55,7 @@ function InfoRow({
   );
 }
 
-export function TokenPopup({ token, position, onClose }: TokenPopupProps) {
+export function TokenPopup({ token, position, onClose, showAlts = true }: TokenPopupProps) {
   const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -129,7 +131,7 @@ export function TokenPopup({ token, position, onClose }: TokenPopupProps) {
         <InfoRow label="Features" value={token.features.join(', ')} small rtl />
         <InfoRow label="Clitics" value={token.clitics.map(c => c.display).join(', ')} rtl />
 
-        {token.alts && token.alts.length > 0 && (
+        {showAlts && token.alts && token.alts.length > 0 && (
           <div className="mt-2 pt-2 border-t border-app-border-light" data-testid="token-alts">
             <div
               className="text-xs text-app-text-secondary mb-1"

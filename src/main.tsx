@@ -4,6 +4,7 @@ import App from './App'
 import { OperatingModeProvider } from './contexts/OperatingModeContext'
 import { SearchTabsProvider } from './contexts/SearchTabsContext'
 import { SearchFormProvider } from './contexts/SearchFormContext'
+import '@fontsource-variable/geist'
 import './styles/index.css'
 
 // OperatingModeProvider is at the top to provide API

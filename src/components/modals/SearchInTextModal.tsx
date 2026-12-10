@@ -45,7 +45,7 @@ export function SearchInTextModal({ bookTitle, onAdd, onClear, onClose }: Search
           <h2 id="search-in-text-title" className="text-lg font-semibold text-app-text-primary">
             Search in Text
           </h2>
-          <p className="text-sm text-app-text-secondary font-arabic mt-1 truncate" dir="rtl">
+          <p className="text-2xl leading-relaxed text-app-text-primary font-arabic text-center mt-3 line-clamp-2" dir="rtl">
             {bookTitle}
           </p>
         </div>

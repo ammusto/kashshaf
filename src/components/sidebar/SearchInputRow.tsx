@@ -25,7 +25,7 @@ export function SearchInputRow({
           dir="rtl"
           value={input.query}
           onChange={(e) => onChange({ ...input, query: e.target.value })}
-          placeholder="ابحث..."
+          placeholder="ابحث"
           className="flex-1 min-w-0 h-10 px-4 rounded-md border border-app-border-medium
          focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
          text-right font-arabic bg-white text-lg"
