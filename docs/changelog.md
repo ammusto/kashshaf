@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.6] — 2026-12-14
+
+**Signing.** The Windows installer is now code-signed through Azure Artifact Signing
+
 ## [0.9.5] — 2026-12-14
 
 Reads corpus 6.0.0 as well as 5.0.0.
