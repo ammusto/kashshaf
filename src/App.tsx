@@ -1,24 +1,24 @@
 import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { SearchHistoryEntry, SavedSearchEntry, CorpusStatus, Announcement, PageEntry, BookMetadata } from './types';
 import type { CombinedSearchQuery, ProximitySearchQuery } from './types/search';
-import { describeProximityQuery, normalizeProximityQuery } from './utils/proximityQuery';
+import { normalizeProximityQuery } from './utils/proximityQuery';
 import { buildDetails, describeUserAgent } from './utils/bugReport';
 import { useUiSettings } from './utils/uiSettings';
 import type { Collection } from './types/collections';
-import { MAX_RESULTS } from './constants/search';
 import { useSearchTabsContext } from './contexts/SearchTabsContext';
 import { useOperatingMode, saveOnlineModePreference } from './contexts/OperatingModeContext';
 import { BooksProvider } from './contexts/BooksContext';
 import { useSearch } from './hooks/useSearch';
 import { useReaderNavigation } from './hooks/useReaderNavigation';
-import { highlightRequestOf } from './utils/highlightRequest';
 import { RateLimitIndicator } from './components/shared/RateLimitIndicator';
-import { ErrorBoundary } from '@kashshaf/shared';
 import { useSidebarForSearch } from './hooks/useSidebarForSearch';
 import { useSearchForm } from './contexts/SearchFormContext';
 import { Sidebar } from './components/Sidebar';
-import { ReaderPanel, ResultsPanel, HelpPanel } from './components/panels';
-import { DraggableSplitter, UpdateBanner, Toast, SPLITTER_MAX_RATIO } from './components/ui';
+import { HelpPanel } from './components/panels';
+import { TabPanes, variantsContextOf } from './components/TabPanes';
+import { UpdateBanner, Toast } from './components/ui';
+import { openTocPane } from './hooks/useTocPane';
 import {
   TextSelectionModal,
   BugReportModal,
@@ -47,6 +47,7 @@ import {
 const DownloadModal = lazy(() => import('./components/modals/DownloadModal').then(m => ({ default: m.DownloadModal })));
 
 function App() {
+  const { t } = useTranslation('app');
   // Operating mode context
   const { mode, corpusDownloaded, loading: modeLoading, api, setMode, refreshCorpusStatus } = useOperatingMode();
 
@@ -79,8 +80,8 @@ function App() {
 
   // The reader tells us where it has scrolled to; reading it from a ref keeps
   // that callback stable, so the reader is not re-wired on every tab update.
-  const activeTabRef = useRef(activeTab);
-  activeTabRef.current = activeTab;
+  const tabsRef = useRef(tabs);
+  tabsRef.current = tabs;
 
   // The search form's state — terms/names, the name forms, the patterns —
   // lives in the store (SearchFormContext), so it survives the sidebar
@@ -131,37 +132,6 @@ function App() {
   // Reader navigation hook
   const { handleNavigateToLabel, loadResultIntoTab } = useReaderNavigation({ api });
 
-  // Where the reader should be. Only the coordinates: the reader loads the
-  // pages around them itself.
-  const readerAnchor = useMemo(
-    () =>
-      activeTab?.currentBookId != null
-        ? { part_index: activeTab.currentPartIndex, page_id: activeTab.currentPageId }
-        : null,
-    [activeTab?.currentBookId, activeTab?.currentPartIndex, activeTab?.currentPageId]
-  );
-
-  // What every page the reader fetches is asked to highlight: the search
-  // this tab is running, so reading on from a hit marks the hits on the
-  // pages after it.
-  const highlight = useMemo(() => highlightRequestOf(activeTab?.searchContext ?? null), [activeTab?.searchContext]);
-
-  // The reader scrolled onto another page: remember it, so the tab comes back
-  // where it was left and the citation follows the page in view.
-  const handleActivePage = useCallback(
-    (entry: PageEntry) => {
-      const tab = activeTabRef.current;
-      if (!tab || tab.currentBookId === null) return;
-      if (tab.currentPartIndex === entry.part_index && tab.currentPageId === entry.page_id) return;
-      updateTab(tab.id, {
-        currentPartIndex: entry.part_index,
-        currentPageId: entry.page_id,
-        currentPage: { bookId: tab.currentBookId, meta: `${entry.part_label}:${entry.page_number}` },
-      });
-    },
-    [updateTab]
-  );
-
   // Use search hook with selected book IDs and loadResultIntoTab
   const {
     handleSearch,
@@ -174,21 +144,11 @@ function App() {
 
   // Variants: only available for single-input lemma/root searches. Returns
   // undefined when the active search doesn't qualify, which hides the button.
-  const variantsContext = useMemo(() => {
-    const ctx = activeTab?.searchContext;
-    if (!ctx || ctx.type !== 'combined' || !ctx.combinedQuery) return null;
-    const { andInputs = [], orInputs = [] } = ctx.combinedQuery;
-    if (orInputs.length > 0) return null;
-    if (andInputs.length !== 1) return null;
-    const input = andInputs[0];
-    if (input.mode !== 'lemma' && input.mode !== 'root') return null;
-    if (!input.query.trim()) return null;
-    return { query: input.query, mode: input.mode };
-  }, [activeTab?.searchContext]);
+  const variantsContext = useMemo(() => variantsContextOf(activeTab?.searchContext), [activeTab?.searchContext]);
 
   const handleLoadVariants = useCallback(async () => {
     if (!variantsContext) {
-      throw new Error('Variants are only available for single lemma or root searches.');
+      throw new Error(t('variants.unavailable'));
     }
     const filters = selectedBookIds.size > 0 ? { book_ids: Array.from(selectedBookIds) } : {};
     return api.getVariants(variantsContext.query, variantsContext.mode, filters);
@@ -264,7 +224,7 @@ function App() {
             missing_files: [],
             total_download_size: 0,
             remote_notes: null,
-            error: `Failed to check status: ${err}`,
+            error: t('startup.statusCheckFailed', { error: String(err) }),
           });
         }
       } finally {
@@ -441,7 +401,7 @@ function App() {
         missing_files: [],
         total_download_size: 0,
         remote_notes: null,
-        error: `Failed to check status: ${err}`,
+        error: t('startup.statusCheckFailed', { error: String(err) }),
       });
     }
     setShowDownloadModal(true);
@@ -563,10 +523,11 @@ function App() {
   const [notice, setNotice] = useState<string | null>(null);
 
   /**
-   * Read a text from the corpus browser: the active tab's reader goes to the
-   * book's first page in reading order, the contents pane opens, and the
-   * results pane drops to its minimum height. The tab's results and the text
-   * selection are left as they are; dragging the pane up shows them again.
+   * Read a text from the corpus browser: it opens in a tab of its own, named
+   * for the text, at the book's first page in reading order, with the
+   * contents pane open and the results pane at its minimum height. The
+   * search tabs and the text selection are left as they are. A text that
+   * already has such a tab is brought to the front, where it was left.
    */
   const handleOpenText = useCallback(async (book: BookMetadata) => {
     let first: PageEntry | undefined;
@@ -576,27 +537,28 @@ function App() {
       console.error('Failed to list the pages of the text:', err);
     }
     if (!first) {
-      setNotice('This text has no pages to open.');
+      setNotice(t('notices.noPagesToOpen'));
       return;
     }
-    let tabId = activeTabRef.current?.id;
-    if (!tabId) {
-      tabId = createTab({ label: book.title, fullQuery: book.title, tabType: 'terms', searchContext: { type: 'combined' } });
-      updateTab(tabId, { loading: false });
+    const already = tabsRef.current.find((tab) => tab.textBookId === book.id);
+    if (already) {
+      setActiveTabId(already.id);
+    } else {
+      const tabId = createTab({ label: book.title, fullQuery: book.title, tabType: 'terms', searchContext: { type: 'combined' } });
+      updateTab(tabId, {
+        loading: false,
+        textBookId: book.id,
+        currentBookId: book.id,
+        currentPartIndex: first.part_index,
+        currentPageId: first.page_id,
+        currentPage: { bookId: book.id, meta: `${first.part_label}:${first.page_number}` },
+      });
     }
-    updateTab(tabId, {
-      errorMessage: '',
-      currentBookId: book.id,
-      currentPartIndex: first.part_index,
-      currentPageId: first.page_id,
-      clickedMatches: null,
-      currentPage: { bookId: book.id, meta: `${first.part_label}:${first.page_number}` },
-    });
+    openTocPane();
     setTocOpenRequest((n) => n + 1);
-    setSplitterRatio(SPLITTER_MAX_RATIO);
     setTextBrowserOpen(false);
     setHelpOpen(false);
-  }, [api, createTab, updateTab]);
+  }, [api, createTab, updateTab, setActiveTabId]);
 
   /** Search in Text: with no selection, this text becomes it; otherwise ask. */
   const handleSearchInText = useCallback((bookId: number, title: string) => {
@@ -612,20 +574,20 @@ function App() {
     const { id } = searchInTextBook;
     setSearchInTextBook(null);
     if (selectedBookIds.has(id)) {
-      setNotice(`This text is already in your selection. Searching ${selectedBookIds.size.toLocaleString()} texts.`);
+      setNotice(t('notices.alreadyInSelection', { total: selectedBookIds.size.toLocaleString() }));
       return;
     }
     const next = new Set(selectedBookIds);
     next.add(id);
     setSelectedBookIds(next);
-    setNotice(`Added to your selection. Searching ${next.size.toLocaleString()} texts.`);
+    setNotice(t('notices.addedToSelection', { total: next.size.toLocaleString() }));
   }, [searchInTextBook, selectedBookIds]);
 
   const handleClearToText = useCallback(() => {
     if (!searchInTextBook) return;
     setSelectedBookIds(new Set([searchInTextBook.id]));
     setSearchInTextBook(null);
-    setNotice('Selection cleared. Searching this text only.');
+    setNotice(t('notices.selectionCleared'));
   }, [searchInTextBook]);
 
   // Show loading screen while checking mode or corpus status
@@ -635,7 +597,7 @@ function App() {
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-app-accent mx-auto mb-4"></div>
           <p className="text-app-text-secondary">
-            {modeLoading ? 'Loading...' : 'Checking corpus data...'}
+            {modeLoading ? t('startup.loading') : t('startup.checkingCorpus')}
           </p>
         </div>
       </div>
@@ -689,7 +651,6 @@ function App() {
           onCollections={handleOpenCollectionsModal}
           onHelp={() => setHelpOpen(!helpOpen)}
           helpActive={helpOpen}
-          onBugReport={openBugReport}
           onAbout={() => setAboutOpen(true)}
           uiSettings={uiSettings}
           onUiSettingChange={setUiSetting}
@@ -729,11 +690,12 @@ function App() {
           generatedPatterns={generatedPatterns}
         />
 
-        <div className="flex-1 flex flex-col overflow-hidden p-4">
+        {/* The reader and results run to the window's side and bottom edges; Help keeps its margin. */}
+        <div className={`flex-1 flex flex-col overflow-hidden ${helpOpen ? 'p-4' : 'pt-4'}`}>
           {helpOpen ? (
             /* Help Panel - replaces normal content when active */
             <div className="flex-1 overflow-hidden rounded-xl shadow-app-md">
-              <HelpPanel onClose={() => setHelpOpen(false)} />
+              <HelpPanel onClose={() => setHelpOpen(false)} onBugReport={openBugReport} />
             </div>
           ) : (
             /* Normal Search Interface */
@@ -746,50 +708,30 @@ function App() {
                 onTabClose={closeTab}
               />
 
-              <div style={{ flex: splitterRatio }} data-testid="reader-pane" className="overflow-hidden shadow-app-md bg-white mb-3 rounded-b-xl flex flex-col">
-                {/* A fault in the reader shows a message here, not a white app. */}
-                <ErrorBoundary what="The reader" onError={(e) => console.error('reader failed', e)}>
-                  <ReaderPanel
+              {/* Each tab keeps its own reader and results list mounted, one in
+                  front: switching tabs fetches nothing and moves no scroll. */}
+              <div className="relative flex-1 min-h-0">
+                {(tabs.length > 0 ? tabs : [null]).map((tab) => (
+                  <TabPanes
+                    key={tab?.id ?? 'no-tab'}
+                    tab={tab}
+                    active={tab === null || tab.id === activeTabId}
                     api={api}
-                    bookId={activeTab?.currentBookId ?? null}
-                    anchor={readerAnchor}
-                    clickedMatches={activeTab?.clickedMatches ?? null}
-                    highlight={highlight}
+                    splitterRatio={splitterRatio}
+                    onSplitterDrag={setSplitterRatio}
                     autoShowToc={uiSettings.autoShowToc}
                     tocOpenRequest={tocOpenRequest}
-                    onSearchInText={handleSearchInText}
-                    onActivePage={handleActivePage}
-                    onNavigateToLabel={handleNavigateToLabel}
                     remote={mode === 'online' || isWebTarget()}
+                    updateTab={updateTab}
+                    onSearchInText={handleSearchInText}
+                    onNavigateToLabel={handleNavigateToLabel}
+                    onResultClick={handleResultClick}
+                    onLoadMore={handleLoadMore}
+                    onExport={handleExportResults}
+                    onLoadVariants={handleLoadVariants}
+                    onVariantClick={handleVariantClick}
                   />
-                </ErrorBoundary>
-              </div>
-
-              <DraggableSplitter ratio={splitterRatio} onDrag={setSplitterRatio} />
-
-              <div style={{ flex: 1 - splitterRatio }} data-testid="results-pane" className="overflow-hidden rounded-xl shadow-app-md">
-                <ResultsPanel
-                  results={activeTab?.searchResults ?? null}
-                  description={
-                    activeTab?.searchContext.type === 'proximity' && activeTab.searchContext.proximityQuery
-                      ? describeProximityQuery(activeTab.searchContext.proximityQuery)
-                      : undefined
-                  }
-                  onResultClick={handleResultClick}
-                  selected={
-                    activeTab?.clickedMatches && activeTab.currentBookId != null
-                      ? { id: activeTab.currentBookId, part_index: activeTab.clickedMatches.part_index, page_id: activeTab.clickedMatches.page_id }
-                      : null
-                  }
-                  onLoadMore={handleLoadMore}
-                  onExport={handleExportResults}
-                  loading={activeTab?.loading ?? false}
-                  loadingMore={activeTab?.loadingMore ?? false}
-                  errorMessage={activeTab?.errorMessage ?? ''}
-                  maxResults={MAX_RESULTS}
-                  onLoadVariants={variantsContext ? handleLoadVariants : undefined}
-                  onVariantClick={variantsContext ? handleVariantClick : undefined}
-                />
+                ))}
               </div>
             </>
           )}

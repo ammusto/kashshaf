@@ -1,0 +1,61 @@
+{
+  "panel": {
+    "variants": "Varianten",
+    "backToResults": "← Ergebnisse",
+    "variantsOnlyUnder_one": "Nur bei höchstens {{max}} Ergebnis verfügbar",
+    "variantsOnlyUnder_other": "Nur bei höchstens {{max}} Ergebnissen verfügbar",
+    "variantsFailed": "Varianten konnten nicht geladen werden: {{error}}",
+    "export": "Exportieren ({{n}})",
+    "exporting": "Export läuft …",
+    "exportingProgress": "Export läuft: {{done}} / {{total}} …",
+    "exportCsv": "Als CSV exportieren",
+    "exportExcel": "Als Excel exportieren",
+    "variantsSummary_one": "{{n}} Variante · {{ms}} ms",
+    "variantsSummary_other": "{{n}} Varianten · {{ms}} ms",
+    "elapsed": " · {{ms}} ms",
+    "lowerBoundTitle_one": "Untergrenze: Die Suche wurde nach der Prüfung von {{total}} Trefferseite beendet (Obergrenze für geprüfte Treffer oder Zeitlimit). Für die genaue Gesamtzahl „Exakte Zählung“ in den Einstellungen aktivieren (Offline-Modus).",
+    "lowerBoundTitle_other": "Untergrenze: Die Suche wurde nach der Prüfung von {{total}} Trefferseiten beendet (Obergrenze für geprüfte Treffer oder Zeitlimit). Für die genaue Gesamtzahl „Exakte Zählung“ in den Einstellungen aktivieren (Offline-Modus).",
+    "searching": "Suche läuft …",
+    "noResults": "Keine Ergebnisse gefunden",
+    "enterQuery": "Suchanfrage eingeben",
+    "computingVariants": "Varianten werden berechnet …"
+  },
+  "variants": {
+    "none": "Keine Varianten gefunden. Möglicherweise ergibt die Anfrage keine Wortfolge, die im Korpus vorkommt.",
+    "sampled_one": "Stichprobe: {{scanned}} von {{total}} Trefferseite ausgewertet. Die Zahlen sind Schätzwerte.",
+    "sampled_other": "Stichprobe: {{scanned}} von {{total}} Trefferseiten ausgewertet. Die Zahlen sind Schätzwerte."
+  },
+  "list": {
+    "volPage": "Bd.:S.",
+    "context": "Kontext",
+    "title": "Titel",
+    "loadingMore": "Weitere werden geladen …",
+    "loadMore": "Weitere laden",
+    "maxReached": "{{shown}} von {{total}} angezeigt (Maximum erreicht)",
+    "maxReachedCapped": "{{shown}} von {{total}}+ angezeigt (Maximum erreicht)",
+    "firstVerified_one": "Angezeigt wird {{shown}} geprüfte Seite (die Anzahl ist eine Untergrenze)",
+    "firstVerified_other": "Die ersten {{shown}} geprüften Seiten werden angezeigt (die Anzahl ist eine Untergrenze)",
+    "allLoaded_one": "{{shown}} Ergebnis vollständig geladen",
+    "allLoaded_other": "Alle {{shown}} Ergebnisse geladen"
+  },
+  "row": {
+    "bookFallbackTitle": "Buch {{id}}"
+  },
+  "citation": {
+    "unavailable": "Für diesen Text liegen keine Zitierdaten vor.",
+    "style": "Stil:",
+    "chicago": "Chicago",
+    "mla": "MLA",
+    "bibliography": "Literaturverzeichnis",
+    "footnote": "Fußnote",
+    "worksCited": "Zitierte Werke",
+    "inText": "Im Text",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "pageRefOmitted": "Band und Seitenzahl wurden in der Literaturangabe weggelassen.",
+    "onWorkBy": "Zu einem Werk von {{author}}."
+  },
+  "rateLimit": {
+    "waiting": "Warten auf den Server …"
+  }
+}

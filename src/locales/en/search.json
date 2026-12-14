@@ -1,0 +1,81 @@
+{
+  "form": {
+    "heading": "Search",
+    "reset": "Reset Search",
+    "submit": "Search",
+    "searching": "Searching...",
+    "remove": "Remove",
+    "placeholder": "ابحث",
+    "invalidWildcard": "Invalid wildcard usage"
+  },
+  "modes": {
+    "surface": "Surface",
+    "lemma": "Lemma",
+    "root": "Root"
+  },
+  "boolean": {
+    "and": "AND",
+    "or": "OR",
+    "addTerm": "+ Add search term",
+    "ignoreClitics": "Ignore clitics"
+  },
+  "proximity": {
+    "within": "within",
+    "tokens": "tokens",
+    "distanceLabel": "Distance {{n}}",
+    "removeTerm": "Remove proximity term {{n}}",
+    "removePageTerm": "Remove AND term {{n}}",
+    "ordered": "Ordered",
+    "asWritten": "(as written)",
+    "asWrittenTitle": "When on, the terms must occur in the order you entered them: the first before the second, the second before the third, and so on. When off, they may occur in any order within the distance set.",
+    "alsoOnPage": "Also on the page",
+    "addTerm": "+ Add Proximity Term",
+    "addPageTerm": "+ Add AND Term"
+  },
+  "readings": {
+    "levels": {
+      "stored": "First reading",
+      "likely": "Likely readings",
+      "every": "Every reading"
+    },
+    "hide": "Hide",
+    "advanced": "Advanced",
+    "advancedWithLevel": "Advanced ({{level}})",
+    "selectLabel": "Readings to include",
+    "help": {
+      "root": "When a token has several possible roots, the analyzer chooses one, sometimes incorrectly. You can include other possible roots here based on likelihood.",
+      "lemma": "When a token has several possible lemmas, the analyzer chooses one, sometimes incorrectly. You can include other possible lemmas here based on likelihood."
+    }
+  },
+  "wildcard": {
+    "surfaceOnly": "Wildcards only supported in Surface mode",
+    "needsLetters": "A wildcard word needs at least 2 letters besides *",
+    "onlyOne": "Only one wildcard (*) allowed per search term",
+    "notAtStart": "Wildcard cannot be at start of word"
+  },
+  "names": {
+    "kunyaPlaceholder": "كنية/لقب",
+    "nasabPlaceholder": "نَسَب",
+    "nisbaPlaceholder": "نسبة",
+    "shuhraPlaceholder": "شهرة",
+    "addLaqab": "+ Add Laqab",
+    "addNisba": "+ Add Nisba",
+    "addShuhra": "+ Add Shuhra",
+    "removeShuhra": "Remove shuhra",
+    "includeKunyaNisba": "Include kunya + nisba",
+    "includeKunyaNisbaHelp": "This will include a search for just the kunya and nisba, e.g. أبو منصور الأصبهاني",
+    "includeKunyaNasab": "Include kunya + 1st nasab",
+    "includeKunyaNasabHelp": "This will include a search for just the kunya and first name in the nasab, e.g. أبو محمد أحمد",
+    "nasabHelp": "Enter nasab with at least two names, e.g. معمر بن أحمد",
+    "includeOneNasab": "Include 1-part nasab",
+    "includeOneNasabHelp": "This will include a search for just the first name in the nasab, e.g. محمد",
+    "includeOneNasabNisba": "Include 1-part nasab + nisba",
+    "includeOneNasabNisbaHelp": "This will include a search for just the first name in the nasab and the nisba, e.g. محمد الدمشقي",
+    "includeTwoNasab": "Include 2-part nasab",
+    "includeTwoNasabHelp": "This will include a search for just the two first names in the nasab, e.g. محمد بن أحمد",
+    "nisbaHelp": "Enter a nisba, e.g. الأصبهاني",
+    "shuhraHelp": "Enter a shuhra, e.g. أبو زرعة",
+    "deleteName": "Delete Name",
+    "generatedPatterns": "Generated Patterns ({{n}})"
+  }
+}

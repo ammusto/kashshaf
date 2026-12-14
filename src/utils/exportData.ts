@@ -2,6 +2,7 @@ import * as XLSX from 'xlsx';
 import type { BookMetadata, SearchResult } from '../types';
 import { centuryOf } from './catalog';
 import { isWebTarget } from './platform';
+import i18n from '../i18n';
 
 // BOM for UTF-8 Excel compatibility with Arabic
 const UTF8_BOM = '\uFEFF';
@@ -288,7 +289,7 @@ async function exportXLSXWithDialog(
   const { writeFile } = await import('@tauri-apps/plugin-fs');
 
   const filePath = await save({
-    filters: [{ name: 'Excel Workbook', extensions: ['xlsx'] }],
+    filters: [{ name: i18n.t('export.excelWorkbook'), extensions: ['xlsx'] }],
     defaultPath: defaultFileName,
   });
 

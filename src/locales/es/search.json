@@ -1,0 +1,81 @@
+{
+  "form": {
+    "heading": "Búsqueda",
+    "reset": "Restablecer búsqueda",
+    "submit": "Buscar",
+    "searching": "Buscando...",
+    "remove": "Quitar",
+    "placeholder": "ابحث",
+    "invalidWildcard": "Uso no válido del comodín"
+  },
+  "modes": {
+    "surface": "Superficie",
+    "lemma": "Lema",
+    "root": "Raíz"
+  },
+  "boolean": {
+    "and": "Y",
+    "or": "O",
+    "addTerm": "+ Añadir término de búsqueda",
+    "ignoreClitics": "Ignorar clíticos"
+  },
+  "proximity": {
+    "within": "a no más de",
+    "tokens": "palabras",
+    "distanceLabel": "Distancia {{n}}",
+    "removeTerm": "Quitar el término de proximidad {{n}}",
+    "removePageTerm": "Quitar el término Y {{n}}",
+    "ordered": "En orden",
+    "asWritten": "(según lo escrito)",
+    "asWrittenTitle": "Activado: los términos deben aparecer en el orden en que los escribió, el primero antes del segundo, el segundo antes del tercero, etc. Desactivado: pueden aparecer en cualquier orden dentro de la distancia fijada.",
+    "alsoOnPage": "También en la página",
+    "addTerm": "+ Añadir término de proximidad",
+    "addPageTerm": "+ Añadir término Y"
+  },
+  "readings": {
+    "levels": {
+      "stored": "Primera lectura",
+      "likely": "Lecturas probables",
+      "every": "Todas las lecturas"
+    },
+    "hide": "Ocultar",
+    "advanced": "Avanzado",
+    "advancedWithLevel": "Avanzado ({{level}})",
+    "selectLabel": "Lecturas que incluir",
+    "help": {
+      "root": "Cuando una palabra admite varias raíces, el analizador elige una, a veces de forma incorrecta. Aquí se pueden incluir otras raíces posibles según su probabilidad.",
+      "lemma": "Cuando una palabra admite varios lemas, el analizador elige uno, a veces de forma incorrecta. Aquí se pueden incluir otros lemas posibles según su probabilidad."
+    }
+  },
+  "wildcard": {
+    "surfaceOnly": "Los comodines solo se admiten en el modo Superficie",
+    "needsLetters": "Una palabra con comodín necesita al menos 2 letras además de *",
+    "onlyOne": "Solo se permite un comodín (*) por término de búsqueda",
+    "notAtStart": "El comodín no puede ir al principio de la palabra"
+  },
+  "names": {
+    "kunyaPlaceholder": "كنية/لقب",
+    "nasabPlaceholder": "نَسَب",
+    "nisbaPlaceholder": "نسبة",
+    "shuhraPlaceholder": "شهرة",
+    "addLaqab": "+ Añadir laqab",
+    "addNisba": "+ Añadir nisba",
+    "addShuhra": "+ Añadir shuhra",
+    "removeShuhra": "Quitar shuhra",
+    "includeKunyaNisba": "Incluir kunya + nisba",
+    "includeKunyaNisbaHelp": "Se incluirá una búsqueda solo con la kunya y la nisba, p. ej. أبو منصور الأصبهاني",
+    "includeKunyaNasab": "Incluir kunya + 1.er nasab",
+    "includeKunyaNasabHelp": "Se incluirá una búsqueda solo con la kunya y el primer nombre del nasab, p. ej. أبو محمد أحمد",
+    "nasabHelp": "Introducir un nasab de al menos dos nombres, p. ej. معمر بن أحمد",
+    "includeOneNasab": "Incluir nasab de 1 elemento",
+    "includeOneNasabHelp": "Se incluirá una búsqueda solo con el primer nombre del nasab, p. ej. محمد",
+    "includeOneNasabNisba": "Incluir nasab de 1 elemento + nisba",
+    "includeOneNasabNisbaHelp": "Se incluirá una búsqueda solo con el primer nombre del nasab y la nisba, p. ej. محمد الدمشقي",
+    "includeTwoNasab": "Incluir nasab de 2 elementos",
+    "includeTwoNasabHelp": "Se incluirá una búsqueda solo con los dos primeros nombres del nasab, p. ej. محمد بن أحمد",
+    "nisbaHelp": "Introducir una nisba, p. ej. الأصبهاني",
+    "shuhraHelp": "Introducir una shuhra, p. ej. أبو زرعة",
+    "deleteName": "Eliminar nombre",
+    "generatedPatterns": "Patrones generados ({{n}})"
+  }
+}

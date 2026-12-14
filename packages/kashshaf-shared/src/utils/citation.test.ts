@@ -3,8 +3,11 @@ import {
   citationWarningLabel,
   citationWarningLabels,
   deathDateEstimated,
+  arabicDate,
+  formatArabicCitation,
   formatChicago,
   formatMLA,
+  publishedBefore1900,
   originalAuthorOf,
   parseCitation,
   stripCitationMarkup,
@@ -49,19 +52,88 @@ describe('parseCitation', () => {
 describe('the formatted citation', () => {
   it('names the authors in full where the corpus has the full form, as given where it has not', () => {
     const c = parseCitation(json())!;
+    // Chicago 18th ed.: no place of publication for an edition from 1900 on.
     expect(formatChicago(c)).toBe(
-      'ʿAmr b. Baḥr al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>. Edited by ʿAbd al-Salām Hārūn. 7th ed. Cairo: Maktabat al-Khānjī, 1418/1998.'
+      'ʿAmr b. Baḥr al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>. Edited by ʿAbd al-Salām Hārūn. 7th ed. 4 vols. Maktabat al-Khānjī, 1418/1998.'
     );
+    // MLA 9th ed.: a period after the title, then one run of commas.
     expect(formatMLA(c)).toBe(
-      'ʿAmr b. Baḥr al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>, edited by ʿAbd al-Salām Hārūn, 7th ed., Maktabat al-Khānjī, 1418/1998.'
+      'ʿAmr b. Baḥr al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>. Edited by ʿAbd al-Salām Hārūn, 7th ed., Maktabat al-Khānjī, 1418/1998. 4 vols.'
     );
     expect(formatChicago(parseCitation(json({ authors_full: undefined }))!)).toMatch(/^al-Jāḥiẓ\. /);
   });
 
-  it('appends the volume and page only when asked', () => {
+  it('writes the Chicago footnote with the short name, abbreviated roles, and the facts of publication in parentheses', () => {
+    const c = parseCitation(json({ translators: ['T. One', 'T. Two'] }))!;
+    expect(formatChicago(c, { form: 'note', volume: '2', page: '15', includePageRef: true })).toBe(
+      'al-Jāḥiẓ, <em>Al-Bayān wa-l-tabyīn</em>, ed. ʿAbd al-Salām Hārūn, trans. T. One and T. Two, 7th ed. (Maktabat al-Khānjī, 1418/1998), 2:15.'
+    );
+    // One volume, or a book whose pages are not an edition's: the page alone, or nothing.
+    expect(formatChicago(c, { form: 'note', page: '15', includePageRef: true })).toMatch(/1998\), 15\.$/);
+    expect(formatChicago(c, { form: 'note', volume: '2', page: '15' })).toMatch(/1998\)\.$/);
+    // A volume label that is not a number is not run into the page.
+    expect(formatChicago(c, { form: 'note', volume: 'muqaddimah', page: '15', includePageRef: true })).toMatch(/, vol\. muqaddimah, 15\.$/);
+  });
+
+  it('writes MLA at the point of use as its parenthetical citation', () => {
     const c = parseCitation(json())!;
-    expect(formatChicago(c, { volume: '2', page: '15', includePageRef: true })).toMatch(/ Vol\. 2, p\. 15\.$/);
-    expect(formatChicago(c, { volume: '2', page: '15' })).not.toMatch(/Vol\./);
+    expect(formatMLA(c, { form: 'note', volume: '2', page: '15', includePageRef: true })).toBe('(al-Jāḥiẓ 2: 15)');
+    expect(formatMLA(c, { form: 'note', page: '15', includePageRef: true })).toBe('(al-Jāḥiẓ 15)');
+    expect(formatMLA(c, { form: 'note' })).toBe('(al-Jāḥiẓ)');
+    const three = parseCitation(json({ authors: ['A', 'B', 'C'], authors_full: [] }))!;
+    expect(formatMLA(three, { form: 'note', page: '3', includePageRef: true })).toBe('(A et al. 3)');
+    expect(formatMLA(three)).toMatch(/^A, et al\. /);
+    expect(formatChicago(three)).toMatch(/^A, B, and C\. /);
+  });
+
+  it('gives the volume and page in the note alone: a bibliography entry stands for the whole work', () => {
+    const c = parseCitation(json())!;
+    const opts = { volume: '2', page: '15', includePageRef: true };
+    expect(formatChicago(c, opts)).toBe(formatChicago(c));
+    expect(formatMLA(c, opts)).toBe(formatMLA(c));
+  });
+
+  it('names the place only for an edition before 1900, or in Chicago where the date is not known', () => {
+    expect(publishedBefore1900('1403/1983')).toBe(false);
+    expect(publishedBefore1900('1413')).toBe(false); // Hijri: 1992
+    expect(publishedBefore1900('1387 Sh')).toBe(false); // solar Hijri: 2008
+    expect(publishedBefore1900('1299')).toBe(true); // Hijri: 1882
+    expect(publishedBefore1900('1881')).toBe(true);
+    expect(publishedBefore1900(null)).toBeNull();
+    const old = parseCitation(json({ date: '1299', edition: null, volumes: null, editors: [] }))!;
+    expect(formatChicago(old)).toMatch(/<\/em>\. Cairo: Maktabat al-Khānjī, 1299\.$/);
+    expect(formatMLA(old)).toMatch(/<\/em>\. Cairo, Maktabat al-Khānjī, 1299\.$/);
+    const undated = parseCitation(json({ date: null, edition: '-', volumes: null, editors: [] }))!;
+    expect(formatChicago(undated)).toMatch(/<\/em>\. Cairo: Maktabat al-Khānjī, n\.d\.$/);
+    expect(formatMLA(undated)).toMatch(/<\/em>\. Maktabat al-Khānjī\.$/);
+  });
+
+  it('writes the Arabic record in Arabic: its roles, its comma, its digits, no italics', () => {
+    const ar = parseCitation(
+      JSON.stringify({
+        title: 'كتاب سليم بن قيس الهلالي',
+        authors: ['سليم بن قيس الهلالي'],
+        editors: ['محمد باقر الأنصاري'],
+        translators: ['فلان', 'علان'],
+        place: 'قم',
+        publisher: 'دليل ما',
+        date: '1422 AH / 2001',
+        edition: 'الأولى',
+      })
+    )!;
+    expect(formatArabicCitation(ar)).toBe(
+      'سليم بن قيس الهلالي. كتاب سليم بن قيس الهلالي. تحقيق: محمد باقر الأنصاري. ترجمة: فلان وعلان. الطبعة الأولى. قم: دليل ما، ١٤٢٢ هـ / ٢٠٠١ م.'
+    );
+    expect(formatArabicCitation(ar, { form: 'note', volume: '2', page: '15', includePageRef: true })).toBe(
+      'سليم بن قيس الهلالي، كتاب سليم بن قيس الهلالي، تحقيق: محمد باقر الأنصاري، ترجمة: فلان وعلان، الطبعة الأولى (قم: دليل ما، ١٤٢٢ هـ / ٢٠٠١ م)، ج ٢، ص ١٥.'
+    );
+    for (const html of [formatArabicCitation(ar), formatArabicCitation(ar, { form: 'note' })]) {
+      expect(html).not.toMatch(/[A-Za-z0-9<>]/);
+    }
+    expect(arabicDate('1429 AH')).toBe('١٤٢٩ هـ');
+    expect(arabicDate('1403/1983')).toBe('١٤٠٣ هـ / ١٩٨٣ م');
+    expect(arabicDate('1387 Sh')).toBe('١٣٨٧ ش');
+    expect(arabicDate('1413')).toBe('١٤١٣');
   });
 
   it('lets nothing from the corpus through as markup', () => {
@@ -79,12 +151,21 @@ describe('the formatted citation', () => {
         edition: '<s>2nd</s>',
       })
     )!;
-    for (const html of [formatChicago(c, { volume: '<v>', page: '<p>', includePageRef: true }), formatMLA(c, { volume: '<v>', page: '<p>', includePageRef: true })]) {
+    const at = { volume: '<v>', page: '<p>', includePageRef: true };
+    for (const html of [
+      formatChicago(c, at),
+      formatMLA(c, at),
+      formatChicago(c, { ...at, form: 'note' }),
+      formatArabicCitation(c, { ...at, form: 'note' }),
+    ]) {
       // The only tags are the formatter's own <em> round the title.
       expect(html.replace(/<\/?em>/g, '')).not.toMatch(/[<>]/);
       expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
       expect(html).toContain('Dār &lt;u&gt;al-Fikr&lt;/u&gt;');
     }
+    const inText = formatMLA(c, { ...at, form: 'note' });
+    expect(inText).not.toMatch(/[<>]/);
+    expect(inText).toContain('&lt;v&gt;');
   });
 
   it('copies as the plain text it stands for', () => {

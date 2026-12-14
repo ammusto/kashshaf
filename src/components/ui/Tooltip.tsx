@@ -1,6 +1,7 @@
 import { Fragment, useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { formatYear } from '../../utils/years';
+import { useTranslation } from 'react-i18next';
+import { formatYearShort } from '../../utils/years';
 
 // Check if a character is Arabic
 function isArabic(char: string): boolean {
@@ -51,6 +52,8 @@ interface BaseTooltipProps {
    * above that.
    */
   large?: boolean;
+  /** As wide as the content needs, up to `width`; otherwise `width` exactly. */
+  fit?: boolean;
 }
 
 interface SimpleTooltipProps extends BaseTooltipProps {
@@ -68,13 +71,14 @@ type TooltipContentProps = SimpleTooltipProps | RowsTooltipProps;
 /**
  * Tooltip content renderer - used internally by Tooltip and useTooltip
  */
-export function TooltipContent({ position, width = 200, large = false, ...props }: TooltipContentProps) {
+export function TooltipContent({ position, width = 200, large = false, fit = false, ...props }: TooltipContentProps) {
   const [tooltipStyle, setTooltipStyle] = useState<React.CSSProperties>({});
   const [arrowPosition, setArrowPosition] = useState<'top' | 'bottom'>('bottom');
   const tooltipRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const tooltipWidth = width;
+    // A fitted tooltip is measured: the effect runs once it is laid out.
+    const tooltipWidth = fit ? tooltipRef.current?.offsetWidth || width : width;
     const rowHeight = large ? 36 : 28;
     // Text of any length: the height it was laid out at (the effect runs after
     // the tooltip is in the page), so a long one sits clear of its trigger.
@@ -104,7 +108,7 @@ export function TooltipContent({ position, width = 200, large = false, ...props 
     }
 
     setTooltipStyle({ left, top });
-  }, [position, width, large, props.rows]);
+  }, [position, width, large, fit, props.rows]);
 
   const isSimple = 'content' in props && props.content !== undefined;
 
@@ -113,9 +117,9 @@ export function TooltipContent({ position, width = 200, large = false, ...props 
       ref={tooltipRef}
       data-testid="tooltip"
       className={`fixed z-[9999] text-app-text-primary bg-white rounded-md shadow-lg border border-app-border-medium whitespace-normal leading-relaxed pointer-events-none ${
-        large ? 'px-4 py-3 text-sm' : 'px-3 py-2 text-xs text-left'
+        large ? 'px-4 py-3 text-sm' : 'px-3 py-2 text-xs text-start'
       }`}
-      style={{ ...tooltipStyle, width: `${width}px` }}
+      style={{ ...tooltipStyle, ...(fit ? { width: 'max-content', maxWidth: `${width}px` } : { width: `${width}px` }) }}
     >
       {isSimple ? (
         // Simple text content with Arabic parsing
@@ -264,15 +268,16 @@ export function MetadataTooltip({
   /** Kept for callsite compatibility; no longer rendered. */
   genresMap?: Map<number, string>;
 }) {
+  const { t } = useTranslation('app');
   const authorName = book.author_id !== undefined && authorsMap ? authorsMap.get(book.author_id) : undefined;
 
   const rows: TooltipRow[] = [
-    { label: 'Title', value: book.title, parseArabic: true },
-    { label: 'Author', value: authorName, parseArabic: true },
+    { label: t('metadataTooltip.title'), value: book.title, parseArabic: true },
+    { label: t('metadataTooltip.author'), value: authorName, parseArabic: true },
     // The card gives the bare year, as it always has; only a year before the Hijra needs saying.
-    { label: 'Death', value: formatYear(book.death_ah, book.death_uncertain).replace(/ AH$/, '') || undefined },
-    { label: 'Corpus', value: corpusSourceName(book.corpus) },
+    { label: t('metadataTooltip.death'), value: formatYearShort(book.death_ah, book.death_uncertain) || undefined },
+    { label: t('metadataTooltip.corpus'), value: corpusSourceName(book.corpus) },
   ];
 
-  return <TooltipContent rows={rows} position={position} width={420} large />;
+  return <TooltipContent rows={rows} position={position} width={420} large fit />;
 }

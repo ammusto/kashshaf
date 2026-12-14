@@ -1,0 +1,81 @@
+{
+  "form": {
+    "heading": "Suche",
+    "reset": "Suche zurücksetzen",
+    "submit": "Suchen",
+    "searching": "Suche läuft …",
+    "remove": "Entfernen",
+    "placeholder": "ابحث",
+    "invalidWildcard": "Ungültige Verwendung von Platzhaltern"
+  },
+  "modes": {
+    "surface": "Oberflächenform",
+    "lemma": "Lemma",
+    "root": "Wurzel"
+  },
+  "boolean": {
+    "and": "UND",
+    "or": "ODER",
+    "addTerm": "+ Suchbegriff hinzufügen",
+    "ignoreClitics": "Klitika ignorieren"
+  },
+  "proximity": {
+    "within": "innerhalb von",
+    "tokens": "Wörtern",
+    "distanceLabel": "Abstand {{n}}",
+    "removeTerm": "Abstandsbegriff {{n}} entfernen",
+    "removePageTerm": "UND-Begriff {{n}} entfernen",
+    "ordered": "Geordnet",
+    "asWritten": "(wie eingegeben)",
+    "asWrittenTitle": "Aktiviert: Die Begriffe müssen in der eingegebenen Reihenfolge vorkommen, der erste vor dem zweiten, der zweite vor dem dritten usw. Deaktiviert: Sie dürfen innerhalb des festgelegten Abstands in beliebiger Reihenfolge vorkommen.",
+    "alsoOnPage": "Außerdem auf der Seite",
+    "addTerm": "+ Abstandsbegriff hinzufügen",
+    "addPageTerm": "+ UND-Begriff hinzufügen"
+  },
+  "readings": {
+    "levels": {
+      "stored": "Erste Lesart",
+      "likely": "Wahrscheinliche Lesarten",
+      "every": "Alle Lesarten"
+    },
+    "hide": "Ausblenden",
+    "advanced": "Erweitert",
+    "advancedWithLevel": "Erweitert ({{level}})",
+    "selectLabel": "Einzubeziehende Lesarten",
+    "help": {
+      "root": "Hat ein Wort mehrere mögliche Wurzeln, wählt die Analyse eine davon aus, mitunter die falsche. Hier lassen sich weitere mögliche Wurzeln je nach Wahrscheinlichkeit einbeziehen.",
+      "lemma": "Hat ein Wort mehrere mögliche Lemmata, wählt die Analyse eines davon aus, mitunter das falsche. Hier lassen sich weitere mögliche Lemmata je nach Wahrscheinlichkeit einbeziehen."
+    }
+  },
+  "wildcard": {
+    "surfaceOnly": "Platzhalter werden nur im Modus „Oberflächenform“ unterstützt",
+    "needsLetters": "Ein Wort mit Platzhalter braucht außer * mindestens 2 Buchstaben",
+    "onlyOne": "Pro Suchbegriff ist nur ein Platzhalter (*) erlaubt",
+    "notAtStart": "Der Platzhalter darf nicht am Wortanfang stehen"
+  },
+  "names": {
+    "kunyaPlaceholder": "كنية/لقب",
+    "nasabPlaceholder": "نَسَب",
+    "nisbaPlaceholder": "نسبة",
+    "shuhraPlaceholder": "شهرة",
+    "addLaqab": "+ Laqab hinzufügen",
+    "addNisba": "+ Nisba hinzufügen",
+    "addShuhra": "+ Shuhra hinzufügen",
+    "removeShuhra": "Shuhra entfernen",
+    "includeKunyaNisba": "Kunya + Nisba einbeziehen",
+    "includeKunyaNisbaHelp": "Sucht zusätzlich nur nach Kunya und Nisba, z. B. أبو منصور الأصبهاني",
+    "includeKunyaNasab": "Kunya + 1. Nasab einbeziehen",
+    "includeKunyaNasabHelp": "Sucht zusätzlich nur nach der Kunya und dem ersten Namen des Nasab, z. B. أبو محمد أحمد",
+    "nasabHelp": "Nasab mit mindestens zwei Namen eingeben, z. B. معمر بن أحمد",
+    "includeOneNasab": "Eingliedrigen Nasab einbeziehen",
+    "includeOneNasabHelp": "Sucht zusätzlich nur nach dem ersten Namen des Nasab, z. B. محمد",
+    "includeOneNasabNisba": "Eingliedrigen Nasab + Nisba einbeziehen",
+    "includeOneNasabNisbaHelp": "Sucht zusätzlich nur nach dem ersten Namen des Nasab und der Nisba, z. B. محمد الدمشقي",
+    "includeTwoNasab": "Zweigliedrigen Nasab einbeziehen",
+    "includeTwoNasabHelp": "Sucht zusätzlich nur nach den ersten beiden Namen des Nasab, z. B. محمد بن أحمد",
+    "nisbaHelp": "Nisba eingeben, z. B. الأصبهاني",
+    "shuhraHelp": "Shuhra eingeben, z. B. أبو زرعة",
+    "deleteName": "Namen löschen",
+    "generatedPatterns": "Erzeugte Muster ({{n}})"
+  }
+}

@@ -1,0 +1,160 @@
+{
+  "common": {
+    "close": "Schließen",
+    "cancel": "Abbrechen",
+    "update": "Aktualisieren",
+    "doNotShowAgain": "Nicht mehr anzeigen",
+    "errorWith": "<strong>Fehler:</strong> {{error}}"
+  },
+  "dataDir": {
+    "resolving": "Wird ermittelt …",
+    "openFolder": "Ordner öffnen",
+    "source": {
+      "portable": "Portabel: neben der Anwendung",
+      "user": "Benutzerdatenordner",
+      "dev": "Entwicklungsdatenordner"
+    },
+    "freeOfTotal": "{{free}} von {{total}} frei"
+  },
+  "download": {
+    "appTooOld": {
+      "title": "App-Update erforderlich",
+      "message": "Ihre App-Version ist zu alt für das veröffentlichte Korpus. Bitte aktualisieren Sie die App, um fortzufahren.",
+      "primary": "Update herunterladen"
+    },
+    "updateRequired": {
+      "title": "Korpus-Update erforderlich",
+      "message": "Das Korpusformat hat sich geändert, daher kann diese App-Version {{local}} nicht lesen. {{remote}} ({{size}}) verwendet das neue Format. Aktualisieren Sie das Korpus, um weiter offline zu arbeiten, oder nutzen Sie bis dahin den Online-Modus.",
+      "localKnown": "Korpus {{version}}",
+      "localUnknown": "das installierte Korpus",
+      "remoteKnown": "Version {{version}}",
+      "remoteUnknown": "Die aktuelle Version",
+      "primary": "Jetzt aktualisieren"
+    },
+    "updateAvailable": {
+      "title": "Korpus-Update verfügbar",
+      "message": "Installiert ist Korpus {{local}}. Version {{remote}} ist verfügbar ({{size}}). Das vorhandene Korpus funktioniert weiter, bis Sie aktualisieren.",
+      "localUnknown": "(unbekannte Version)",
+      "remoteUnknown": "(unbekannt)",
+      "primary": "Jetzt aktualisieren"
+    },
+    "noCorpus": {
+      "title": "Korpus herunterladen",
+      "message": "Für die Offline-Nutzung muss das Korpus auf diesem Computer vorhanden sein ({{size}}). Laden Sie es jetzt herunter oder nutzen Sie den Online-Modus und laden Sie es später über die Symbolleiste herunter.",
+      "primary": "{{size}} herunterladen"
+    },
+    "whatChanged": "Was sich geändert hat",
+    "destination": {
+      "label": "Zielordner",
+      "space": "Download {{size}} · {{free}} von {{total}} frei",
+      "fits": " · passt",
+      "checking": "Zielordner wird geprüft …"
+    },
+    "preflight": {
+      "notWritable": "{{path}} ist nicht beschreibbar. Verschieben Sie Kashshaf in einen Ordner mit Schreibzugriff oder korrigieren Sie die Berechtigungen des Ordners und starten Sie die Anwendung neu.",
+      "notEnoughSpace": "Nicht genügend freier Speicherplatz: Der Download benötigt {{needed}} zuzüglich einer Reserve von {{margin}}, auf dem Laufwerk von {{path}} sind aber nur {{free}} frei. Geben Sie Speicherplatz frei oder verschieben Sie Kashshaf auf ein größeres Laufwerk."
+    },
+    "verifyFiles": "Heruntergeladene Dateien überprüfen (langsamer)",
+    "errors": {
+      "failed": "Download fehlgeschlagen. Bitte versuchen Sie es erneut.",
+      "failedWith": "Download fehlgeschlagen: {{error}}"
+    },
+    "progress": {
+      "preparing": "Wird vorbereitet …",
+      "overall": "Gesamtfortschritt",
+      "verifying": "Wird überprüft …",
+      "complete": "Abgeschlossen!",
+      "cancelled": "Abgebrochen",
+      "failed": "Fehlgeschlagen",
+      "starting": "Wird gestartet …",
+      "timeRemaining": "Geschätzte Restzeit: {{time}}",
+      "elapsed": "{{time}} vergangen"
+    },
+    "actions": {
+      "useOnline": "Online-Modus verwenden",
+      "useOnlineAfterFailure": "Online-Modus verwenden",
+      "later": "Später",
+      "continue": "Weiter",
+      "retry": "Erneut versuchen"
+    }
+  },
+  "settings": {
+    "title": "Einstellungen",
+    "autoCollapseSidebar": {
+      "label": "Seitenleiste bei der Suche automatisch einklappen",
+      "description": "Bei einer Suche wird die Seitenleiste eingeklappt, damit Ergebnisse und Leseansicht die volle Breite nutzen; Strg+B blendet sie wieder ein."
+    },
+    "autoShowToc": {
+      "label": "Inhaltsverzeichnis automatisch anzeigen",
+      "description": "Beim Öffnen eines Buches aus einem Ergebnis wird der Inhaltsbereich angezeigt, beim ersten Mal in einer Sitzung; Strg+T blendet ihn ein und aus."
+    },
+    "language": {
+      "label": "Sprache"
+    },
+    "dataLocation": {
+      "label": "Speicherort der Daten",
+      "notWritable": " · nicht beschreibbar",
+      "holds": "Enthält die Korpusdatenbank und den Index sowie settings.db (Verlauf, gespeicherte Suchen, Sammlungen)."
+    },
+    "onlineOnly": "Die Sucheinstellungen gelten nur für lokale Daten. Laden Sie das Korpus herunter, um den Offline-Modus zu nutzen und sie zu aktivieren.",
+    "exactCounts": {
+      "label": "Exakte Zählung (langsamer, nur lokale Daten)",
+      "description_one": "Abstands-, Phrasen- und weit gefasste Platzhaltersuchen enden normalerweise nach der Prüfung von {{cap}} Trefferseite und zeigen die Anzahl mit einem „+“. Mit exakter Zählung laufen sie bis zum Ende und melden die genaue Gesamtzahl; bei sehr häufigen Begriffen kann das mehrere Sekunden dauern und mehr Arbeitsspeicher beanspruchen.",
+      "description_other": "Abstands-, Phrasen- und weit gefasste Platzhaltersuchen enden normalerweise nach der Prüfung von {{cap}} Trefferseiten und zeigen die Anzahl mit einem „+“. Mit exakter Zählung laufen sie bis zum Ende und melden die genaue Gesamtzahl; bei sehr häufigen Begriffen kann das mehrere Sekunden dauern und mehr Arbeitsspeicher beanspruchen."
+    },
+    "done": "Fertig"
+  },
+  "deleteData": {
+    "title": "Lokale Daten löschen",
+    "confirm": "Sollen die lokalen Daten wirklich gelöscht werden?",
+    "explanation": "Dabei werden die Korpusdatenbank und die Dateien des Suchindex gelöscht. Für die spätere Offline-Nutzung müssen die Datenbankdateien erneut heruntergeladen werden.",
+    "note": "<strong>Hinweis:</strong> Suchverlauf, gespeicherte Suchen und Einstellungen bleiben erhalten.",
+    "deleting": "Wird gelöscht …",
+    "delete": "Löschen"
+  },
+  "about": {
+    "title": "Über",
+    "productName": "Kashshāf",
+    "versionDesktop": "Version {{version}}, Desktop-App",
+    "versionWeb": "Version {{version}}, Web-App",
+    "corpus": "Korpus {{version}}",
+    "corpusNotInstalled": "Korpus nicht installiert"
+  },
+  "bugReport": {
+    "title": "Problem melden",
+    "openIssue": "GitHub-Issue erstellen",
+    "accountRequired": "Für GitHub ist ein Konto erforderlich.",
+    "orEmail": "Oder schreiben Sie eine E-Mail an <email>{{email}}</email> mit dem Betreff <subject>{{subject}}</subject> und beschreiben Sie, was passiert ist und was Sie erwartet haben.",
+    "includeDetails": "Bitte fügen Sie diese Angaben bei",
+    "copy": "Kopieren",
+    "copied": "Kopiert",
+    "selectAndCopy": "Markieren und kopieren",
+    "truncated": "Der GitHub-Link enthält eine gekürzte Fassung; fügen Sie den vollständigen Block von hier ein."
+  },
+  "announcements": {
+    "title": "Mitteilungen",
+    "type": {
+      "critical": "Kritisch",
+      "warning": "Warnung",
+      "info": "Info"
+    },
+    "required": "Erforderlich",
+    "dontShowOnStartup": "Beim Start nicht anzeigen",
+    "dismiss": "Schließen"
+  },
+  "appUpdate": {
+    "titleRequired": "Update erforderlich",
+    "titleAvailable": "Update verfügbar",
+    "requiredUnsupported": "Ein erforderliches Update ist verfügbar. Ihre aktuelle Version (<strong>v{{version}}</strong>) wird nicht mehr unterstützt.",
+    "requiredPleaseUpdate": "Bitte aktualisieren Sie auf <strong>v{{version}}</strong>, um Kashshaf weiter zu verwenden.",
+    "availableRecommended": "Eine neue Version von Kashshaf ist verfügbar und wird empfohlen.",
+    "versions": "Aktuelle Version: <strong>v{{current}}</strong><br/>Neueste Version: <strong>v{{latest}}</strong>",
+    "whatsNew": "Was ist neu?",
+    "skip": "Überspringen"
+  },
+  "updateBanner": {
+    "available": "Neue Korpusversion verfügbar",
+    "availableVersion": "Neue Korpusversion verfügbar ({{version}})",
+    "dismiss": "Schließen"
+  }
+}

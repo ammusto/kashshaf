@@ -1,0 +1,204 @@
+{
+  "common": {
+    "unknown": "Unbekannt",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "columns": {
+      "title": "Titel",
+      "author": "Autor",
+      "death": "Todesjahr",
+      "genre": "Gattung"
+    },
+    "filters": {
+      "death": "Todesjahr:",
+      "from": "Von",
+      "to": "Bis",
+      "genre": "Gattung:",
+      "search": "Suche:",
+      "titleOrAuthor": "Titel oder Autor",
+      "selectedCount": "{{n}} ausgewählt",
+      "clear": "Filter zurücksetzen"
+    }
+  },
+  "years": {
+    "ah": "{{year}} n. H.",
+    "bh": "{{year}} v. H.",
+    "approximate": "ca. {{year}}",
+    "death": "gest. {{date}}",
+    "ordinal_ordinal_other": "{{count}}.",
+    "century": {
+      "ah": "{{nth}} Jh. n. H.",
+      "bh": "{{nth}} Jh. v. H."
+    }
+  },
+  "browser": {
+    "title": "Metadaten-Browser",
+    "textCount_one": "{{formatted}} Text",
+    "textCount_other": "{{formatted}} Texte",
+    "authorCount_one": "{{formatted}} Autor",
+    "authorCount_other": "{{formatted}} Autoren",
+    "export": {
+      "button": "Metadaten exportieren",
+      "csv": "Als CSV exportieren",
+      "excel": "Als Excel exportieren"
+    },
+    "tabs": {
+      "texts": "Texte",
+      "authors": "Autoren"
+    },
+    "filters": {
+      "allGenres": "Alle Gattungen",
+      "authorName": "Name des Autors"
+    },
+    "empty": {
+      "texts": "Keine Bücher entsprechen den Filtern",
+      "authors": "Keine Autoren entsprechen den Filtern"
+    },
+    "authorColumns": {
+      "name": "Name",
+      "books": "Anzahl Bücher",
+      "genres": "Gattungen"
+    },
+    "authorBooks": {
+      "back": "Zurück zu den Autoren",
+      "bookCount_one": "{{count}} Buch",
+      "bookCount_other": "{{count}} Bücher"
+    }
+  },
+  "detail": {
+    "backToList": "Zurück zur Liste",
+    "openText": "Text öffnen",
+    "unknownAuthor": "Unbekannter Autor",
+    "onAWorkBy": "Zu einem Werk von ",
+    "kashshafData": "Kashshāf-Daten",
+    "fields": {
+      "kashshafId": "Kashshāf-ID",
+      "kashshafIdTooltip": "Eindeutige Buch-ID im Kashshāf-Korpus",
+      "genre": "Gattung",
+      "tokenCount": "Wortanzahl",
+      "authorId": "Autor-ID",
+      "authorIdTooltipPerson": "Eindeutige Personen-ID im Kashshāf-Korpus: eine ID je Person, unabhängig von den IDs in den Quellen",
+      "authorIdTooltip": "Eindeutige Autor-ID im Kashshāf-Korpus",
+      "death": "Todesjahr",
+      "deathTooltip": "Eine Schätzung oder der Zeitraum, in dem der Autor wirkte",
+      "pageCount": "Seitenzahl",
+      "sourceCorpus": "Quellkorpus",
+      "sourceCorpusTooltip": "Das Quellkorpus, aus dem dieser Text stammt",
+      "sourceId": "Quell-ID",
+      "sourceIdTooltip": "Die eindeutige ID dieses Textes im Quellkorpus",
+      "pageNumbers": "Seitenzählung",
+      "pageNumbersTooltip": "Ob die angezeigten Seitenzahlen denen der gedruckten Ausgabe entsprechen"
+    },
+    "citation": "Literaturangabe",
+    "metadata": {
+      "heading": "Metadaten zu Buch und Ausgabe",
+      "title": "Titel",
+      "author": "Autor",
+      "publication": {
+        "publishers": "Verlag",
+        "places": "Ort",
+        "dates": "Jahr",
+        "edition": "Auflage",
+        "series": "Reihe",
+        "volumes": "Bände",
+        "pageRange": "Seitenbereich",
+        "pageCount": "Seitenzahl",
+        "containerTitles": "Titel des Sammelwerks"
+      },
+      "persons": {
+        "editors": "Herausgeber",
+        "translators": "Übersetzer",
+        "commentators": "Kommentatoren",
+        "arrangers": "Bearbeiter der Anordnung",
+        "reviewers": "Gutachter",
+        "transmitters": "Überlieferer",
+        "prefaceBy": "Vorwort von",
+        "transcribers": "Abschreiber",
+        "digitalEncoders": "Digitale Kodierung",
+        "digitalPreparers": "Digitale Aufbereitung",
+        "contributors": "Mitwirkende"
+      }
+    },
+    "tags": {
+      "expand": "Ausklappen",
+      "collapse": "Einklappen"
+    }
+  },
+  "textSelection": {
+    "header": {
+      "select": "Texte auswählen",
+      "createCollection": "Sammlung erstellen",
+      "editCollection": "Sammlung bearbeiten",
+      "editNamed": "Bearbeiten: {{name}}"
+    },
+    "tabs": {
+      "all": "Alle Texte ({{formatted}})",
+      "selected": "Ausgewählte Texte ({{n}})"
+    },
+    "saveCollection": "Sammlung speichern",
+    "filters": {
+      "all": "Alle",
+      "collection": "Sammlung:"
+    },
+    "actions": {
+      "selectShowing": "Angezeigte auswählen ({{n}})",
+      "clearAllSelected": "Gesamte Auswahl aufheben",
+      "clearAll": "Alle entfernen"
+    },
+    "empty": {
+      "noFilterMatches": "Keine Bücher entsprechen den Filtern",
+      "noneSelected": "Keine Texte ausgewählt",
+      "noMatches": "Keine Treffer"
+    },
+    "filterSelectedPlaceholder": "Ausgewählte Texte filtern",
+    "footer": {
+      "selected_one": "{{formatted}} Text ausgewählt",
+      "selected_other": "{{formatted}} Texte ausgewählt",
+      "confirm": "Bestätigen",
+      "updateCollection": "Sammlung aktualisieren"
+    }
+  },
+  "books": {
+    "title": "Textkatalog",
+    "searchPlaceholder": "Titel oder Autoren suchen",
+    "allGenres": "Alle Gattungen",
+    "empty": "Keine Bücher gefunden",
+    "unknownAuthor": "Unbekannter Autor",
+    "pages_one": "{{count}} Seite",
+    "pages_other": "{{count}} Seiten"
+  },
+  "collections": {
+    "title": "Sammlungen",
+    "loadError": "Sammlungen konnten nicht geladen werden: {{error}}",
+    "confirmDelete": "Diese Sammlung löschen?",
+    "empty": "Noch keine Sammlungen",
+    "create": "Sammlung erstellen",
+    "created": "Erstellt am {{date}}",
+    "textCount_one": "{{count}} Text",
+    "textCount_other": "{{count}} Texte",
+    "delete": "Sammlung löschen",
+    "expand": "Ausklappen",
+    "collapse": "Einklappen",
+    "descriptionPlaceholder": "Beschreibung hinzufügen",
+    "save": "Speichern",
+    "noDescription": "Keine Beschreibung",
+    "editDescription": "Beschreibung bearbeiten",
+    "hint": "Auf eine Sammlung klicken, um ihre Texte zu bearbeiten."
+  },
+  "saveCollection": {
+    "title": "Sammlung speichern",
+    "save": "Speichern",
+    "name": "Name",
+    "namePlaceholder": "Name der Sammlung eingeben",
+    "duplicate": "Eine Sammlung mit diesem Namen existiert bereits",
+    "description": "Beschreibung <muted>(optional)</muted>",
+    "descriptionPlaceholder": "Beschreibung hinzufügen",
+    "saveFailed": "Speichern fehlgeschlagen: {{message}}"
+  },
+  "searchInText": {
+    "title": "Im Text suchen",
+    "prompt": "Diesen Text zur aktuellen Auswahl hinzufügen oder die Auswahl aufheben und nur in diesem Text suchen?",
+    "clearSelection": "Auswahl aufheben",
+    "addToSelection": "Zur Auswahl hinzufügen"
+  }
+}

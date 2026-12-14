@@ -1,0 +1,207 @@
+{
+  "common": {
+    "unknown": "Unknown",
+    "cancel": "Cancel",
+    "close": "Close",
+    "columns": {
+      "title": "Title",
+      "author": "Author",
+      "death": "Death",
+      "genre": "Genre"
+    },
+    "filters": {
+      "death": "Death:",
+      "from": "From",
+      "to": "To",
+      "genre": "Genre:",
+      "search": "Search:",
+      "titleOrAuthor": "Title or author",
+      "selectedCount": "{{n}} selected",
+      "clear": "Clear Filters"
+    }
+  },
+  "years": {
+    "ah": "{{year}} AH",
+    "bh": "{{year}} BH",
+    "approximate": "c. {{year}}",
+    "death": "d. {{date}}",
+    "ordinal_ordinal_one": "{{count}}st",
+    "ordinal_ordinal_two": "{{count}}nd",
+    "ordinal_ordinal_few": "{{count}}rd",
+    "ordinal_ordinal_other": "{{count}}th",
+    "century": {
+      "ah": "{{nth}} c. AH",
+      "bh": "{{nth}} c. BH"
+    }
+  },
+  "browser": {
+    "title": "Metadata Browser",
+    "textCount_one": "{{formatted}} text",
+    "textCount_other": "{{formatted}} texts",
+    "authorCount_one": "{{formatted}} author",
+    "authorCount_other": "{{formatted}} authors",
+    "export": {
+      "button": "Export Metadata",
+      "csv": "Export as CSV",
+      "excel": "Export as Excel"
+    },
+    "tabs": {
+      "texts": "Text Browser",
+      "authors": "Author Browser"
+    },
+    "filters": {
+      "allGenres": "All Genres",
+      "authorName": "Author name"
+    },
+    "empty": {
+      "texts": "No books match your filters",
+      "authors": "No authors match your filters"
+    },
+    "authorColumns": {
+      "name": "Name",
+      "books": "# of Books",
+      "genres": "Genres"
+    },
+    "authorBooks": {
+      "back": "Back to Authors",
+      "bookCount_one": "{{count}} book",
+      "bookCount_other": "{{count}} books"
+    }
+  },
+  "detail": {
+    "backToList": "Back to List",
+    "openText": "Open Text",
+    "unknownAuthor": "Unknown Author",
+    "onAWorkBy": "On a work by ",
+    "kashshafData": "Kashshāf Data",
+    "fields": {
+      "kashshafId": "Kashshāf ID",
+      "kashshafIdTooltip": "Unique book ID within the Kashshāf corpus",
+      "genre": "Genre",
+      "tokenCount": "Token Count",
+      "authorId": "Author ID",
+      "authorIdTooltipPerson": "Unique person ID within the Kashshāf corpus: one ID a person, whatever IDs the sources gave them",
+      "authorIdTooltip": "Unique author ID within the Kashshāf corpus",
+      "death": "Death",
+      "deathTooltip": "An estimate, or the period in which the author was active",
+      "pageCount": "Page Count",
+      "sourceCorpus": "Source Corpus",
+      "sourceCorpusTooltip": "The source corpus from which this text was taken",
+      "sourceId": "Source ID",
+      "sourceIdTooltip": "The unique ID of this text within the source corpus",
+      "pageNumbers": "Page Numbers",
+      "pageNumbersTooltip": "Whether the page numbers shown are those of the printed edition"
+    },
+    "citation": "Citation",
+    "metadata": {
+      "heading": "Book and Edition Metadata",
+      "title": "Title",
+      "author": "Author",
+      "publication": {
+        "publishers": "Publisher",
+        "places": "Place",
+        "dates": "Date",
+        "edition": "Edition",
+        "series": "Series",
+        "volumes": "Volumes",
+        "pageRange": "Page Range",
+        "pageCount": "Page Count",
+        "containerTitles": "Container Title"
+      },
+      "persons": {
+        "editors": "Editors",
+        "translators": "Translators",
+        "commentators": "Commentators",
+        "arrangers": "Arrangers",
+        "reviewers": "Reviewers",
+        "transmitters": "Transmitters",
+        "prefaceBy": "Preface By",
+        "transcribers": "Transcribers",
+        "digitalEncoders": "Digital Encoders",
+        "digitalPreparers": "Digital Preparers",
+        "contributors": "Contributors"
+      }
+    },
+    "tags": {
+      "expand": "Expand",
+      "collapse": "Collapse"
+    }
+  },
+  "textSelection": {
+    "header": {
+      "select": "Select Texts",
+      "createCollection": "Create Collection",
+      "editCollection": "Edit Collection",
+      "editNamed": "Edit: {{name}}"
+    },
+    "tabs": {
+      "all": "All Texts ({{formatted}})",
+      "selected": "Selected Texts ({{n}})"
+    },
+    "saveCollection": "Save Collection",
+    "filters": {
+      "all": "All",
+      "collection": "Collection:"
+    },
+    "actions": {
+      "selectShowing": "Select Showing ({{n}})",
+      "clearAllSelected": "Clear All Selected",
+      "clearAll": "Clear All"
+    },
+    "empty": {
+      "noFilterMatches": "No books match filters",
+      "noneSelected": "No texts selected",
+      "noMatches": "No matches found"
+    },
+    "filterSelectedPlaceholder": "Filter selected texts",
+    "footer": {
+      "selected_one": "{{formatted}} text selected",
+      "selected_other": "{{formatted}} texts selected",
+      "confirm": "Confirm",
+      "updateCollection": "Update Collection"
+    }
+  },
+  "books": {
+    "title": "Browse Texts",
+    "searchPlaceholder": "Search titles or authors",
+    "allGenres": "All genres",
+    "empty": "No books found",
+    "unknownAuthor": "Unknown author",
+    "pages_one": "{{count}} page",
+    "pages_other": "{{count}} pages"
+  },
+  "collections": {
+    "title": "Collections",
+    "loadError": "Failed to load collections: {{error}}",
+    "confirmDelete": "Delete this collection?",
+    "empty": "No collections yet",
+    "create": "Create Collection",
+    "created": "Created {{date}}",
+    "textCount_one": "{{count}} text",
+    "textCount_other": "{{count}} texts",
+    "delete": "Delete collection",
+    "expand": "Expand",
+    "collapse": "Collapse",
+    "descriptionPlaceholder": "Add a description",
+    "save": "Save",
+    "noDescription": "No description",
+    "editDescription": "Edit description",
+    "hint": "Click a collection to edit its texts."
+  },
+  "saveCollection": {
+    "title": "Save Collection",
+    "save": "Save",
+    "name": "Name",
+    "namePlaceholder": "Enter collection name",
+    "duplicate": "A collection with this name already exists",
+    "description": "Description <muted>(optional)</muted>",
+    "descriptionPlaceholder": "Add a description",
+    "saveFailed": "Failed to save: {{message}}"
+  },
+  "searchInText": {
+    "title": "Search in Text",
+    "prompt": "Add this text to your current selection, or clear your selection and search just this text?",
+    "clearSelection": "Clear Selection",
+    "addToSelection": "Add to Selection"
+  }
+}

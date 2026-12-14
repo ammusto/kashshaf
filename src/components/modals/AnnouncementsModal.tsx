@@ -1,4 +1,6 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import type { Announcement } from '../../types';
 
 interface AnnouncementsModalProps {
@@ -18,12 +20,12 @@ function formatDate(isoString: string): string {
 function getTypeBadge(type: Announcement['type']): { label: string; bgColor: string; textColor: string } {
   switch (type) {
     case 'critical':
-      return { label: 'Critical', bgColor: 'bg-red-100', textColor: 'text-red-700' };
+      return { label: i18n.t('system:announcements.type.critical'), bgColor: 'bg-red-100', textColor: 'text-red-700' };
     case 'warning':
-      return { label: 'Warning', bgColor: 'bg-yellow-100', textColor: 'text-yellow-700' };
+      return { label: i18n.t('system:announcements.type.warning'), bgColor: 'bg-yellow-100', textColor: 'text-yellow-700' };
     case 'info':
     default:
-      return { label: 'Info', bgColor: 'bg-blue-100', textColor: 'text-blue-700' };
+      return { label: i18n.t('system:announcements.type.info'), bgColor: 'bg-blue-100', textColor: 'text-blue-700' };
   }
 }
 
@@ -61,6 +63,7 @@ function renderBody(body: string, format: Announcement['body_format']): React.Re
 }
 
 export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsModalProps) {
+  const { t } = useTranslation('system');
   const [skipFuturePopups, setSkipFuturePopups] = useState(false);
 
   // Check if any announcement is forced and non-dismissible
@@ -92,11 +95,11 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
       <div className="bg-white rounded-xl shadow-2xl w-[600px] max-h-[80vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
-          <h2 className="text-lg font-semibold text-app-text-primary">Announcements</h2>
+          <h2 className="text-lg font-semibold text-app-text-primary">{t('announcements.title')}</h2>
           {!hasNonDismissibleForced && (
             <button
               onClick={handleDismiss}
-              className="p-2 rounded-lg hover:bg-app-surface-variant transition-colors"
+              className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
             >
               <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -132,7 +135,7 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
                     </span>
                   </div>
                   {announcement.priority === 'forced' && (
-                    <span className="text-xs text-app-text-tertiary italic">Required</span>
+                    <span className="text-xs text-app-text-tertiary italic">{t('announcements.required')}</span>
                   )}
                 </div>
 
@@ -150,7 +153,7 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
                 {announcement.action && (
                   <button
                     onClick={() => handleActionClick(announcement.action!.url)}
-                    className="px-4 py-2 rounded-lg bg-app-accent text-white text-sm font-medium hover:bg-app-accent-dark transition-colors"
+                    className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary text-sm font-medium hover:bg-app-surface-variant transition-colors"
                   >
                     {announcement.action.label}
                   </button>
@@ -171,14 +174,14 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
                   onChange={(e) => setSkipFuturePopups(e.target.checked)}
                   className="w-4 h-4 rounded border-app-border-light"
                 />
-                <span>Don't show on startup</span>
+                <span>{t('announcements.dontShowOnStartup')}</span>
               </label>
 
               <button
                 onClick={handleDismiss}
-                className="px-4 py-2 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors"
+                className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
               >
-                Dismiss
+                {t('announcements.dismiss')}
               </button>
             </div>
           </div>

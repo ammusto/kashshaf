@@ -9,6 +9,8 @@
 //! stdout carries the protocol and nothing else: the engine logs to stderr.
 
 mod catalog;
+mod cite;
+mod names;
 mod tools;
 
 use serde_json::{json, Value};
@@ -20,10 +22,13 @@ const PROTOCOLS: [&str; 3] = ["2025-06-18", "2025-03-26", "2024-11-05"];
 const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 const INSTRUCTIONS: &str = "Kashshaf is a corpus of premodern Arabic texts on this computer, searched locally. \
-Search in Arabic. Use `search` for words and phrases, `search_near` for terms close to each other, `read_page` to read \
-a hit in full before quoting it, and `find_books` to find a book or limit a search to an author. Results are ordered \
-by the authors' death years (Hijri). Cite a passage with the `cite` line of its result; where a result says the page \
-numbers are not a printed edition's, say so.";
+Search in Arabic. Use `search` for words and phrases, `search_near` for terms close to each other, `search_name` for a \
+person under the forms their name takes, and `count_hits` to see how a search is spread over books, authors or \
+centuries. Any of them can be limited by the authors' death years, a genre, or books from `find_books`. Use `read_page` \
+to read a hit in full before quoting it, by the ids a result gives or by the printed volume and page; `page_words` \
+gives the lemma and root of each word of a page. Results are ordered by the authors' death years (Hijri). Cite a \
+passage with the `cite` line `read_page` gives, a full footnote; `book_contents` gives the bibliography entry and \
+anything uncertain about the record. Where a result says the page numbers are not a printed edition's, say so.";
 
 fn has_corpus(dir: &Path) -> bool {
     dir.join("corpus.db").exists() && dir.join("tantivy_index").is_dir()
@@ -230,7 +235,7 @@ mod tests {
         let mut s = server();
         let r = s.handle(&json!({"jsonrpc": "2.0", "id": "a", "method": "tools/list"})).unwrap();
         assert_eq!(r["id"], "a");
-        assert_eq!(r["result"]["tools"].as_array().unwrap().len(), 6);
+        assert_eq!(r["result"]["tools"].as_array().unwrap().len(), 9);
         assert!(s.handle(&json!({"jsonrpc": "2.0", "method": "notifications/initialized"})).is_none());
         assert_eq!(s.handle(&json!({"jsonrpc": "2.0", "id": 3, "method": "ping"})).unwrap()["result"], json!({}));
         assert_eq!(s.handle(&json!({"jsonrpc": "2.0", "id": 4, "method": "no/such"})).unwrap()["error"]["code"], -32601);

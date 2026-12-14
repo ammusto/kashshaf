@@ -1,0 +1,81 @@
+{
+  "form": {
+    "heading": "Ricerca",
+    "reset": "Azzera ricerca",
+    "submit": "Cerca",
+    "searching": "Ricerca in corso...",
+    "remove": "Rimuovi",
+    "placeholder": "ابحث",
+    "invalidWildcard": "Uso non valido del carattere jolly"
+  },
+  "modes": {
+    "surface": "Superficie",
+    "lemma": "Lemma",
+    "root": "Radice"
+  },
+  "boolean": {
+    "and": "E",
+    "or": "O",
+    "addTerm": "+ Aggiungi termine",
+    "ignoreClitics": "Ignora clitici"
+  },
+  "proximity": {
+    "within": "entro",
+    "tokens": "parole",
+    "distanceLabel": "Distanza {{n}}",
+    "removeTerm": "Rimuovi il termine di prossimità {{n}}",
+    "removePageTerm": "Rimuovi il termine E {{n}}",
+    "ordered": "In ordine",
+    "asWritten": "(come scritti)",
+    "asWrittenTitle": "Attivato: i termini devono comparire nell'ordine in cui li hai inseriti, il primo prima del secondo, il secondo prima del terzo, ecc. Disattivato: possono comparire in qualsiasi ordine entro la distanza impostata.",
+    "alsoOnPage": "Anche nella pagina",
+    "addTerm": "+ Aggiungi termine di prossimità",
+    "addPageTerm": "+ Aggiungi termine E"
+  },
+  "readings": {
+    "levels": {
+      "stored": "Prima lettura",
+      "likely": "Letture probabili",
+      "every": "Tutte le letture"
+    },
+    "hide": "Nascondi",
+    "advanced": "Avanzate",
+    "advancedWithLevel": "Avanzate ({{level}})",
+    "selectLabel": "Letture da includere",
+    "help": {
+      "root": "Quando una parola ha più radici possibili, l'analizzatore ne sceglie una, talvolta in modo errato. Qui puoi includere altre radici possibili in base alla loro probabilità.",
+      "lemma": "Quando una parola ha più lemmi possibili, l'analizzatore ne sceglie uno, talvolta in modo errato. Qui puoi includere altri lemmi possibili in base alla loro probabilità."
+    }
+  },
+  "wildcard": {
+    "surfaceOnly": "I caratteri jolly sono ammessi solo in modalità Superficie",
+    "needsLetters": "Una parola con carattere jolly richiede almeno 2 lettere oltre a *",
+    "onlyOne": "È ammesso un solo carattere jolly (*) per termine di ricerca",
+    "notAtStart": "Il carattere jolly non può trovarsi all'inizio della parola"
+  },
+  "names": {
+    "kunyaPlaceholder": "كنية/لقب",
+    "nasabPlaceholder": "نَسَب",
+    "nisbaPlaceholder": "نسبة",
+    "shuhraPlaceholder": "شهرة",
+    "addLaqab": "+ Aggiungi laqab",
+    "addNisba": "+ Aggiungi nisba",
+    "addShuhra": "+ Aggiungi shuhra",
+    "removeShuhra": "Rimuovi shuhra",
+    "includeKunyaNisba": "Includi kunya + nisba",
+    "includeKunyaNisbaHelp": "Aggiunge una ricerca della sola kunya con la nisba, ad es. أبو منصور الأصبهاني",
+    "includeKunyaNasab": "Includi kunya + 1º nasab",
+    "includeKunyaNasabHelp": "Aggiunge una ricerca della sola kunya con il primo nome del nasab, ad es. أبو محمد أحمد",
+    "nasabHelp": "Inserisci un nasab di almeno due nomi, ad es. معمر بن أحمد",
+    "includeOneNasab": "Includi nasab a 1 elemento",
+    "includeOneNasabHelp": "Aggiunge una ricerca del solo primo nome del nasab, ad es. محمد",
+    "includeOneNasabNisba": "Includi nasab a 1 elemento + nisba",
+    "includeOneNasabNisbaHelp": "Aggiunge una ricerca del solo primo nome del nasab con la nisba, ad es. محمد الدمشقي",
+    "includeTwoNasab": "Includi nasab a 2 elementi",
+    "includeTwoNasabHelp": "Aggiunge una ricerca dei soli primi due nomi del nasab, ad es. محمد بن أحمد",
+    "nisbaHelp": "Inserisci una nisba, ad es. الأصبهاني",
+    "shuhraHelp": "Inserisci una shuhra, ad es. أبو زرعة",
+    "deleteName": "Elimina nome",
+    "generatedPatterns": "Schemi generati ({{n}})"
+  }
+}

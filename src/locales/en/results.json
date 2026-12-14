@@ -1,0 +1,61 @@
+{
+  "panel": {
+    "variants": "Variants",
+    "backToResults": "← Results",
+    "variantsOnlyUnder_one": "Only available on {{max}} result or fewer",
+    "variantsOnlyUnder_other": "Only available on {{max}} results or fewer",
+    "variantsFailed": "Failed to load variants: {{error}}",
+    "export": "Export ({{n}})",
+    "exporting": "Exporting…",
+    "exportingProgress": "Exporting {{done}} / {{total}}…",
+    "exportCsv": "Export as CSV",
+    "exportExcel": "Export as Excel",
+    "variantsSummary_one": "{{n}} variant · {{ms}}ms",
+    "variantsSummary_other": "{{n}} variants · {{ms}}ms",
+    "elapsed": " · {{ms}}ms",
+    "lowerBoundTitle_one": "Lower bound: the search stopped after verifying {{total}} matching page (verified-hit cap or time budget). Turn on \"Exact counts\" in Settings (offline mode) for the exact total.",
+    "lowerBoundTitle_other": "Lower bound: the search stopped after verifying {{total}} matching pages (verified-hit cap or time budget). Turn on \"Exact counts\" in Settings (offline mode) for the exact total.",
+    "searching": "Searching...",
+    "noResults": "No results found",
+    "enterQuery": "Enter a search query",
+    "computingVariants": "Computing variants…"
+  },
+  "variants": {
+    "none": "No variants matched. The query may not produce a phrase that exists in the corpus.",
+    "sampled_one": "Sampled {{scanned}} of {{total}} matching page. Counts are estimates.",
+    "sampled_other": "Sampled {{scanned}} of {{total}} matching pages. Counts are estimates."
+  },
+  "list": {
+    "volPage": "Vol:Pg",
+    "context": "Context",
+    "title": "Title",
+    "loadingMore": "Loading more...",
+    "loadMore": "Load more",
+    "maxReached": "Showing {{shown}} of {{total}} (max reached)",
+    "maxReachedCapped": "Showing {{shown}} of {{total}}+ (max reached)",
+    "firstVerified_one": "Showing the first {{shown}} verified page (count is a lower bound)",
+    "firstVerified_other": "Showing the first {{shown}} verified pages (count is a lower bound)",
+    "allLoaded_one": "All {{shown}} result loaded",
+    "allLoaded_other": "All {{shown}} results loaded"
+  },
+  "row": {
+    "bookFallbackTitle": "Book {{id}}"
+  },
+  "citation": {
+    "unavailable": "No citation data is available for this text.",
+    "style": "Style:",
+    "chicago": "Chicago",
+    "mla": "MLA",
+    "bibliography": "Bibliography",
+    "footnote": "Footnote",
+    "worksCited": "Works cited",
+    "inText": "In-text",
+    "copy": "Copy",
+    "copied": "Copied",
+    "pageRefOmitted": "Volume and page number have been omitted from the citation.",
+    "onWorkBy": "On a work by {{author}}."
+  },
+  "rateLimit": {
+    "waiting": "Waiting for the server…"
+  }
+}

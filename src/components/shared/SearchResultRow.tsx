@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
+import { useTranslation } from 'react-i18next';
 import type { SearchResult } from '../../types';
 import { stripHtml, buildCharToTokenMap, getSnippetRange, getHighlightRanges, continuationLabel, secondaryIsAfter } from '@kashshaf/shared';
 import { MetadataTooltip } from '../ui';
@@ -19,6 +20,8 @@ export function SearchResultRow({
   style,
   selected = false,
 }: SearchResultRowProps) {
+  const { t } = useTranslation('results');
+  const { t: tShared } = useTranslation('shared');
   const { booksMap, authorsMap, genresMap } = useBooks();
   const book = booksMap.get(result.id);
   // A match across a page break: the row is the primary page's, with its
@@ -26,7 +29,7 @@ export function SearchResultRow({
   const isMultiPart = book?.parts == null || book.parts > 1;
   const continuation =
     result.crosses_page && result.secondary
-      ? continuationLabel(result.secondary, secondaryIsAfter(result, result.secondary), isMultiPart)
+      ? continuationLabel(result.secondary, secondaryIsAfter(result, result.secondary), isMultiPart, tShared)
       : null;
   const [showTooltip, setShowTooltip] = useState(false);
   const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
@@ -154,12 +157,13 @@ export function SearchResultRow({
   return (
     <>
       <div
+        dir="ltr"
         onClick={onClick}
         style={style}
         aria-selected={selected || undefined}
         data-selected={selected ? 'true' : undefined}
-        className={`h-12 px-6 flex items-center gap-6 cursor-pointer transition-colors border-b border-app-border-light
-          ${selected ? 'bg-app-accent-light' : 'hover:bg-app-surface-variant'}`}
+        className={`h-12 px-6 flex items-center gap-4 cursor-pointer transition-colors border-b border-app-border-light
+          ${selected ? 'bg-app-surface-variant' : 'hover:bg-app-row-hover'}`}
       >
         <div className="w-16 flex-shrink-0 flex items-center justify-center gap-1 rounded py-2 px-3">
           <span className="text-sm text-app-text-primary">
@@ -175,14 +179,14 @@ export function SearchResultRow({
           </span>
         </div>
 
-        <div className="flex-1 min-w-0">
-          <p dir="rtl" className="text-xl text-app-text-primary truncate font-arabic text-right leading-relaxed arabic">
+        <div className="flex-1 min-w-0 self-stretch flex items-center border-l border-app-border-light pl-4">
+          <p dir="rtl" className="flex-1 min-w-0 text-xl text-app-text-primary truncate font-arabic text-right leading-relaxed arabic">
             {snippetContent}
           </p>
         </div>
         {continuation && (
           <span
-            dir="ltr"
+            dir="auto"
             className="flex-shrink-0 text-[11px] text-app-text-tertiary italic whitespace-nowrap"
             data-testid="continuation"
           >
@@ -192,16 +196,16 @@ export function SearchResultRow({
 
         <div
           ref={titleRef}
-          className="w-56 flex-shrink-0 min-w-0 cursor-pointer"
+          className="w-56 flex-shrink-0 min-w-0 cursor-pointer self-stretch flex items-center border-l border-app-border-light pl-4"
           onMouseEnter={handleMouseEnter}
           onMouseMove={(e) => setTooltipPosition({ x: e.clientX, y: e.clientY })}
           onMouseLeave={() => setShowTooltip(false)}
         >
           <p
             dir="rtl"
-            className="text-lg font-medium text-app-accent truncate text-right font-arabic"
+            className="flex-1 min-w-0 text-lg font-medium text-app-text-primary truncate text-right font-arabic"
           >
-            {book?.title ?? `Book ${result.id}`}
+            {book?.title ?? t('row.bookFallbackTitle', { id: result.id })}
           </p>
         </div>
       </div>

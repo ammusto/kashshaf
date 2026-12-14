@@ -7,6 +7,9 @@ import {
   spacerBefore,
   spacerAfter,
   indexAtOffset,
+  columnLayout,
+  indexAtScroll,
+  MAX_COLUMN_HEIGHT,
   evictable,
   MOUNTED_BEFORE,
   MOUNTED_AFTER,
@@ -171,5 +174,47 @@ describe('wantedFor', () => {
     // Nothing in view (a spacer under the probe): nothing wanted.
     expect(wantedFor([], 1, w)).toEqual([]);
     expect(wantedFor([1, 2], 1, w)).toEqual([]);
+  });
+});
+
+describe('a book too tall for a browser to lay out', () => {
+  // 46,000 pages of 1,500 px: 69 million px, twice what Chromium can lay out.
+  const count = 46_000;
+  const heights = new Map<number, number>([[0, 1500]]);
+  const offsets = pageOffsets(count, heights);
+
+  it('a book that fits is laid out at its real height', () => {
+    const small = pageOffsets(200, heights);
+    const w = windowFor(100, 200);
+    const layout = columnLayout(w, small);
+    expect(layout).toEqual({ before: spacerBefore(w, small), after: spacerAfter(w, small), scale: 1 });
+    expect(indexAtScroll(w, small, layout, 150_000)).toBe(indexAtOffset(small, 150_000));
+  });
+
+  it('is exactly the limit tall wherever the window is, the mounted pages at their real height', () => {
+    for (const anchor of [0, 3, 22_000, 40_000, count - 1]) {
+      const w = windowFor(anchor, count);
+      const layout = columnLayout(w, offsets);
+      const mounted = offsets[w.end] - offsets[w.start];
+      expect(layout.scale).toBeLessThan(1);
+      expect(layout.before + mounted + layout.after).toBeCloseTo(MAX_COLUMN_HEIGHT, 3);
+    }
+  });
+
+  it('reads a scroll position back to its page: in the spacers, and in the mounted pages', () => {
+    const anchor = 40_000;
+    const w = windowFor(anchor, count);
+    const layout = columnLayout(w, offsets);
+    // The top of the mounted window, and each mounted page after it, in real px.
+    expect(indexAtScroll(w, offsets, layout, layout.before + 1)).toBe(w.start);
+    expect(indexAtScroll(w, offsets, layout, layout.before + 1500 * 3 + 1)).toBe(anchor);
+    expect(indexAtScroll(w, offsets, layout, layout.before + 1500 * 7 - 1)).toBe(w.end - 1);
+    // Just past the window: the first page of the spacer below.
+    expect(indexAtScroll(w, offsets, layout, layout.before + 1500 * 7 + 1)).toBe(w.end);
+    // The spacers are in proportion: halfway down the one above is halfway through its pages.
+    expect(indexAtScroll(w, offsets, layout, layout.before / 2)).toBe(Math.floor(w.start / 2));
+    // The ends of the column are the ends of the book.
+    expect(indexAtScroll(w, offsets, layout, 0)).toBe(0);
+    expect(indexAtScroll(w, offsets, layout, MAX_COLUMN_HEIGHT - 1)).toBe(count - 1);
   });
 });

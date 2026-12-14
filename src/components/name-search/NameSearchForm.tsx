@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KunyaGroup, NasabGroup, NisbaGroup } from './NameInputGroup';
 import type { NameFormData } from '../../utils/namePatterns';
 import { createEmptyNameForm, generateDisplayPatterns, hasValidForm } from '../../utils/namePatterns';
@@ -24,6 +25,7 @@ function SingleNameForm({
   onChange: (updated: NameFormData) => void;
   onDelete: () => void;
 }) {
+  const { t } = useTranslation('search');
   const [showShuhra, setShowShuhra] = useState(form.shuhra.length > 0);
 
   const handleKunyaChange = (index: number, value: string) => {
@@ -117,7 +119,7 @@ function SingleNameForm({
           className="px-3 py-1.5 text-xs font-medium rounded bg-app-surface-variant
                    hover:bg-app-accent-light text-app-text-secondary transition-colors"
         >
-          Reset Search
+          {t('form.reset')}
         </button>
 
         {canDelete && (
@@ -126,7 +128,7 @@ function SingleNameForm({
             className="px-3 py-1.5 text-xs font-medium rounded bg-red-50
                      hover:bg-red-100 text-red-600 transition-colors"
           >
-            Delete Name
+            {t('names.deleteName')}
           </button>
         )}
       </div>
@@ -143,6 +145,7 @@ function PatternPreview({
   isExpanded: boolean;
   onToggle: () => void;
 }) {
+  const { t } = useTranslation('search');
   const allPatterns = patterns.flat();
   const patternCount = allPatterns.length;
 
@@ -155,14 +158,14 @@ function PatternPreview({
         className="w-full px-2 py-2 flex items-center gap-2 text-xs text-app-text-secondary hover:bg-app-surface-variant transition-colors"
       >
         <svg
-          className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-90' : ''}`}
+          className={`w-3 h-3 transition-transform ${isExpanded ? 'rotate-90' : 'rtl:rotate-180'}`}
           fill="none"
           stroke="currentColor"
           viewBox="0 0 24 24"
         >
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
         </svg>
-        <span>Generated Patterns ({patternCount})</span>
+        <span>{t('names.generatedPatterns', { n: patternCount })}</span>
       </button>
 
       {isExpanded && (
@@ -187,6 +190,7 @@ export function NameSearchForm({
   loading,
   generatedPatterns: _generatedPatterns, // eslint-disable-line @typescript-eslint/no-unused-vars
 }: NameSearchFormProps) {
+  const { t } = useTranslation('search');
   const [showPatternPreview, setShowPatternPreview] = useState(false);
   // const [nextFormId, setNextFormId] = useState(1); // with handleAddForm
 
@@ -243,7 +247,7 @@ export function NameSearchForm({
         <div className="px-4 py-2 border-t border-app-border-light flex-shrink-0">
           <button
             onClick={handleAddForm}
-            className="w-full h-9 border-2 border-dashed border-app-border-medium rounded-lg
+            className="w-full h-9 border-2 border-dashed border-app-border-medium rounded-md
                      text-app-text-secondary text-sm font-medium
                      hover:border-app-accent hover:text-app-accent transition-colors"
           >
@@ -265,12 +269,12 @@ export function NameSearchForm({
         <button
           onClick={onSearch}
           disabled={loading || !isValid}
-          className="w-full h-11 bg-app-accent hover:bg-app-accent-hover
-                   text-white rounded-lg font-semibold text-sm
+          className="w-full h-11 bg-app-brand hover:bg-app-brand-hover
+                   text-white rounded-md font-semibold text-sm
                    disabled:opacity-50 disabled:cursor-not-allowed transition-colors
                    shadow-sm"
         >
-          {loading ? 'Searching...' : 'Search'}
+          {loading ? t('form.searching') : t('form.submit')}
         </button>
       </div>
     </div>

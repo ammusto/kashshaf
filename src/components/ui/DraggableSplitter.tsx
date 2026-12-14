@@ -77,7 +77,7 @@ export function DraggableSplitter({ ratio, onDrag }: DraggableSplitterProps) {
       data-testid="splitter"
       onMouseDown={handleMouseDown}
       className={`
-        h-1.5 cursor-row-resize transition-colors flex-shrink-0 relative group mb-2
+        h-1.5 cursor-row-resize transition-colors flex-shrink-0 relative group
         ${isDragging ? 'bg-app-accent' : 'bg-app-border-medium hover:bg-app-accent'}
       `}
       style={{ touchAction: 'none', userSelect: 'none' }}

@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { SearchInput, CombinedSearchQuery } from '../../types/search';
 import { useSearchForm } from '../../contexts/SearchFormContext';
 import { SearchInputRow } from './SearchInputRow';
@@ -18,6 +19,7 @@ export function BooleanSearchPanel({
   loading,
   showToast,
 }: BooleanSearchPanelProps) {
+  const { t } = useTranslation('search');
   // The form's state is the store's, so it survives the sidebar folding.
   const { activeTab, setActiveTab, andInputs, setAndInputs, orInputs, setOrInputs, nextInputId } = useSearchForm();
   const { capabilities } = useOperatingMode();
@@ -65,7 +67,7 @@ export function BooleanSearchPanel({
     for (const input of allInputs) {
       const validation = validateWildcard(input.query, input.mode, wildcardGrammar);
       if (!validation.valid) {
-        showToast(validation.error || 'Invalid wildcard usage');
+        showToast(validation.error || t('form.invalidWildcard'));
         return;
       }
     }
@@ -88,13 +90,13 @@ export function BooleanSearchPanel({
     <div className="space-y-3 flex-1 flex flex-col min-h-0 overflow-hidden" onKeyDown={handleKeyDown}>
       <div className="flex items-center justify-between flex-shrink-0">
         <label className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">
-          Search
+          {t('form.heading')}
         </label>
         <button
           onClick={handleClear}
           className="text-xs text-app-text-tertiary hover:text-red-500 transition-colors"
         >
-          Reset Search
+          {t('form.reset')}
         </button>
       </div>
 
@@ -103,20 +105,20 @@ export function BooleanSearchPanel({
         <button
           onClick={() => setActiveTab('and')}
           className={`flex-1 rounded text-xs font-medium transition-colors ${activeTab === 'and'
-            ? 'bg-app-accent-light text-app-accent border border-app-accent'
-            : 'bg-white text-app-text-secondary hover:bg-app-surface-variant border border-app-border-light'
+            ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+            : 'bg-white text-app-text-secondary hover:bg-app-row-hover border border-app-border-light'
             }`}
         >
-          AND
+          {t('boolean.and')}
         </button>
         <button
           onClick={() => setActiveTab('or')}
           className={`flex-1 rounded text-xs font-medium transition-colors ${activeTab === 'or'
-            ? 'bg-app-accent-light text-app-accent border border-app-accent'
-            : 'bg-white text-app-text-secondary hover:bg-app-surface-variant border border-app-border-light'
+            ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+            : 'bg-white text-app-text-secondary hover:bg-app-row-hover border border-app-border-light'
             }`}
         >
-          OR
+          {t('boolean.or')}
         </button>
       </div>
 
@@ -134,18 +136,18 @@ export function BooleanSearchPanel({
       </div>
 
       {/* Add Input Button */}
-      {currentInputs.length < 3 && <AddRowButton label="+ Add search term" onClick={handleAddInput} />}
+      {currentInputs.length < 3 && <AddRowButton label={t('boolean.addTerm')} onClick={handleAddInput} />}
 
       {/* Search Button */}
       <button
         onClick={handleSearch}
         disabled={loading || !hasValidQuery}
-        className="w-full h-11 bg-app-accent hover:bg-app-accent-hover
-                 text-white rounded-lg font-semibold text-sm
+        className="w-full h-11 bg-app-brand hover:bg-app-brand-hover
+                 text-white rounded-md font-semibold text-sm
                  disabled:opacity-50 disabled:cursor-not-allowed transition-colors
                  shadow-sm flex-shrink-0"
       >
-        {loading ? 'Searching...' : 'Search'}
+        {loading ? t('form.searching') : t('form.submit')}
       </button>
     </div>
   );

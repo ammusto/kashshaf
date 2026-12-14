@@ -53,6 +53,9 @@ export interface SearchTab {
 
   // Search context for load-more/export
   searchContext: SearchContext;
+
+  /** Set on a tab opened to read a text (Browse Texts → Open Text): the book it was opened for. It has no search. */
+  textBookId?: number;
 }
 
 // App-level search mode

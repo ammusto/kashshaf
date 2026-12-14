@@ -1,5 +1,6 @@
+import { useTranslation } from 'react-i18next';
 import type { TokenField } from '../../types';
-import { LONG_PHRASE_NOTE, phraseExceedsCrossPageSpan, type ReadingsLevel } from '@kashshaf/shared';
+import { phraseExceedsCrossPageSpan, type ReadingsLevel } from '@kashshaf/shared';
 import { ReadingsSelect } from './ReadingsSelect';
 
 export interface ProximityInput {
@@ -24,12 +25,13 @@ export function ProximityInputRow({
   input,
   onChange,
   onRemove,
-  removeLabel = 'Remove',
+  removeLabel,
   tone = 'chain',
 }: ProximityInputRowProps) {
+  const { t } = useTranslation('search');
   return (
     <div
-      className={`space-y-2 p-3 rounded-lg ${tone === 'page' ? 'bg-amber-50 border border-amber-200' : 'bg-app-surface-variant'}`}
+      className={`space-y-2 p-3 rounded-lg ${tone === 'page' ? 'bg-amber-50 border-2 border-amber-200' : 'bg-white border-2 border-app-surface-variant'}`}
       data-testid={tone === 'page' ? 'page-term-row' : 'proximity-term-row'}
     >
       <div className="flex items-center gap-2">
@@ -38,7 +40,7 @@ export function ProximityInputRow({
           dir="rtl"
           value={input.term}
           onChange={(e) => onChange({ ...input, term: e.target.value })}
-          placeholder="ابحث"
+          placeholder={t('form.placeholder')}
           className="flex-1 min-w-0 h-10 px-4 rounded-md border border-app-border-medium
                    focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
                    text-right font-arabic bg-white text-lg"
@@ -46,8 +48,8 @@ export function ProximityInputRow({
         {onRemove && (
           <button
             onClick={onRemove}
-            aria-label={removeLabel}
-            title="Remove"
+            aria-label={removeLabel ?? t('form.remove')}
+            title={t('form.remove')}
             className="w-7 h-7 rounded text-app-text-tertiary hover:text-red-600 hover:bg-red-50 transition-colors flex-shrink-0"
           >
             ×
@@ -57,7 +59,7 @@ export function ProximityInputRow({
 
       {phraseExceedsCrossPageSpan(input.term) && (
         <p className="text-[11px] text-app-text-tertiary" data-testid="long-phrase-note">
-          {LONG_PHRASE_NOTE}
+          {t('crossPage.longPhraseNote', { ns: 'shared' })}
         </p>
       )}
 
@@ -68,11 +70,11 @@ export function ProximityInputRow({
             key={field}
             onClick={() => onChange({ ...input, field })}
             className={`flex-1 rounded text-xs font-medium transition-colors ${input.field === field
-              ? 'bg-app-accent text-white shadow-sm'
-              : 'bg-white text-app-text-primary hover:bg-app-accent-light border border-app-border-light'
+              ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+              : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
               }`}
           >
-            {field.charAt(0).toUpperCase() + field.slice(1)}
+            {t(`modes.${field}`)}
           </button>
         ))}
       </div>

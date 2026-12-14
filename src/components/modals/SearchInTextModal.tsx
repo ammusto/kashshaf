@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface SearchInTextModalProps {
   /** The text in the reader, for the heading. */
@@ -17,6 +18,7 @@ interface SearchInTextModalProps {
  * with none, the reader sets the text as the selection and asks nothing.
  */
 export function SearchInTextModal({ bookTitle, onAdd, onClear, onClose }: SearchInTextModalProps) {
+  const { t } = useTranslation('catalog');
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -43,7 +45,7 @@ export function SearchInTextModal({ bookTitle, onAdd, onClear, onClose }: Search
       >
         <div className="px-6 py-4 border-b border-app-border-light">
           <h2 id="search-in-text-title" className="text-lg font-semibold text-app-text-primary">
-            Search in Text
+            {t('searchInText.title')}
           </h2>
           <p className="text-2xl leading-relaxed text-app-text-primary font-arabic text-center mt-3 line-clamp-2" dir="rtl">
             {bookTitle}
@@ -51,33 +53,33 @@ export function SearchInTextModal({ bookTitle, onAdd, onClear, onClose }: Search
         </div>
         <div className="px-6 py-5">
           <p className="text-app-text-primary leading-relaxed">
-            Add this text to your current selection, or clear your selection and search just this text?
+            {t('searchInText.prompt')}
           </p>
         </div>
         <div className="px-6 py-4 border-t border-app-border-light flex justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-lg text-sm font-medium text-app-text-secondary
+            className="px-4 py-2 rounded-md text-sm font-medium text-app-text-secondary
                        hover:bg-app-surface-variant transition-colors"
           >
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={onClear}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-app-surface-variant text-app-text-primary
+            className="px-4 py-2 rounded-md text-sm font-medium bg-app-surface-variant text-app-text-primary
                        border border-app-border-light hover:bg-app-accent-light hover:text-app-accent transition-colors"
           >
-            Clear Selection
+            {t('searchInText.clearSelection')}
           </button>
           <button
             type="button"
             onClick={onAdd}
-            className="px-4 py-2 rounded-lg text-sm font-medium bg-app-accent text-white
-                       hover:bg-app-accent-hover transition-colors shadow-sm"
+            className="px-4 py-2 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary
+                       hover:bg-app-surface-variant transition-colors shadow-sm"
           >
-            Add to Selection
+            {t('searchInText.addToSelection')}
           </button>
         </div>
       </div>

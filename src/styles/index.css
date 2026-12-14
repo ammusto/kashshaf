@@ -82,27 +82,76 @@ textarea.font-arabic {
 
 /* Custom theme configuration for Tailwind v4 */
 @theme {
-  /* Colors */
-  --color-app-bg: #FAFAFA;
+  /* Colors: warm paper neutrals, ink for text, one graphite accent. */
+  --color-app-bg: #F7F5F0;
   --color-app-surface: #FFFFFF;
-  --color-app-surface-variant: #F5F5F5;
-  --color-app-text-primary: #1A1A1A;
-  --color-app-text-secondary: #666666;
-  --color-app-text-tertiary: #999999;
-  /* Headings in the reader: the logo's dark green. */
-  --color-app-heading: #1F4A2B;
-  --color-app-accent: #2C5F8D;
-  --color-app-accent-hover: #1E4A6F;
-  --color-app-accent-light: #E8F1F8;
-  --color-app-highlight-surface: #FFF4CC;
-  --color-app-highlight-lemma: #D4EDDA;
-  --color-app-highlight-root: #E0E7FF;
-  --color-app-border-light: #E0E0E0;
-  --color-app-border-medium: #CCCCCC;
-  --color-app-border-focus: #2C5F8D;
-  --color-app-success: #28A745;
-  --color-app-warning: #FFC107;
-  --color-app-error: #DC3545;
+  --color-app-surface-variant: #F2EFE8;
+  /* Rows: the variant marks the selected one, this lighter tone the one under the pointer. */
+  --color-app-row-hover: #F9F7F3;
+  --color-app-text-primary: #22201C;
+  --color-app-text-secondary: #5F5A52;
+  --color-app-text-tertiary: #8F897E;
+  /* Headings in the reader: sepia, a tone warmer than the accent. */
+  --color-app-heading: #6B4A2B;
+  --color-app-accent: #7A7873;
+  --color-app-accent-hover: #66635E;
+  --color-app-accent-dark: #66635E;
+  --color-app-accent-light: #E5E0D6;
+  --color-app-highlight-surface: #FBEFC4;
+  --color-app-highlight-lemma: #DCE8D2;
+  --color-app-highlight-root: #E1E0F0;
+  --color-app-border-light: #E4DFD5;
+  --color-app-border-medium: #CFC8BB;
+  /* Action buttons are outlined, not filled; the selected one of a set is tinted, with a thin dark line. */
+  --color-app-border-strong: #A39C8F;
+  --color-app-selected-outline: #A99F8D;
+  /* The logo's dark green: the two buttons a search starts from. */
+  --color-app-brand: #1F4A2B;
+  --color-app-brand-hover: #19332D;
+  --color-app-border-focus: #7A7873;
+  --color-app-success: #4F7A4A;
+  --color-app-warning: #C28A1B;
+  --color-app-error: #B03A27;
+
+  /* Tailwind's own scales, where components still use them (status
+     notes, badges), retinted to sit with the palette above. */
+  --color-gray-100: #F2EFE8;
+  --color-gray-200: #E4DFD5;
+  --color-gray-300: #CFC8BB;
+  --color-gray-600: #5F5A52;
+  --color-gray-700: #45413A;
+  --color-red-50: #FBEEEA;
+  --color-red-100: #F6DDD6;
+  --color-red-200: #EDC2B8;
+  --color-red-300: #E0A093;
+  --color-red-500: #C2452F;
+  --color-red-600: #B03A27;
+  --color-red-700: #93301F;
+  --color-amber-50: #FAF3E0;
+  --color-amber-100: #F4E6C0;
+  --color-amber-200: #E8D49A;
+  --color-amber-500: #C28A1B;
+  --color-amber-700: #8A6210;
+  --color-amber-800: #6F4E0C;
+  --color-yellow-50: #FAF3E0;
+  --color-yellow-100: #F4E6C0;
+  --color-yellow-200: #E8D49A;
+  --color-yellow-500: #C28A1B;
+  --color-yellow-700: #8A6210;
+  --color-yellow-800: #6F4E0C;
+  --color-green-100: #E1EBDB;
+  --color-green-600: #4F7A4A;
+  --color-green-700: #3F6A3C;
+  --color-blue-50: #EDF1F2;
+  --color-blue-100: #DDE6E8;
+  --color-blue-200: #C3D2D6;
+  --color-blue-500: #4A7480;
+  --color-blue-600: #3D6470;
+  --color-blue-700: #31525D;
+  --color-purple-100: #E9E3EE;
+  --color-purple-700: #5E4A78;
+  --color-orange-100: #F6E3D2;
+  --color-orange-700: #9A5320;
 
   /* Font families */
   --font-arabic: 'Scheherazade New', 'Amiri', 'Noto Naskh Arabic', sans-serif;
@@ -122,10 +171,23 @@ html {
 
 body {
   font-family: 'Geist Variable', system-ui, -apple-system, sans-serif;
-  background-color: #FAFAFA;
-  color: #1A1A1A;
+  background-color: #F7F5F0;
+  color: #22201C;
   line-height: 1.6;
   min-height: 100vh;
+}
+
+/* The Arabic interface. Geist has no Arabic glyphs, so the interface's own
+   text falls through to a plain UI sans, not to Scheherazade: that face is
+   the corpus's, through .font-arabic and .arabic. Other languages keep the
+   stack above. */
+html[lang="ar"] {
+  --font-ui: 'Geist Variable', 'Segoe UI', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, system-ui, sans-serif;
+  --font-sans: 'Geist Variable', 'Segoe UI', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, system-ui, sans-serif;
+}
+
+html[lang="ar"] body {
+  font-family: 'Geist Variable', 'Segoe UI', 'Noto Sans Arabic', 'Noto Naskh Arabic', Tahoma, system-ui, sans-serif;
 }
 
 /* Arabic text styling */
@@ -143,16 +205,25 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #F5F5F5;
+  background: #F2EFE8;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #CCCCCC;
+  background: #CFC8BB;
   border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #999999;
+  background: #8F897E;
+}
+
+/* The reader and the results: a scrollbar twice the width, easier to grab. */
+.scrollbar-wide::-webkit-scrollbar {
+  width: 16px;
+}
+
+.scrollbar-wide::-webkit-scrollbar-thumb {
+  border-radius: 8px;
 }
 
 /* Text selection */
@@ -163,22 +234,22 @@ body {
 
 /* Token highlight colors for search results */
 .highlight-surface {
-  background: #FFF4CC;
-  border-bottom: 2px solid #F59E0B;
+  background: #FBEFC4;
+  border-bottom: 2px solid #C9962B;
   padding: 0 2px;
   border-radius: 2px;
 }
 
 .highlight-lemma {
-  background: #D4EDDA;
-  border-bottom: 2px solid #28A745;
+  background: #DCE8D2;
+  border-bottom: 2px solid #6B8E4E;
   padding: 0 2px;
   border-radius: 2px;
 }
 
 .highlight-root {
-  background: #E0E7FF;
-  border-bottom: 2px solid #6366F1;
+  background: #E1E0F0;
+  border-bottom: 2px solid #6F6BA8;
   padding: 0 2px;
   border-radius: 2px;
 }

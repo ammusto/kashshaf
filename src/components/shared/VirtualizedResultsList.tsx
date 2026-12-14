@@ -1,4 +1,5 @@
 import { useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import type { SearchResult } from '../../types';
 import { ROW_HEIGHT } from '../../constants/search';
@@ -37,6 +38,7 @@ export function VirtualizedResultsList({
   maxResults,
   selected = null,
 }: VirtualizedResultsListProps) {
+  const { t } = useTranslation('results');
   const parentRef = useRef<HTMLDivElement>(null);
 
   const virtualizer = useVirtualizer({
@@ -73,19 +75,25 @@ export function VirtualizedResultsList({
   }, [hasMore, loadingMore, results.length]);
 
   return (
-    <div ref={parentRef} className="flex-1 overflow-auto">
-      <div className="sticky top-0 bg-white border-b border-app-border-medium h-8 px-6 flex items-center gap-6 z-10 shadow-sm">
-        <div className="w-16 flex-shrink-0 text-center">
-          <span className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">Vol:Pg</span>
-        </div>
-        <div className="flex-1 text-center">
-          <span className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">Context</span>
-        </div>
-        <div className="w-48 flex-shrink-0 text-right">
-          <span className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">Title</span>
+    <div className="flex-1 min-h-0 flex flex-col">
+      {/* The column header stands above the scroller, so the scrollbar starts at the first row. The padding
+          on the scrollbar's side keeps the columns over the rows'. */}
+      <div className="flex-shrink-0 bg-white border-b border-app-border-medium pe-4">
+        {/* Columns stay in this order in every interface language: the rows hold
+            Arabic text, whose title belongs on the right. */}
+        <div dir="ltr" className="h-8 px-6 flex items-center gap-4">
+          <div className="w-16 flex-shrink-0 text-center">
+            <span className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">{t('list.volPage')}</span>
+          </div>
+          <div className="flex-1 min-w-0 justify-center self-stretch flex items-center border-l border-app-border-light pl-4">
+            <span className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">{t('list.context')}</span>
+          </div>
+          <div className="w-56 flex-shrink-0 justify-center self-stretch flex items-center border-l border-app-border-light pl-4">
+            <span className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">{t('list.title')}</span>
+          </div>
         </div>
       </div>
-
+    <div ref={parentRef} className="flex-1 min-h-0 overflow-auto scrollbar-wide [scrollbar-gutter:stable]">
       <div
         style={{
           height: `${virtualizer.getTotalSize()}px`,
@@ -131,7 +139,7 @@ export function VirtualizedResultsList({
       {loadingMore && (
         <div className="h-12 flex items-center justify-center">
           <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-app-accent"></div>
-          <span className="ml-2 text-xs text-app-text-tertiary">Loading more...</span>
+          <span className="ms-2 text-xs text-app-text-tertiary">{t('list.loadingMore')}</span>
         </div>
       )}
 
@@ -143,7 +151,7 @@ export function VirtualizedResultsList({
                        text-app-text-secondary hover:text-app-accent hover:border-app-accent
                        transition-colors"
           >
-            Load more
+            {t('list.loadMore')}
           </button>
         </div>
       )}
@@ -152,13 +160,17 @@ export function VirtualizedResultsList({
         <div className="h-10 flex items-center justify-center">
           <span className="text-xs text-app-text-tertiary">
             {results.length >= maxResults
-              ? `Showing ${results.length.toLocaleString()} of ${totalHits.toLocaleString()}${wasCapped ? '+' : ''} (max reached)`
+              ? t(wasCapped ? 'list.maxReachedCapped' : 'list.maxReached', {
+                  shown: results.length.toLocaleString(),
+                  total: totalHits.toLocaleString(),
+                })
               : wasCapped
-                ? `Showing the first ${results.length.toLocaleString()} verified pages (count is a lower bound)`
-                : `All ${results.length.toLocaleString()} results loaded`}
+                ? t('list.firstVerified', { count: results.length, shown: results.length.toLocaleString() })
+                : t('list.allLoaded', { count: results.length, shown: results.length.toLocaleString() })}
           </span>
         </div>
       )}
+    </div>
     </div>
   );
 }

@@ -1,0 +1,37 @@
+{
+  "panel": {
+    "bookFallbackTitle": "Livre {{id}}",
+    "cite": "Citer",
+    "searchInText": "Rechercher dans le texte",
+    "viewBookDetails": "Voir la fiche du livre",
+    "position": "{{label}} sur {{total}}",
+    "volume": "Volume",
+    "pageNumber": "Numéro de page",
+    "go": "Aller",
+    "contents": "Sommaire",
+    "contentsTitle": "Sommaire (Ctrl+T)",
+    "contentsHiddenTitle": "Le volet du sommaire est masqué tant que la fenêtre est trop étroite (Ctrl+T)",
+    "noPageList": "Ce corpus ne fournit pas de liste des pages : le lecteur affiche donc une page à la fois.",
+    "tocNeedsNewerServer": "La table des matières nécessite un serveur plus récent.",
+    "tocNotInCorpus": "Ce corpus n'a pas de table des matières ; elle est fournie à partir du corpus 4.2.0.",
+    "backToResults": "Retour aux résultats de recherche",
+    "citation": "Citation",
+    "close": "Fermer",
+    "enterVolumeAndPage": "Saisissez le volume et le numéro de page",
+    "enterPage": "Saisissez un numéro de page",
+    "pageNotFound": "Page {{label}} introuvable dans ce texte"
+  },
+  "continuous": {
+    "loadingPage": "Chargement de {{label}}…",
+    "part": "Partie {{part}}"
+  },
+  "page": {
+    "continuesFromPrevious": "L'occurrence surlignée commence à la page précédente",
+    "continuesOnNext": "L'occurrence surlignée se poursuit à la page suivante"
+  },
+  "toc": {
+    "noToc": "Ce texte n'a pas de table des matières.",
+    "collapse": "Réduire",
+    "resize": "Redimensionner le sommaire"
+  }
+}

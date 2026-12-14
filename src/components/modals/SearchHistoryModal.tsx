@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import type { SearchHistoryEntry } from '../../types';
 import { getSearchHistory, saveSearch, unsaveSearchByQuery, clearHistory } from '../../utils/storage';
 
@@ -16,10 +18,10 @@ function formatRelativeTime(isoString: string): string {
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffMins < 1) return i18n.t('common.time.justNow', { ns: 'history' });
+  if (diffMins < 60) return i18n.t('common.time.minutesAgo', { ns: 'history', count: diffMins });
+  if (diffHours < 24) return i18n.t('common.time.hoursAgo', { ns: 'history', count: diffHours });
+  if (diffDays < 7) return i18n.t('common.time.daysAgo', { ns: 'history', count: diffDays });
 
   return date.toLocaleDateString();
 }
@@ -27,19 +29,20 @@ function formatRelativeTime(isoString: string): string {
 function getSearchTypeBadge(searchType: string): { label: string; color: string } {
   switch (searchType) {
     case 'boolean':
-      return { label: 'Boolean', color: 'bg-blue-100 text-blue-700' };
+      return { label: i18n.t('common.badges.boolean', { ns: 'history' }), color: 'bg-blue-100 text-blue-700' };
     case 'proximity':
-      return { label: 'Proximity', color: 'bg-purple-100 text-purple-700' };
+      return { label: i18n.t('common.badges.proximity', { ns: 'history' }), color: 'bg-purple-100 text-purple-700' };
     case 'name':
-      return { label: 'Name', color: 'bg-green-100 text-green-700' };
+      return { label: i18n.t('common.badges.name', { ns: 'history' }), color: 'bg-green-100 text-green-700' };
     case 'wildcard':
-      return { label: 'Wildcard', color: 'bg-orange-100 text-orange-700' };
+      return { label: i18n.t('common.badges.wildcard', { ns: 'history' }), color: 'bg-orange-100 text-orange-700' };
     default:
       return { label: searchType, color: 'bg-gray-100 text-gray-700' };
   }
 }
 
 export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHistoryModalProps) {
+  const { t } = useTranslation('history');
   const [entries, setEntries] = useState<SearchHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +60,7 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
       const results = await getSearchHistory(100);
       setEntries(results);
     } catch (err) {
-      setError(`Failed to load search history: ${err}`);
+      setError(t('history.loadError', { error: String(err) }));
       console.error('Failed to load search history:', err);
     } finally {
       setLoading(false);
@@ -98,7 +101,7 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
   }
 
   async function handleClearHistory() {
-    if (!confirm('Are you sure you want to clear all search history? Saved searches will not be affected.')) {
+    if (!confirm(t('history.confirmClear'))) {
       return;
     }
     try {
@@ -121,19 +124,19 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
       <div className="bg-white rounded-xl shadow-2xl w-[600px] max-h-[80vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
-          <h2 className="text-lg font-semibold text-app-text-primary">Search History</h2>
+          <h2 className="text-lg font-semibold text-app-text-primary">{t('history.title')}</h2>
           <div className="flex items-center gap-2">
             {entries.length > 0 && (
               <button
                 onClick={handleClearHistory}
-                className="px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                className="px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors"
               >
-                Clear All
+                {t('history.clearAll')}
               </button>
             )}
             <button
               onClick={onClose}
-              className="p-2 rounded-lg hover:bg-app-surface-variant transition-colors"
+              className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
             >
               <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -156,7 +159,7 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
 
           {!loading && !error && entries.length === 0 && (
             <div className="text-app-text-secondary text-center py-8">
-              No search history yet. Your searches will appear here automatically.
+              {t('history.empty')}
             </div>
           )}
 
@@ -174,11 +177,11 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
                     {/* Star button */}
                     <button
                       onClick={(e) => handleToggleSave(entry, e)}
-                      className={`p-1.5 rounded-md transition-colors flex-shrink-0
+                      className={`p-1.5 rounded transition-colors flex-shrink-0
                                   ${entry.is_saved
                                     ? 'text-yellow-500 hover:text-yellow-600'
                                     : 'text-app-text-tertiary hover:text-yellow-500'}`}
-                      title={entry.is_saved ? 'Remove from saved' : 'Save this search'}
+                      title={entry.is_saved ? t('common.removeFromSaved') : t('history.saveThis')}
                     >
                       {entry.is_saved ? (
                         <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -207,8 +210,8 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
                         {/* Book filter info */}
                         <span>
                           {entry.book_filter_count > 0
-                            ? `${entry.book_filter_count} texts`
-                            : 'All texts'}
+                            ? t('common.textCount', { count: entry.book_filter_count })
+                            : t('common.allTexts')}
                         </span>
                         {/* Created time */}
                         <span>{formatRelativeTime(entry.created_at)}</span>
@@ -225,7 +228,7 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
         {/* Footer */}
         <div className="px-6 py-4 border-t border-app-border-light">
           <p className="text-xs text-app-text-tertiary text-center">
-            Click to load a search. Star to save it permanently. History keeps the last 100 searches.
+            {t('history.footer')}
           </p>
         </div>
       </div>

@@ -1,0 +1,43 @@
+{
+  "common": {
+    "time": {
+      "justNow": "Ahora mismo",
+      "minutesAgo_one": "hace {{count}} min",
+      "minutesAgo_many": "hace {{count}} min",
+      "minutesAgo_other": "hace {{count}} min",
+      "hoursAgo_one": "hace {{count}} h",
+      "hoursAgo_many": "hace {{count}} h",
+      "hoursAgo_other": "hace {{count}} h",
+      "daysAgo_one": "hace {{count}} d",
+      "daysAgo_many": "hace {{count}} d",
+      "daysAgo_other": "hace {{count}} d"
+    },
+    "badges": {
+      "boolean": "Booleana",
+      "proximity": "Proximidad",
+      "name": "Nombre",
+      "wildcard": "Comodín"
+    },
+    "textCount_one": "{{count}} texto",
+    "textCount_many": "{{count}} textos",
+    "textCount_other": "{{count}} textos",
+    "allTexts": "Todos los textos",
+    "removeFromSaved": "Quitar de guardadas"
+  },
+  "saved": {
+    "title": "Búsquedas guardadas",
+    "loadError": "No se pudieron cargar las búsquedas guardadas: {{error}}",
+    "empty": "Aún no hay búsquedas guardadas. Las búsquedas del historial marcadas con la estrella se guardan aquí.",
+    "savedAt": "Guardada {{time}}",
+    "footer": "Clic para cargar una búsqueda guardada. Las búsquedas guardadas nunca se eliminan automáticamente."
+  },
+  "history": {
+    "title": "Historial de búsqueda",
+    "clearAll": "Borrar todo",
+    "confirmClear": "¿Borrar todo el historial de búsqueda? Las búsquedas guardadas no se verán afectadas.",
+    "loadError": "No se pudo cargar el historial de búsqueda: {{error}}",
+    "empty": "Aún no hay historial de búsqueda. Las búsquedas aparecerán aquí automáticamente.",
+    "saveThis": "Guardar esta búsqueda",
+    "footer": "Clic para cargar una búsqueda; la estrella la guarda de forma permanente. El historial conserva las últimas 100 búsquedas."
+  }
+}

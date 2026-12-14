@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { PageEntry, SearchResult, Token } from '../../types';
 import type { SearchAPI } from '../../api';
@@ -148,6 +148,60 @@ describe('the reader as a scrolling book', () => {
     expect(mountedIndices()).not.toContain(0);
   });
 
+  it('opens near the end of a book too tall for a browser to lay out', async () => {
+    // 46,000 pages of 900 px is 41 million px; Chromium lays out 33.5 million.
+    const spine = spineOf(46_000);
+    const { api } = makeApi(spine);
+    renderReader(api, { part_index: 1, page_id: 45_001 });
+    await layout.settle();
+    await waitFor(() => expect(mountedIndices()).toContain(45_000));
+    await layout.settle();
+
+    // The column is under every browser's limit, and the page asked for is the one in view.
+    const px = (id: string) => parseFloat(screen.getByTestId(id).style.height);
+    const column = px('spacer-before') + px('spacer-after') + mountedIndices().length * PAGE_HEIGHT;
+    expect(column).toBeLessThanOrEqual(10_000_000 + 1);
+    expect(px('spacer-before')).toBeGreaterThan(0);
+    const target = document.querySelector<HTMLElement>('[data-page-index="45000"]')!;
+    const top = target.getBoundingClientRect().top;
+    expect(top).toBeGreaterThanOrEqual(0);
+    expect(top).toBeLessThan(100);
+
+    // Reading on from there follows the page in view: two pages down, by
+    // distance (the column's positions are not real offsets in such a book).
+    await layout.scrollTo(layout.scrollTop() + 2 * PAGE_HEIGHT);
+    await waitFor(() => expect(mountedIndices()).toContain(45_005));
+    await layout.settle();
+    expect(mountedIndices()).not.toContain(45_990);
+    const now = px('spacer-before') + px('spacer-after') + mountedIndices().length * PAGE_HEIGHT;
+    expect(now).toBeLessThanOrEqual(10_000_000 + 1);
+  });
+
+  it('a held scrollbar loads nothing until it is let go', async () => {
+    const { api } = makeApi(spineOf());
+    renderReader(api);
+    await layout.settle();
+    await waitFor(() => expect(mountedIndices()).toEqual([0, 1, 2, 3]));
+    const fetched = (api.getPage as ReturnType<typeof vi.fn>).mock.calls.length;
+
+    const scroller = screen.getByTestId('reader-scroll');
+    fireEvent.mouseDown(scroller, { button: 0, clientX: 5000 });
+    await layout.scrollToPage(100);
+    await layout.scrollToPage(40);
+    await layout.scrollToPage(120);
+
+    // Held: the window has not moved, nothing was fetched, the label says where.
+    expect(mountedIndices()).toEqual([0, 1, 2, 3]);
+    expect(api.getPage).toHaveBeenCalledTimes(fetched);
+    expect(screen.getByTestId('scroll-page-label').textContent).toBe('2:21');
+
+    fireEvent.mouseUp(window);
+    await waitFor(() => expect(mountedIndices()).toContain(120));
+    await layout.settle();
+    expect(mountedIndices()).not.toContain(0);
+    expect(screen.queryByTestId('scroll-page-label')).toBeNull();
+  });
+
   it('scrolling the length of the book leaves the mounted set and the fetches per page flat', async () => {
     const { api } = makeApi(spineOf(200));
     renderReader(api);
@@ -210,6 +264,35 @@ describe('the reader as a scrolling book', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Go' }));
 
     // Part 2 page 5 is spine index 104.
+    await waitFor(() => expect(screen.getByText('2:5 of 200')).toBeInTheDocument());
+    expect(api.getPageByLabel).not.toHaveBeenCalled();
+  });
+
+  it('a page with no printed number, in a part with no printed label, is called and found by its place', async () => {
+    // Two unlabelled parts of 100; in the second, only the first 50 pages are numbered.
+    const spine = spineOf().map((e, i) => ({ ...e, part_label: '', page_number: i >= 150 ? '' : e.page_number }));
+    const { api } = makeApi(spine);
+    renderReader(api);
+    await waitFor(() => expect(screen.getByText('1:1 of 200')).toBeInTheDocument());
+
+    const part = screen.getByLabelText('Volume') as HTMLInputElement;
+    const page = screen.getByLabelText('Page number') as HTMLInputElement;
+    const go = async (volume: string, number: string) => {
+      await userEvent.clear(part);
+      await userEvent.type(part, volume);
+      await userEvent.clear(page);
+      await userEvent.type(page, number);
+      await userEvent.click(screen.getByRole('button', { name: 'Go' }));
+    };
+
+    // The 60th page of the second part has no number: its place is its name.
+    await go('2', '60');
+    await waitFor(() => expect(screen.getByText('2:60 of 200')).toBeInTheDocument());
+    await waitFor(() => expect(mountedIndices()).toContain(159));
+    // The boxes show what Go takes back.
+    await waitFor(() => expect([part.value, page.value]).toEqual(['2', '60']));
+    // A printed number still wins where there is one.
+    await go('2', '5');
     await waitFor(() => expect(screen.getByText('2:5 of 200')).toBeInTheDocument());
     expect(api.getPageByLabel).not.toHaveBeenCalled();
   });

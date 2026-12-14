@@ -1,0 +1,37 @@
+{
+  "panel": {
+    "bookFallbackTitle": "Libro {{id}}",
+    "cite": "Cita",
+    "searchInText": "Cerca nel testo",
+    "viewBookDetails": "Mostra i dettagli del libro",
+    "position": "{{label}} di {{total}}",
+    "volume": "Volume",
+    "pageNumber": "Numero di pagina",
+    "go": "Vai",
+    "contents": "Indice",
+    "contentsTitle": "Indice (Ctrl+T)",
+    "contentsHiddenTitle": "Il riquadro dell'indice è nascosto finché la finestra è troppo stretta (Ctrl+T)",
+    "noPageList": "Questo corpus non fornisce un elenco delle pagine, quindi il lettore mostra una pagina alla volta.",
+    "tocNeedsNewerServer": "L'indice richiede un server più recente.",
+    "tocNotInCorpus": "Questo corpus non ha l'indice; è incluso a partire dal corpus 4.2.0.",
+    "backToResults": "Torna ai risultati della ricerca",
+    "citation": "Citazione",
+    "close": "Chiudi",
+    "enterVolumeAndPage": "Inserisci sia il volume sia il numero di pagina",
+    "enterPage": "Inserisci un numero di pagina",
+    "pageNotFound": "Pagina {{label}} non trovata in questo testo"
+  },
+  "continuous": {
+    "loadingPage": "Caricamento di {{label}}…",
+    "part": "Parte {{part}}"
+  },
+  "page": {
+    "continuesFromPrevious": "La corrispondenza evidenziata inizia nella pagina precedente",
+    "continuesOnNext": "La corrispondenza evidenziata continua nella pagina successiva"
+  },
+  "toc": {
+    "noToc": "Questo testo non ha un indice.",
+    "collapse": "Comprimi",
+    "resize": "Ridimensiona l'indice"
+  }
+}

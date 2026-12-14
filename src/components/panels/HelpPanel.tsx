@@ -1,7 +1,13 @@
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { McpTab } from './HelpMcpTab';
 
 type HelpTab = 'overview' | 'term-search' | 'name-search' | 'search-modes' | 'wildcards' | 'features' | 'mcp';
+
+/** The elements the help text's named tags render as. */
+const strongTag = { strong: <strong /> };
+const exampleCode = { code: <code className="bg-white px-1 rounded" /> };
+const wildcardCode = { code: <code className="bg-app-surface-variant px-1 rounded" /> };
 
 interface TabButtonProps {
   id: HelpTab;
@@ -16,7 +22,7 @@ function TabButton({ id, label, active, onClick }: TabButtonProps) {
       onClick={() => onClick(id)}
       className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors
         ${active
-          ? 'bg-white text-app-accent border-t border-l border-r border-app-border-light'
+          ? 'bg-white text-app-accent border-t border-x border-app-border-light'
           : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-accent-light'
         }`}
     >
@@ -28,39 +34,37 @@ function TabButton({ id, label, active, onClick }: TabButtonProps) {
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="mb-6">
-      <h3 className="text-lg font-semibold text-app-accent mb-2">{title}</h3>
+      <h3 className="text-lg font-semibold text-app-text-primary mb-2">{title}</h3>
       {children}
     </div>
   );
 }
 
 function OverviewTab() {
+  const { t } = useTranslation('help');
   return (
     <div className="space-y-4">
-      <Section title="al-Kashshāf Overview">
+      <Section title={t('overview.about.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          al-Kashshāf is a research environment for exploring Arabic texts. It provides powerful
-          search capabilities across a large corpus of classical Arabic literature, with morphological
-          analysis and flexible query options.
+          {t('overview.about.body')}
         </p>
       </Section>
 
-      <Section title="Getting Started">
+      <Section title={t('overview.gettingStarted.title')}>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li>Use the <strong>sidebar</strong> on the left to enter search queries</li>
-          <li>Switch between <strong>Terms</strong> and <strong>Names</strong> modes using the tabs</li>
-          <li>Results appear in the bottom panel; click any result to view the full page above</li>
-          <li>The sidebar folds away when you search; <strong>Ctrl+B</strong> brings it back with your query intact (Settings can turn the folding off)</li>
-          <li><strong>Browse Texts</strong> in the top bar opens the corpus metadata</li>
-          <li><strong>Select Texts</strong> in the top bar limits every search to chosen texts; "Searching:" beside it shows how many</li>
-          <li><strong>Bug?</strong> reports a problem, <strong>About</strong> shows the version and corpus</li>
+          <li><Trans t={t} i18nKey="overview.gettingStarted.items.sidebar" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="overview.gettingStarted.items.modes" components={strongTag} /></li>
+          <li>{t('overview.gettingStarted.items.results')}</li>
+          <li><Trans t={t} i18nKey="overview.gettingStarted.items.folding" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="overview.gettingStarted.items.browse" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="overview.gettingStarted.items.select" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="overview.gettingStarted.items.bugAbout" components={strongTag} /></li>
         </ul>
       </Section>
 
-      <Section title="Search Tabs">
+      <Section title={t('overview.searchTabs.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Each search creates a new tab, allowing you to compare results from different queries.
-          Click a tab to switch between searches, or close tabs you no longer need.
+          {t('overview.searchTabs.body')}
         </p>
       </Section>
     </div>
@@ -68,67 +72,64 @@ function OverviewTab() {
 }
 
 function TermSearchTab() {
+  const { t } = useTranslation('help');
   return (
     <div className="space-y-4">
-      <Section title="Term Search">
+      <Section title={t('termSearch.about.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Term search finds pages containing your terms. Each term has its own mode (surface, lemma, or root)
-          and its own "Ignore clitics" switch, and terms can be combined with AND and OR.
+          {t('termSearch.about.body')}
         </p>
       </Section>
 
-      <Section title="Phrases">
+      <Section title={t('termSearch.phrases.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Several words in one box are a phrase: the words must be adjacent, in that order. Phrases work in
-          every mode, so the lemma phrase "ولي الله" also matches "أولياء الله". A phrase split by a page turn
-          is still found and is highlighted on both pages.
+          {t('termSearch.phrases.body')}
         </p>
       </Section>
 
-      <Section title="Boolean Search (AND/OR)">
+      <Section title={t('termSearch.boolean.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          The <strong>AND</strong> and <strong>OR</strong> tabs hold two lists of terms, up to three each:
+          <Trans t={t} i18nKey="termSearch.boolean.intro" components={strongTag} />
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li><strong>AND terms:</strong> All AND terms must appear on the same page</li>
-          <li><strong>OR terms:</strong> At least one OR term must match (in addition to all AND terms)</li>
-          <li><strong>+ Add search term</strong> adds a row to the current tab; <strong>Reset Search</strong> clears the form</li>
+          <li><Trans t={t} i18nKey="termSearch.boolean.items.and" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="termSearch.boolean.items.or" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="termSearch.boolean.items.add" components={strongTag} /></li>
         </ul>
         <div className="mt-3 p-3 bg-app-surface-variant rounded-lg">
-          <p className="text-sm font-medium text-app-text-primary mb-2">Example:</p>
+          <p className="text-sm font-medium text-app-text-primary mb-2">{t('termSearch.boolean.example.label')}</p>
           <p className="text-lg text-app-text-secondary mb-1">
-            AND: <code className="bg-white px-1 rounded">الفقه</code>, <code className="bg-white px-1 rounded">الشافعي</code>
+            <Trans t={t} i18nKey="termSearch.boolean.example.and" components={exampleCode} />
           </p>
           <p className="text-lg text-app-text-secondary mb-2">
-            OR: <code className="bg-white px-1 rounded">المذهب</code>, <code className="bg-white px-1 rounded">الاجتهاد</code>
+            <Trans t={t} i18nKey="termSearch.boolean.example.or" components={exampleCode} />
           </p>
           <p className="text-lg text-app-text-tertiary italic">
-            Logic: (الفقه AND الشافعي) AND (المذهب OR الاجتهاد)
+            {t('termSearch.boolean.example.logic')}
           </p>
           <p className="text-lg text-app-text-tertiary mt-1">
-            Matches pages containing both "الفقه" and "الشافعي", plus at least one of "المذهب" or "الاجتهاد".
+            {t('termSearch.boolean.example.explanation')}
           </p>
         </div>
       </Section>
 
-      <Section title="Proximity Search">
+      <Section title={t('termSearch.proximity.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Find two or three terms that appear near each other, each within a distance of the next:
+          {t('termSearch.proximity.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li>Enter two terms and the maximum token distance between them (1 to 100); <strong>+ Add Proximity Term</strong> chains a third, with its own distance</li>
-          <li>Distance is measured in tokens (words), not characters</li>
-          <li><strong>Ordered</strong> requires the terms in the order written; otherwise any order counts</li>
-          <li><strong>+ Add AND Term</strong> names a term (up to two, under "Also on the page") the page must also contain, anywhere; the reader shows it in a second colour</li>
-          <li>Each term can use a different search mode (surface, lemma, root)</li>
-          <li>A chain split across a page break is found, and attributed to the page holding more of it</li>
+          <li><Trans t={t} i18nKey="termSearch.proximity.items.distance" components={strongTag} /></li>
+          <li>{t('termSearch.proximity.items.tokens')}</li>
+          <li><Trans t={t} i18nKey="termSearch.proximity.items.ordered" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="termSearch.proximity.items.andTerm" components={strongTag} /></li>
+          <li>{t('termSearch.proximity.items.modes')}</li>
+          <li>{t('termSearch.proximity.items.pageBreak')}</li>
         </ul>
       </Section>
 
-      <Section title="Ignore Clitics">
+      <Section title={t('termSearch.clitics.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          When enabled, the search will also match words with common Arabic proclitics
-          (و، ف، ب، ل، ك) attached. For example, searching for "الكتاب" will also find "والكتاب" and "بالكتاب".
+          {t('termSearch.clitics.body')}
         </p>
       </Section>
     </div>
@@ -136,37 +137,36 @@ function TermSearchTab() {
 }
 
 function NameSearchTab() {
+  const { t } = useTranslation('help');
   return (
     <div className="space-y-4">
-      <Section title="Name Search">
+      <Section title={t('nameSearch.about.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Name search is designed specifically for finding Arabic personal names in their various
-          traditional forms. It generates multiple pattern variants to match how names appear in classical texts.
+          {t('nameSearch.about.body')}
         </p>
       </Section>
 
-      <Section title="Name Components">
+      <Section title={t('nameSearch.components.title')}>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li><strong>Kunya / laqab (كنية/لقب):</strong> "أبو منصور", "شمس الدين"; <strong>+ Add Laqab</strong> for more than one</li>
-          <li><strong>Nasab (نسب):</strong> Lineage chain like "معمر بن أحمد بن زياد"</li>
-          <li><strong>Nisba (نسبة):</strong> Attributive names like "الأصبهاني" or "الصوفي"; <strong>+ Add Nisba</strong> for more than one</li>
-          <li><strong>Shuhra (شهرة):</strong> The name a person is known by, via <strong>+ Add Shuhra</strong></li>
+          <li><Trans t={t} i18nKey="nameSearch.components.items.kunya" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="nameSearch.components.items.nasab" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="nameSearch.components.items.nisba" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="nameSearch.components.items.shuhra" components={strongTag} /></li>
         </ul>
       </Section>
 
-      <Section title="How It Works">
+      <Section title={t('nameSearch.howItWorks.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          The name search automatically generates variants including:
+          {t('nameSearch.howItWorks.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li>Different grammatical cases for kunya (أبو/أبا/أبي)</li>
-          <li>Nasab with and without "ابن" connectors, in one- and two-part lengths</li>
-          <li>Combinations of kunya, nasab and nisba, chosen with the "Include" switches (kunya + nisba, kunya + 1st nasab, 1-part nasab, 1-part nasab + nisba, 2-part nasab)</li>
-          <li>Proclitic variants (و، ف، etc.) on the first word</li>
+          <li>{t('nameSearch.howItWorks.items.cases')}</li>
+          <li>{t('nameSearch.howItWorks.items.connectors')}</li>
+          <li>{t('nameSearch.howItWorks.items.combinations')}</li>
+          <li>{t('nameSearch.howItWorks.items.proclitics')}</li>
         </ul>
         <p className="text-app-text-secondary leading-relaxed mt-2">
-          The generated patterns are shown below the form so you can see exactly what will be searched. One name
-          is searched at a time; the results panel can list the variants found and re-run any one of them.
+          {t('nameSearch.howItWorks.outro')}
         </p>
       </Section>
     </div>
@@ -174,57 +174,54 @@ function NameSearchTab() {
 }
 
 function SearchModesTab() {
+  const { t } = useTranslation('help');
   return (
     <div className="space-y-4">
-      <Section title="Search Modes">
+      <Section title={t('searchModes.about.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Kashshaf offers three search modes that determine how your query is matched against the text.
-          Understanding these modes is key to effective searching.
+          {t('searchModes.about.body')}
         </p>
       </Section>
 
-      <Section title="Surface Form">
+      <Section title={t('searchModes.surface.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Matches the exact surface form of words as they appear in the text (without diacritics).
+          {t('searchModes.surface.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li>Most precise matching</li>
-          <li>Diacritics (tashkil) are normalized away</li>
-          <li>Supports wildcards (*)</li>
-          <li>Best for finding specific word forms</li>
+          <li>{t('searchModes.surface.items.precise')}</li>
+          <li>{t('searchModes.surface.items.diacritics')}</li>
+          <li>{t('searchModes.surface.items.wildcards')}</li>
+          <li>{t('searchModes.surface.items.best')}</li>
         </ul>
       </Section>
 
-      <Section title="Lemma">
+      <Section title={t('searchModes.lemma.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Matches the dictionary form (lemma) of words, finding all inflected forms.
+          {t('searchModes.lemma.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li>Searching "كتب" (kataba) finds "يكتب", "كتاب", "مكتوب", etc.</li>
-          <li>Morphologically aware - understands Arabic word patterns</li>
-          <li>Does NOT support wildcards</li>
-          <li>Best for conceptual searches where form doesn't matter</li>
+          <li>{t('searchModes.lemma.items.example')}</li>
+          <li>{t('searchModes.lemma.items.morphology')}</li>
+          <li>{t('searchModes.lemma.items.noWildcards')}</li>
+          <li>{t('searchModes.lemma.items.best')}</li>
         </ul>
       </Section>
 
-      <Section title="Root">
+      <Section title={t('searchModes.root.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Matches the triliteral (or quadriliteral) root of words.
+          {t('searchModes.root.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li>Broadest matching - finds all words from the same root</li>
-          <li>Searching root "ك.ت.ب" finds "كتاب", "مكتبة", "كاتب", "استكتب", etc.</li>
-          <li>Does NOT support wildcards</li>
-          <li>Best for exploring semantic fields</li>
+          <li>{t('searchModes.root.items.broadest')}</li>
+          <li>{t('searchModes.root.items.example')}</li>
+          <li>{t('searchModes.root.items.noWildcards')}</li>
+          <li>{t('searchModes.root.items.best')}</li>
         </ul>
       </Section>
 
-      <Section title="Other Readings (Advanced)">
+      <Section title={t('searchModes.otherReadings.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          When a token has several possible roots or lemmas, the analyzer chooses one, sometimes incorrectly.
-          <strong> Advanced</strong>, under a lemma or root term, lets the search include the others:
-          <strong> First reading</strong> is the one chosen, <strong>Likely readings</strong> adds the common
-          alternatives, and <strong>Every reading</strong> adds any alternative, with more wrong results.
+          <Trans t={t} i18nKey="searchModes.otherReadings.body" components={strongTag} />
         </p>
       </Section>
     </div>
@@ -232,65 +229,44 @@ function SearchModesTab() {
 }
 
 function WildcardsTab() {
+  const { t } = useTranslation('help');
+  const types = ['prefix', 'suffix', 'internal', 'contains', 'severalStars'] as const;
   return (
     <div className="space-y-4">
-      <Section title="Wildcard Search">
+      <Section title={t('wildcards.about.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Wildcards allow you to search for words matching a pattern. Use the asterisk (*) to match
-          any sequence of letters, anywhere in the word and as often as you need.
+          {t('wildcards.about.body')}
         </p>
       </Section>
 
-      <Section title="Wildcard Rules">
+      <Section title={t('wildcards.rules.title')}>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li><strong>Surface mode only:</strong> Wildcards only work in Surface search mode</li>
-          <li><strong>At least 2 letters:</strong> Every word with a * must contain at least two ordinary letters (ا* is too short, اب* is fine)</li>
-          <li><strong>Any position, any number:</strong> The * may start, end or sit inside a word, and a word may contain several (مع*رف*)</li>
-          <li><strong>Phrases:</strong> Any word of a phrase may carry wildcards; each word is expanded on its own</li>
+          <li><Trans t={t} i18nKey="wildcards.rules.items.surfaceOnly" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="wildcards.rules.items.minLetters" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="wildcards.rules.items.anyPosition" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="wildcards.rules.items.phrases" components={strongTag} /></li>
         </ul>
       </Section>
 
-      <Section title="Wildcard Types">
+      <Section title={t('wildcards.types.title')}>
         <div className="space-y-3">
-          <div>
-            <p className="font-medium text-app-text-primary">Prefix (word beginning)</p>
-            <p className="text-app-text-secondary">
-              <code className="bg-app-surface-variant px-1 rounded">كتا*</code> matches "كتاب", "كتابة", "كتابه", etc.
-            </p>
-          </div>
-          <div>
-            <p className="font-medium text-app-text-primary">Suffix (word ending)</p>
-            <p className="text-app-text-secondary">
-              <code className="bg-app-surface-variant px-1 rounded">*ية</code> matches "عربية", "إسلامية", "الشافعية", etc.
-            </p>
-          </div>
-          <div>
-            <p className="font-medium text-app-text-primary">Internal</p>
-            <p className="text-app-text-secondary">
-              <code className="bg-app-surface-variant px-1 rounded">أح*مد</code> matches "أحمد", "أحامد", etc.
-            </p>
-          </div>
-          <div>
-            <p className="font-medium text-app-text-primary">Contains</p>
-            <p className="text-app-text-secondary">
-              <code className="bg-app-surface-variant px-1 rounded">*قول*</code> matches "قول", "يقول", "مقولة", "الأقوال", etc.
-            </p>
-          </div>
-          <div>
-            <p className="font-medium text-app-text-primary">Several stars</p>
-            <p className="text-app-text-secondary">
-              <code className="bg-app-surface-variant px-1 rounded">مع*رف*</code> matches "معرف", "معارف", "معرفة", "معترفون", etc.
-            </p>
-          </div>
+          {types.map(type => (
+            <div key={type}>
+              <p className="font-medium text-app-text-primary">{t(`wildcards.types.${type}.label`)}</p>
+              <p className="text-app-text-secondary">
+                <Trans t={t} i18nKey={`wildcards.types.${type}.example`} components={wildcardCode} />
+              </p>
+            </div>
+          ))}
         </div>
       </Section>
 
-      <Section title="Counts and Performance">
+      <Section title={t('wildcards.counts.title')}>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li><strong>Single words</strong> always return an exact count, however broad the pattern (ال* alone matches most of the corpus and takes under a second)</li>
-          <li><strong>Phrases</strong> with a very broad wildcard word (e.g. "ابن ال*") are verified page by page in reading order. The search stops after 20,000 verified pages and shows the count with a "+" (a lower bound); scrolling continues through the verified pages without re-running the search</li>
-          <li><strong>Exact counts:</strong> In offline mode, Menu → Settings → "Exact counts" makes these searches run to the end and report exact totals, at the cost of a few extra seconds on very common words</li>
-          <li><strong>Faster patterns:</strong> A longer literal beginning (استكت*) is quicker to expand than a very short one; patterns starting with * scan the whole vocabulary but still finish in well under a second</li>
+          <li><Trans t={t} i18nKey="wildcards.counts.items.singleWords" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="wildcards.counts.items.phrases" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="wildcards.counts.items.exactCounts" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="wildcards.counts.items.faster" components={strongTag} /></li>
         </ul>
       </Section>
     </div>
@@ -298,100 +274,95 @@ function WildcardsTab() {
 }
 
 function FeaturesTab() {
+  const { t } = useTranslation('help');
   return (
     <div className="space-y-4">
-      <Section title="Metadata Browser">
+      <Section title={t('features.metadata.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Access via <strong>Browse Texts</strong> in the toolbar. The metadata browser lets you:
+          <Trans t={t} i18nKey="features.metadata.intro" components={strongTag} />
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li>View all texts in the corpus with their metadata</li>
-          <li>Filter by author, death date, genre, and title</li>
-          <li>Sort by any column</li>
-          <li>Copy a citation in Chicago or MLA style</li>
-          <li>Export filtered or complete metadata to CSV or Excel</li>
-          <li>See token and page counts for each text</li>
+          <li>{t('features.metadata.items.viewAll')}</li>
+          <li>{t('features.metadata.items.filter')}</li>
+          <li>{t('features.metadata.items.sort')}</li>
+          <li>{t('features.metadata.items.cite')}</li>
+          <li>{t('features.metadata.items.export')}</li>
+          <li>{t('features.metadata.items.counts')}</li>
         </ul>
       </Section>
 
-      <Section title="Text Selection">
+      <Section title={t('features.textSelection.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Click <strong>Select Texts</strong> in the top bar to limit your searches to specific texts,
-          authors, time periods, or genres. "Searching:" beside it shows how many texts are selected.
-          The selection persists across searches until you clear it; Cancel restores what you had.
+          <Trans t={t} i18nKey="features.textSelection.body" components={strongTag} />
         </p>
       </Section>
 
-      <Section title="Collections">
+      <Section title={t('features.collections.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Collections let you save named groups of texts (mini-corpora) that persist across sessions:
+          {t('features.collections.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-2">
-          <li><strong>Create a collection:</strong> Select texts, then click the save icon in the sidebar or "Save Collection" button in the text selection modal</li>
-          <li><strong>Name and description:</strong> Give your collection a name (required) and optional description (up to 150 characters)</li>
-          <li><strong>Manage collections:</strong> Click <strong>Collections</strong> in the toolbar to view, edit, or delete your saved collections</li>
-          <li><strong>Edit texts:</strong> Click "Edit Texts" on any collection to add or remove texts from it</li>
-          <li><strong>Filter by collection:</strong> In the text selection modal, use the Collection filter to quickly select texts from one or more saved collections</li>
+          <li><Trans t={t} i18nKey="features.collections.items.create" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.collections.items.name" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.collections.items.manage" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.collections.items.editTexts" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.collections.items.filter" components={strongTag} /></li>
         </ul>
         <div className="mt-3 p-3 bg-app-surface-variant rounded-lg">
-          <p className="text-sm font-medium text-app-text-primary mb-1">Tip:</p>
+          <p className="text-sm font-medium text-app-text-primary mb-1">{t('features.collections.tipLabel')}</p>
           <p className="text-sm text-app-text-secondary">
-            Use collections to organize research projects - for example, create collections for "Sufi texts",
-            "4th century authors", or "Hadith commentaries" to quickly switch between different research contexts.
+            {t('features.collections.tip')}
           </p>
         </div>
       </Section>
 
-      <Section title="Exporting Search Results">
+      <Section title={t('features.exporting.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Export your search results for external analysis:
+          {t('features.exporting.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li>Click the export button in the results panel header</li>
-          <li>Up to 2,000 rows, as CSV or Excel, with metadata, volume and page, and the matched text</li>
+          <li>{t('features.exporting.items.button')}</li>
+          <li>{t('features.exporting.items.limits')}</li>
         </ul>
       </Section>
 
-      <Section title="History and Saved Searches">
+      <Section title={t('features.history.title')}>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li><strong>History</strong> in the top bar lists past searches with their text selection; click one to run it again</li>
-          <li><strong>Saved</strong> keeps the searches you have marked</li>
-          <li>Delete entries you no longer need</li>
+          <li><Trans t={t} i18nKey="features.history.items.history" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.history.items.saved" components={strongTag} /></li>
+          <li>{t('features.history.items.delete')}</li>
         </ul>
       </Section>
 
-      <Section title="Settings">
+      <Section title={t('features.settings.title')}>
         <p className="text-app-text-secondary leading-relaxed mb-2">
-          Menu → Settings:
+          {t('features.settings.intro')}
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li><strong>Auto-collapse search sidebar on search</strong> and <strong>Auto-show table of contents</strong>, both on by default</li>
-          <li><strong>Exact counts</strong> (local data only): searches that would stop at 20,000 verified hits run to the end</li>
-          <li>Where the corpus lives on disk</li>
+          <li><Trans t={t} i18nKey="features.settings.items.collapse" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.settings.items.exactCounts" components={strongTag} /></li>
+          <li>{t('features.settings.items.dataDir')}</li>
         </ul>
       </Section>
 
-      <Section title="Reporting a Problem">
+      <Section title={t('features.reporting.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          <strong>Bug?</strong> in the top bar opens a GitHub issue with the details prefilled, or shows the
-          address to write to and a details block to copy. The application sends nothing unless you use it.
+          <Trans t={t} i18nKey="features.reporting.body" components={strongTag} />
         </p>
       </Section>
 
-      <Section title="Token Information">
+      <Section title={t('features.tokenInfo.title')}>
         <p className="text-app-text-secondary leading-relaxed">
-          Click on any word in the reader panel to see its morphological analysis, including
-          lemma, root, part of speech, and grammatical features. This is powered by CAMeL Tools
-          morphological analysis.
+          {t('features.tokenInfo.body')}
         </p>
       </Section>
 
-      <Section title="Keyboard Navigation">
+      <Section title={t('features.keyboard.title')}>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
-          <li>The reader scrolls: the wheel, the arrow keys and the scrollbar move through the book; type a volume and page and press <strong>Go</strong> to place a page</li>
-          <li><strong>Ctrl+T</strong> shows or hides the table of contents beside the text; clicking a heading places its page. <strong>Ctrl+B</strong> shows or hides the search sidebar</li>
-          <li>Results panel supports scrolling with keyboard</li>
-          <li>Press Enter in search fields to execute the search</li>
+          <li><Trans t={t} i18nKey="features.keyboard.items.reader" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.keyboard.items.shortcuts" components={strongTag} /></li>
+          <li>{t('features.keyboard.items.results')}</li>
+          <li>{t('features.keyboard.items.enter')}</li>
         </ul>
       </Section>
     </div>
@@ -400,19 +371,22 @@ function FeaturesTab() {
 
 interface HelpPanelProps {
   onClose: () => void;
+  /** Opens the bug report; the button sits beside the title. */
+  onBugReport?: () => void;
 }
 
-export function HelpPanel({ onClose }: HelpPanelProps) {
+export function HelpPanel({ onClose, onBugReport }: HelpPanelProps) {
+  const { t } = useTranslation('help');
   const [activeTab, setActiveTab] = useState<HelpTab>('overview');
 
   const tabs: { id: HelpTab; label: string }[] = [
-    { id: 'overview', label: 'Overview' },
-    { id: 'term-search', label: 'Term Search' },
-    { id: 'search-modes', label: 'Surface/Lemma/Root' },
-    { id: 'wildcards', label: 'Wildcards' },
-    { id: 'name-search', label: 'Name Search' },
-    { id: 'features', label: 'Features' },
-    { id: 'mcp', label: 'MCP' },
+    { id: 'overview', label: t('panel.tabs.overview') },
+    { id: 'term-search', label: t('panel.tabs.termSearch') },
+    { id: 'search-modes', label: t('panel.tabs.searchModes') },
+    { id: 'wildcards', label: t('panel.tabs.wildcards') },
+    { id: 'name-search', label: t('panel.tabs.nameSearch') },
+    { id: 'features', label: t('panel.tabs.features') },
+    { id: 'mcp', label: t('panel.tabs.mcp') },
   ];
 
   const renderContent = () => {
@@ -438,11 +412,24 @@ export function HelpPanel({ onClose }: HelpPanelProps) {
     <div className="h-full flex flex-col bg-white">
       {/* Header */}
       <div className="h-14 border-b border-app-border-light px-6 flex items-center justify-between flex-shrink-0 bg-app-surface">
-        <h2 className="font-semibold text-app-text-primary text-lg">Help & Documentation</h2>
+        <div className="flex items-center gap-3 min-w-0">
+          <h2 className="font-semibold text-app-text-primary text-lg truncate">{t('panel.title')}</h2>
+          {onBugReport && (
+            <button
+              onClick={onBugReport}
+              title={t('toolbar.bugReportTitle', { ns: 'app' })}
+              data-testid="help-bug-report"
+              className="px-3 py-1.5 rounded text-sm font-medium transition-colors flex-shrink-0
+                         bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light"
+            >
+              {t('toolbar.bugReport', { ns: 'app' })}
+            </button>
+          )}
+        </div>
         <button
           onClick={onClose}
-          className="p-2 rounded-md hover:bg-app-accent-light transition-colors"
-          title="Close Help"
+          className="p-2 rounded hover:bg-app-accent-light transition-colors"
+          title={t('panel.close')}
         >
           <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

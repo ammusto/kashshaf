@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { useTranslation } from 'react-i18next';
 
 /**
  * A book's table of contents as a tree, as the reader draws it.
@@ -57,9 +58,9 @@ export interface TocTreeProps<N extends TocEntry = TocEntry> {
   error: string | null;
   /** What to show when the book has no headings. */
   empty?: ReactNode;
-  /** Heading of the pane. */
+  /** Heading of the pane. Default: "Contents", translated. */
   title?: string;
-  /** The close button's tooltip. */
+  /** The close button's tooltip. Default: "Hide the contents (Ctrl+T)", translated. */
   closeTitle?: string;
   /** Layout of the `<aside>` itself; its width comes from `style`. */
   className?: string;
@@ -98,13 +99,16 @@ export function TocTree<N extends TocEntry = TocEntry>({
   loading,
   error,
   empty,
-  title = 'Contents',
-  closeTitle = 'Hide the contents (Ctrl+T)',
-  className = 'relative shrink-0 border-l border-app-border-light bg-app-surface flex flex-col min-h-0',
+  title,
+  closeTitle,
+  className = 'relative shrink-0 border-s border-app-border-light bg-app-surface flex flex-col min-h-0',
   titleClassName = 'text-lg',
   style,
   children,
 }: TocTreeProps<N>) {
+  const { t } = useTranslation('shared');
+  const heading = title ?? t('toc.title');
+  const closeLabel = closeTitle ?? t('toc.hide');
   const [filter, setFilter] = useState('');
   const [open, setOpen] = useState<ReadonlySet<number>>(() => new Set<number>());
   const scrollRef = useRef<HTMLDivElement | null>(null);
@@ -170,8 +174,8 @@ export function TocTree<N extends TocEntry = TocEntry>({
     <aside className={className} style={style} data-testid="toc-pane">
       {children}
       <div className="px-3 py-2 border-b border-app-border-light flex items-center gap-2">
-        <h2 className="text-sm font-semibold flex-1">{title}</h2>
-        <button onClick={onClose} title={closeTitle} aria-label={closeTitle} className="text-app-text-secondary hover:text-app-text-primary px-1">
+        <h2 className="text-sm font-semibold flex-1">{heading}</h2>
+        <button onClick={onClose} title={closeLabel} aria-label={closeLabel} className="text-app-text-secondary hover:text-app-text-primary px-1">
           ✕
         </button>
       </div>
@@ -181,8 +185,8 @@ export function TocTree<N extends TocEntry = TocEntry>({
           <input
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
-            placeholder="Filter headings"
-            aria-label="Filter headings"
+            placeholder={t('toc.filter')}
+            aria-label={t('toc.filter')}
             dir="rtl"
             className="w-full px-2 py-1 font-arabic text-base border border-app-border-medium rounded focus:outline-none focus:border-app-border-focus"
           />
@@ -190,14 +194,14 @@ export function TocTree<N extends TocEntry = TocEntry>({
       )}
 
       <div ref={scrollRef} className="flex-1 min-h-0 overflow-y-auto py-1">
-        {loading && <p className="px-3 py-2 text-xs text-app-text-secondary">Loading the contents…</p>}
+        {loading && <p className="px-3 py-2 text-xs text-app-text-secondary">{t('toc.loading')}</p>}
         {error && (
           <p className="px-3 py-2 text-xs text-app-error" role="alert">
             {error}
           </p>
         )}
         {!loading && !error && tree.length === 0 && (
-          empty ?? <p className="px-3 py-2 text-xs text-app-text-secondary">This text has no headings in the corpus.</p>
+          empty ?? <p className="px-3 py-2 text-xs text-app-text-secondary">{t('toc.noHeadings')}</p>
         )}
         <div style={{ height: virtualizer.getTotalSize(), position: 'relative' }}>
           {virtualizer.getVirtualItems().map((item) => {
@@ -238,12 +242,13 @@ function Row({
   onJump: (n: TocEntry) => void;
   toggle: (id: number) => void;
 }) {
+  const { t } = useTranslation('shared');
   const { node, depth, hasChildren, expanded } = row;
   return (
     <div
       dir="rtl"
       data-depth={depth}
-      className={`absolute left-0 right-0 flex items-center hover:bg-app-surface-variant ${isCurrent ? 'bg-app-accent-light text-app-accent' : ''}`}
+      className={`absolute inset-x-0 flex items-center ${isCurrent ? 'bg-app-surface-variant font-medium' : 'hover:bg-app-row-hover'}`}
       /* Depth is indentation, nothing else: each level steps in by one em on
          the reading side. */
       style={{ top, height: TOC_ROW_HEIGHT, paddingRight: `${0.5 + depth}rem` }}
@@ -252,7 +257,7 @@ function Row({
         <button
           onClick={() => toggle(node.id)}
           aria-expanded={expanded}
-          aria-label={`${expanded ? 'Collapse' : 'Expand'} ${node.title}`}
+          aria-label={expanded ? t('toc.collapse', { title: node.title }) : t('toc.expand', { title: node.title })}
           data-testid={`toc-toggle-${node.id}`}
           className="w-7 h-7 shrink-0 flex items-center justify-center rounded text-app-text-secondary hover:text-app-text-primary hover:bg-app-border-light"
         >

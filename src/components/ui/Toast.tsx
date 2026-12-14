@@ -45,8 +45,8 @@ export function Toast({ message, type = 'error', duration = 4000, onClose }: Toa
 
   return createPortal(
     <div
-      className={`fixed top-4 right-4 z-[10000] max-w-md px-4 py-3 rounded-lg border shadow-lg transition-all duration-300 ${bgColor} ${
-        isExiting ? 'opacity-0 translate-x-4' : 'opacity-100 translate-x-0'
+      className={`fixed top-4 end-4 z-[10000] max-w-md px-4 py-3 rounded-lg border shadow-lg transition-all duration-300 ${bgColor} ${
+        isExiting ? 'opacity-0 translate-x-4 rtl:-translate-x-4' : 'opacity-100 translate-x-0'
       }`}
     >
       <div className="flex items-start gap-3">
@@ -86,7 +86,7 @@ export function Toast({ message, type = 'error', duration = 4000, onClose }: Toa
         </p>
         <button
           onClick={handleClose}
-          className={`ml-auto flex-shrink-0 ${iconColor} hover:opacity-70 transition-opacity`}
+          className={`ms-auto flex-shrink-0 ${iconColor} hover:opacity-70 transition-opacity`}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path

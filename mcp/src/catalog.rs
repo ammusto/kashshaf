@@ -2,6 +2,7 @@
 //! `metadata.db`: what a search hit is labelled with and what `find_books`
 //! looks through.
 
+use crate::cite::{self, At, Cite};
 use anyhow::{Context, Result};
 use kashshaf_engine::{metadata, normalize_arabic};
 use rusqlite::Connection;
@@ -24,6 +25,9 @@ pub struct Book {
     /// Romanized title and the edition, from the book's `citation_json`.
     pub title_latin: Option<String>,
     pub edition: Vec<(&'static str, String)>,
+    /// The whole record, for a full citation, and the source's Arabic one.
+    pub cite: Option<Cite>,
+    pub cite_ar: Option<Cite>,
     pub authors: Vec<usize>,
     /// Whose work this one is built on (a commentary's base text).
     pub original_authors: Vec<usize>,
@@ -143,10 +147,13 @@ impl Catalog {
         }
 
         let mut books = Vec::new();
-        let mut stmt = conn.prepare(
-            "SELECT id, title, author_id, death_ah, genre_id, page_count, parts, paginated, citation_json
+        // `citation_arabic` came with corpus 5.0.0; an older file has no such column.
+        let has_arabic = conn.prepare("SELECT citation_arabic FROM books LIMIT 0").is_ok();
+        let mut stmt = conn.prepare(&format!(
+            "SELECT id, title, author_id, death_ah, genre_id, page_count, parts, paginated, citation_json, {}
              FROM books WHERE COALESCE(in_corpus, 1) = 1 ORDER BY id",
-        )?;
+            if has_arabic { "citation_arabic" } else { "NULL" }
+        ))?;
         let mut rows = stmt.query([])?;
         while let Some(r) = rows.next()? {
             let id: i64 = r.get(0)?;
@@ -158,8 +165,9 @@ impl Catalog {
             } else {
                 r.get::<_, Option<i64>>(2)?.and_then(|a| by_author.get(&a).copied()).into_iter().collect()
             };
-            let cite: serde_json::Value =
-                r.get::<_, Option<String>>(8)?.and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(serde_json::Value::Null);
+            let cite_json = r.get::<_, Option<String>>(8)?;
+            let cite_ar = Cite::parse(r.get::<_, Option<String>>(9)?.as_deref()).filter(|c| !c.title.is_empty());
+            let cite: serde_json::Value = cite_json.as_deref().and_then(|s| serde_json::from_str(s).ok()).unwrap_or(serde_json::Value::Null);
             let field = |k: &str| cite.get(k).and_then(|v| v.as_str()).map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
             let list = |k: &str| -> Option<String> {
                 let names: Vec<&str> = cite.get(k)?.as_array()?.iter().filter_map(|v| v.as_str()).collect();
@@ -193,6 +201,8 @@ impl Catalog {
                 title,
                 title_latin,
                 edition,
+                cite: Cite::parse(cite_json.as_deref()).filter(|c| !c.title.is_empty()),
+                cite_ar,
                 death_uncertain: first.is_some_and(|a| a.death_uncertain && a.death_ah == death_ah),
                 authors: people,
                 original_authors: originals,
@@ -238,6 +248,43 @@ impl Catalog {
             (_, page) => format!(", {page}"),
         };
         Some(if who.is_empty() { format!("{title}{place}") } else { format!("{}, {title}{place}", who.join(" and ")) })
+    }
+
+    /// The record a full citation is written from: the book's own, its
+    /// authors' short names from the persons table where the record has none.
+    fn record(&self, book: &Book) -> Option<Cite> {
+        let mut c = book.cite.clone()?;
+        if c.authors.is_empty() && c.authors_full.is_empty() {
+            c.authors = book.authors.iter().filter_map(|&a| self.authors[a].latin.clone()).collect();
+        }
+        Some(c)
+    }
+
+    /// A Chicago footnote to the page: `al-Jāḥiẓ, *Al-Ḥayawān*, 2nd ed. (Dār al-Kutub al-ʿIlmiyyah, 1424), 1:18.`
+    pub fn footnote(&self, book: &Book, part_label: &str, page_number: &str) -> Option<String> {
+        let volume = (book.parts > 1).then_some(part_label);
+        Some(cite::chicago_note(&self.record(book)?, At { volume, page: Some(page_number) }))
+    }
+
+    /// The Chicago bibliography entry.
+    pub fn bibliography(&self, book: &Book) -> Option<String> {
+        self.record(book).map(|c| cite::chicago_bibliography(&c))
+    }
+
+    /// The source's Arabic record as a bibliography entry.
+    pub fn bibliography_arabic(&self, book: &Book) -> Option<String> {
+        book.cite_ar.as_ref().map(cite::arabic_bibliography)
+    }
+
+    /// The same as a footnote to the page.
+    pub fn footnote_arabic(&self, book: &Book, part_label: &str, page_number: &str) -> Option<String> {
+        let volume = (book.parts > 1).then_some(part_label);
+        book.cite_ar.as_ref().map(|c| cite::arabic_note(c, At { volume, page: Some(page_number) }))
+    }
+
+    /// What a reader of the citation should know about the record.
+    pub fn warnings(&self, book: &Book) -> Vec<String> {
+        book.cite.as_ref().map(|c| cite::warning_labels(&c.warnings)).unwrap_or_default()
     }
 
     /// Books every word of `query` is found in (title or author, Arabic or

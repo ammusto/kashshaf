@@ -1,0 +1,37 @@
+{
+  "panel": {
+    "bookFallbackTitle": "Libro {{id}}",
+    "cite": "Citar",
+    "searchInText": "Buscar en el texto",
+    "viewBookDetails": "Ver los detalles del libro",
+    "position": "{{label}} de {{total}}",
+    "volume": "Volumen",
+    "pageNumber": "Número de página",
+    "go": "Ir",
+    "contents": "Contenido",
+    "contentsTitle": "Contenido (Ctrl+T)",
+    "contentsHiddenTitle": "El panel de contenido se oculta cuando la ventana es demasiado estrecha (Ctrl+T)",
+    "noPageList": "Este corpus no ofrece una lista de páginas, por lo que el lector muestra una página cada vez.",
+    "tocNeedsNewerServer": "El índice de contenidos requiere un servidor más reciente.",
+    "tocNotInCorpus": "Este corpus no tiene índice de contenidos; se incluye a partir del corpus 4.2.0.",
+    "backToResults": "Volver a los resultados de búsqueda",
+    "citation": "Cita",
+    "close": "Cerrar",
+    "enterVolumeAndPage": "Hay que indicar el volumen y el número de página",
+    "enterPage": "Hay que indicar un número de página",
+    "pageNotFound": "No se encontró la página {{label}} en este texto"
+  },
+  "continuous": {
+    "loadingPage": "Cargando {{label}}…",
+    "part": "Parte {{part}}"
+  },
+  "page": {
+    "continuesFromPrevious": "La coincidencia resaltada empieza en la página anterior",
+    "continuesOnNext": "La coincidencia resaltada continúa en la página siguiente"
+  },
+  "toc": {
+    "noToc": "Este texto no tiene índice de contenidos.",
+    "collapse": "Contraer",
+    "resize": "Cambiar el tamaño del contenido"
+  }
+}

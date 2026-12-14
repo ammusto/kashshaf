@@ -2,15 +2,16 @@
 //! `tools/call` and gives back text written for a model: short, with the ids
 //! the next call needs.
 
-use crate::catalog::{death, Catalog};
+use crate::catalog::{death, Book, Catalog};
+use crate::names::{self, NameForm};
 use anyhow::{anyhow, bail, Context, Result};
 use kashshaf_engine::snippet::{char_to_token, strip_html};
 use kashshaf_engine::{
-    check_corpus_schema_supported, EngineConfig, ProximityQuery, Readings, SearchEngine, SearchFilters, SearchMode,
-    SearchResult, SearchResults, SearchTerm, TocDb, TokenCache,
+    check_corpus_schema_supported, expand_name_patterns, normalize_arabic, EngineConfig, PageEntry, PageKey, ProximityQuery,
+    Readings, SearchEngine, SearchFilters, SearchMode, SearchResult, SearchResults, SearchTerm, TocDb, TokenCache,
 };
 use serde_json::{json, Value};
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
@@ -19,6 +20,10 @@ const MAX_HITS: usize = 25;
 const MAX_PAGES: usize = 5;
 const MAX_BOOKS: usize = 50;
 const MAX_HEADINGS: usize = 150;
+/// The most pages `count_hits` tallies in one call.
+const MAX_TALLIED: usize = 20_000;
+const DEFAULT_WORDS: usize = 60;
+const MAX_WORDS: usize = 200;
 
 pub struct Corpus {
     engine: SearchEngine,
@@ -62,6 +67,21 @@ pub fn definitions() -> Value {
         "required": ["text"]
     });
     let book_ids = json!({"type": "array", "items": {"type": "integer"}, "description": "Search only these books (ids from find_books)."});
+    let died_from = json!({"type": "integer", "description": "Only books whose author died in this year AH or later."});
+    let died_to = json!({"type": "integer", "description": "Only books whose author died in this year AH or earlier."});
+    let genre = json!({"type": "string", "description": "Only books of this genre, as corpus_info lists them (fiqh, tafsīr, adab …)."});
+    let page_at = json!({
+        "book_id": {"type": "integer"},
+        "part_index": {"type": "integer", "minimum": 0, "description": "With page_id: the part (volume) as the corpus numbers it, from 0 (default 0)."},
+        "page_id": {"type": "integer", "description": "The page as the corpus numbers it within the part, from a search result or book_contents. Not the printed page number."},
+        "volume": {"type": "string", "description": "With page: the volume as printed (2). Needed when the page number is found in more than one volume."},
+        "page": {"type": "string", "description": "The printed page number (15), instead of page_id: to follow a reference such as 2:15."}
+    });
+    let with = |base: &Value, more: Value| {
+        let mut all = base.as_object().cloned().unwrap_or_default();
+        all.extend(more.as_object().cloned().unwrap_or_default());
+        Value::Object(all)
+    };
     let paging = |what: &str| json!({"type": "integer", "minimum": 1, "maximum": MAX_HITS, "description": format!("{what} to return (default {DEFAULT_HITS}, at most {MAX_HITS}).")});
     let tool = |name: &str, title: &str, description: &str, properties: Value, required: &[&str]| {
         json!({
@@ -102,6 +122,9 @@ pub fn definitions() -> Value {
                 "terms": {"type": "array", "items": term.clone(), "description": "All of these must be on the page."},
                 "any_of": {"type": "array", "items": term.clone(), "description": "At least one of these must be on the page."},
                 "book_ids": book_ids.clone(),
+                "died_from": died_from.clone(),
+                "died_to": died_to.clone(),
+                "genre": genre.clone(),
                 "limit": paging("Pages"),
                 "offset": {"type": "integer", "minimum": 0, "description": "Skip this many results, to page through."}
             }),
@@ -116,28 +139,76 @@ pub fn definitions() -> Value {
                 "distance": {"type": "integer", "minimum": 1, "maximum": 100, "description": "How many words apart at most (default 5). Applies to each link of the chain."},
                 "ordered": {"type": "boolean", "description": "The terms must come in the order given."},
                 "also_on_page": {"type": "array", "items": term, "maxItems": 2, "description": "Up to two terms that must also be somewhere on the page."},
-                "book_ids": book_ids,
+                "book_ids": book_ids.clone(),
+                "died_from": died_from.clone(),
+                "died_to": died_to.clone(),
+                "genre": genre.clone(),
                 "limit": paging("Pages"),
                 "offset": {"type": "integer", "minimum": 0}
             }),
             &["terms"],
         ),
         tool(
+            "search_name",
+            "Search for a person by name",
+            "Find a person under the forms their name takes in the texts, from its parts: a kunya (أبو منصور), a nasab (معمر بن أحمد بن زياد), nisbas (الأصبهاني), and the name they are known by. It searches the long, safe forms (kunya with two names, three names, two names with a nisba, each with و ف ب ل ك attached); the short forms find other people too and are asked for with `also`. For one fixed spelling use `search`.",
+            json!({
+                "kunya": {"type": "array", "items": {"type": "string"}, "maxItems": 2, "description": "أبو منصور. Searched as أبو, أبا and أبي."},
+                "nasab": {"type": "string", "description": "The person's name and forefathers', joined by بن or بنت: معمر بن أحمد بن زياد. The first three are used."},
+                "nisba": {"type": "array", "items": {"type": "string"}, "description": "الأصبهاني, الصوفي."},
+                "shuhra": {"type": "string", "description": "The name the person is known by (ابن الجوزي): found as المعروف بـ and المشهور بـ."},
+                "also": {"type": "array", "items": {"type": "string", "enum": names::SHORT_FORMS}, "description": "Short forms to search as well: kunya_nisba (أبو منصور الأصبهاني), kunya_name (أبو منصور معمر), name_nisba (معمر الأصبهاني), name_father (معمر بن أحمد), name_alone (معمر)."},
+                "book_ids": book_ids.clone(),
+                "died_from": died_from.clone(),
+                "died_to": died_to.clone(),
+                "genre": genre.clone(),
+                "limit": paging("Pages"),
+                "offset": {"type": "integer", "minimum": 0}
+            }),
+            &[],
+        ),
+        tool(
+            "count_hits",
+            "Count where a search matches",
+            "How a search is spread over the corpus: the number of pages that match, tallied by book, author, century or genre, without the pages themselves. Use it for who uses a term most, or when it appears. Takes the terms of `search`; with `distance` or `ordered` it counts as `search_near` does. Counts are pages with a match, not occurrences.",
+            json!({
+                "terms": {"type": "array", "items": term.clone(), "description": "As in search: all must be on the page. With distance: two or three terms near each other."},
+                "any_of": {"type": "array", "items": term.clone(), "description": "As in search: at least one of these must be on the page."},
+                "distance": {"type": "integer", "minimum": 1, "maximum": 100, "description": "Count as search_near does: the terms at most this many words apart."},
+                "ordered": {"type": "boolean", "description": "With distance: the terms in the order given."},
+                "by": {"type": "string", "enum": ["book", "author", "century", "genre"], "description": "What to tally by (default book). century is the author's death century, AH, in order of time; the others are listed largest first."},
+                "top": {"type": "integer", "minimum": 1, "maximum": MAX_BOOKS, "description": "Rows to list (default 20)."},
+                "book_ids": book_ids,
+                "died_from": died_from,
+                "died_to": died_to,
+                "genre": genre
+            }),
+            &[],
+        ),
+        tool(
             "read_page",
             "Read a page",
-            "The full text of a page, and of the pages after it if asked, with the ids of the pages before and after. Take book_id, part_index and page_id from a search result or from book_contents.",
-            json!({
-                "book_id": {"type": "integer"},
-                "part_index": {"type": "integer", "minimum": 0, "description": "The part (volume) as the corpus numbers it, from 0 (default 0)."},
-                "page_id": {"type": "integer", "description": "The page as the corpus numbers it within the part. Not the printed page number."},
+            "The full text of a page, and of the pages after it if asked, each with a full citation to it (a Chicago footnote) and the ids of the pages before and after. Say which page by the corpus's ids (book_id, part_index, page_id, from a search result or book_contents) or by the printed page (book_id, volume, page).",
+            with(&page_at, json!({
                 "pages": {"type": "integer", "minimum": 1, "maximum": MAX_PAGES, "description": format!("How many pages to read from there, in reading order (default 1, at most {MAX_PAGES}).")}
-            }),
-            &["book_id", "page_id"],
+            })),
+            &["book_id"],
+        ),
+        tool(
+            "page_words",
+            "The words of a page, analysed",
+            "Each word of a page with the lemma (dictionary word), root and part of speech the corpus stores for it, its features and attached particles, and any other reading it could have. Use it to see how a word is analysed before a lemma or root search, or to tell two readings apart. Say which page as in read_page; `word` keeps only one word's lines.",
+            with(&page_at, json!({
+                "word": {"type": "string", "description": "Only the words written like this, or with this lemma (vowel marks ignored)."},
+                "from": {"type": "integer", "minimum": 0, "description": "Start at this word of the page (default 0)."},
+                "limit": {"type": "integer", "minimum": 1, "maximum": MAX_WORDS, "description": format!("Words to list (default {DEFAULT_WORDS}).")}
+            })),
+            &["book_id"],
         ),
         tool(
             "book_contents",
             "A book and its table of contents",
-            "A book's details (author, death year, edition, size, whether its page numbers are a printed edition's) and its headings, each with the page it starts on. Gives the top headings, or those under one heading.",
+            "A book's details (author, death year, edition, the full citation in Chicago and in Arabic with anything uncertain about it, size, whether its page numbers are a printed edition's) and its headings, each with the page it starts on. Gives the top headings, or those under one heading.",
             json!({
                 "book_id": {"type": "integer"},
                 "under": {"type": "integer", "description": "A heading's id: list the headings beneath it."}
@@ -154,6 +225,9 @@ pub fn call(corpus: &Corpus, name: &str, args: &Value) -> Result<String> {
         "find_books" => find_books(corpus, args),
         "search" => search(corpus, args),
         "search_near" => search_near(corpus, args),
+        "search_name" => search_name(corpus, args),
+        "count_hits" => count_hits(corpus, args),
+        "page_words" => page_words(corpus, args),
         "read_page" => read_page(corpus, args),
         "book_contents" => book_contents(corpus, args),
         other => bail!("there is no tool named {other}"),
@@ -213,15 +287,64 @@ fn terms(args: &Value, key: &str) -> Result<Vec<SearchTerm>> {
     }
 }
 
-fn filters(corpus: &Corpus, args: &Value) -> Result<SearchFilters> {
-    let Some(ids) = args.get("book_ids").and_then(|v| v.as_array()) else {
-        return Ok(SearchFilters::default());
-    };
-    let ids: Vec<u64> = ids.iter().filter_map(|v| v.as_u64()).collect();
-    if let Some(missing) = ids.iter().find(|id| corpus.catalog.book(**id).is_none()) {
-        bail!("there is no book {missing} in the corpus; find_books gives the ids");
+/// A string, or a number given where a string was meant (`"page": 15`).
+fn text_arg(args: &Value, key: &str) -> Option<String> {
+    match args.get(key)? {
+        Value::String(s) => Some(s.trim().to_string()).filter(|s| !s.is_empty()),
+        Value::Number(n) => Some(n.to_string()),
+        _ => None,
     }
-    Ok(SearchFilters { book_ids: (!ids.is_empty()).then_some(ids) })
+}
+
+/// One string or a list of them.
+fn strings(args: &Value, key: &str) -> Vec<String> {
+    let clean = |v: &Value| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string);
+    match args.get(key) {
+        Some(Value::Array(items)) => items.iter().filter_map(clean).collect(),
+        Some(one) => clean(one).into_iter().collect(),
+        None => Vec::new(),
+    }
+}
+
+/// The books a search is limited to, and the words that say so: by id, by
+/// the author's death year, by genre, or any of them together.
+fn scope(corpus: &Corpus, args: &Value) -> Result<(SearchFilters, String)> {
+    let listed: Option<Vec<u64>> = match args.get("book_ids").and_then(|v| v.as_array()) {
+        Some(ids) => {
+            let ids: Vec<u64> = ids.iter().filter_map(|v| v.as_u64()).collect();
+            if let Some(missing) = ids.iter().find(|id| corpus.catalog.book(**id).is_none()) {
+                bail!("there is no book {missing} in the corpus; find_books gives the ids");
+            }
+            (!ids.is_empty()).then_some(ids)
+        }
+        None => None,
+    };
+    let (from, to) = (int(args, "died_from")?, int(args, "died_to")?);
+    let genre = args.get("genre").and_then(|g| g.as_str()).map(str::trim).filter(|g| !g.is_empty());
+    if from.is_none() && to.is_none() && genre.is_none() {
+        return Ok((SearchFilters { book_ids: listed }, String::new()));
+    }
+    let mut ids: Vec<u64> = corpus.catalog.find("", from, to, genre).iter().map(|b| b.id).collect();
+    if let Some(listed) = &listed {
+        let keep: HashSet<u64> = listed.iter().copied().collect();
+        ids.retain(|id| keep.contains(id));
+    }
+    if ids.is_empty() {
+        bail!(
+            "no book{} is within that period and genre; corpus_info lists the genres and the years the corpus covers",
+            if listed.is_some() { " of the book_ids given" } else { " in the corpus" }
+        );
+    }
+    let mut said: Vec<String> = Vec::new();
+    match (from, to) {
+        (Some(f), Some(t)) => said.push(format!("authors who died {f}–{t} AH")),
+        (Some(f), None) => said.push(format!("authors who died from {f} AH on")),
+        (None, Some(t)) => said.push(format!("authors who died by {t} AH")),
+        (None, None) => {}
+    }
+    said.extend(genre.map(|g| format!("genre {g}")));
+    let within = format!(" in {} book{} ({})", ids.len(), if ids.len() == 1 { "" } else { "s" }, said.join(", "));
+    Ok((SearchFilters { book_ids: Some(ids) }, within))
 }
 
 fn describe(t: &SearchTerm) -> String {
@@ -389,7 +512,8 @@ fn find_books(corpus: &Corpus, args: &Value) -> Result<String> {
     Ok(out)
 }
 
-fn search(corpus: &Corpus, args: &Value) -> Result<String> {
+/// The terms of a `search`, and how to say them.
+fn plain_query(args: &Value) -> Result<(Vec<SearchTerm>, Vec<SearchTerm>, String)> {
     let mut all = terms(args, "terms")?;
     // One term may be given flat: {"text": …, "mode": …}.
     if all.is_empty() && args.get("text").or_else(|| args.get("query")).is_some() {
@@ -399,18 +523,15 @@ fn search(corpus: &Corpus, args: &Value) -> Result<String> {
     if all.is_empty() && any.is_empty() {
         bail!("give `terms` (all must be on the page) or `any_of`");
     }
-    let limit = count(args, "limit", DEFAULT_HITS, MAX_HITS)?;
-    let skip = offset(args)?;
-    let filters = filters(corpus, args)?;
-    let results = settled(corpus, || corpus.engine.combined_search(&all, &any, &filters, limit, skip))?;
     let mut what: Vec<String> = all.iter().map(describe).collect();
     if !any.is_empty() {
         what.push(format!("one of [{}]", any.iter().map(describe).collect::<Vec<_>>().join(", ")));
     }
-    Ok(hits(corpus, &what.join(" + "), &results, skip))
+    Ok((all, any, what.join(" + ")))
 }
 
-fn search_near(corpus: &Corpus, args: &Value) -> Result<String> {
+/// The chain of a `search_near`, and how to say it.
+fn near_query(args: &Value) -> Result<(ProximityQuery, String)> {
     let chain = terms(args, "terms")?;
     if !(2..=3).contains(&chain.len()) {
         bail!("`terms` takes two or three terms, not {}", chain.len());
@@ -422,10 +543,6 @@ fn search_near(corpus: &Corpus, args: &Value) -> Result<String> {
         ordered: args.get("ordered").and_then(|o| o.as_bool()).unwrap_or(false),
         and_terms: terms(args, "also_on_page")?,
     };
-    let limit = count(args, "limit", DEFAULT_HITS, MAX_HITS)?;
-    let skip = offset(args)?;
-    let filters = filters(corpus, args)?;
-    let results = settled(corpus, || corpus.engine.proximity_chain_search(&query, &filters, limit, skip))?;
     let mut what = format!(
         "{} within {distance} word{}{}",
         query.terms.iter().map(describe).collect::<Vec<_>>().join(" … "),
@@ -435,7 +552,163 @@ fn search_near(corpus: &Corpus, args: &Value) -> Result<String> {
     if !query.and_terms.is_empty() {
         what.push_str(&format!(", with {} on the page", query.and_terms.iter().map(describe).collect::<Vec<_>>().join(" and ")));
     }
+    Ok((query, what))
+}
+
+fn search(corpus: &Corpus, args: &Value) -> Result<String> {
+    let (all, any, what) = plain_query(args)?;
+    let limit = count(args, "limit", DEFAULT_HITS, MAX_HITS)?;
+    let skip = offset(args)?;
+    let (filters, within) = scope(corpus, args)?;
+    let results = settled(corpus, || corpus.engine.combined_search(&all, &any, &filters, limit, skip))?;
+    Ok(hits(corpus, &format!("{what}{within}"), &results, skip))
+}
+
+fn search_near(corpus: &Corpus, args: &Value) -> Result<String> {
+    let (query, what) = near_query(args)?;
+    let limit = count(args, "limit", DEFAULT_HITS, MAX_HITS)?;
+    let skip = offset(args)?;
+    let (filters, within) = scope(corpus, args)?;
+    let results = settled(corpus, || corpus.engine.proximity_chain_search(&query, &filters, limit, skip))?;
+    Ok(hits(corpus, &format!("{what}{within}"), &results, skip))
+}
+
+fn search_name(corpus: &Corpus, args: &Value) -> Result<String> {
+    let also = strings(args, "also");
+    if let Some(unknown) = also.iter().find(|a| !names::SHORT_FORMS.contains(&a.as_str())) {
+        bail!("`also` takes {}, not {unknown}", names::SHORT_FORMS.join(", "));
+    }
+    let asked = |form: &str| also.iter().any(|a| a == form);
+    let form = NameForm {
+        kunyas: strings(args, "kunya").into_iter().take(2).collect(),
+        nasab: text_arg(args, "nasab").unwrap_or_default(),
+        nisbas: strings(args, "nisba"),
+        shuhra: text_arg(args, "shuhra").unwrap_or_default(),
+        kunya_nisba: asked("kunya_nisba"),
+        kunya_name: asked("kunya_name"),
+        name_alone: asked("name_alone"),
+        name_nisba: asked("name_nisba"),
+        name_father: asked("name_father"),
+    };
+    let forms = names::patterns(&form);
+    if forms.is_empty() {
+        bail!(
+            "these parts give no form to search for. Give a nasab of three names (معمر بن أحمد بن زياد), or one of two names \
+             with a kunya or a nisba, or a shuhra; or ask for a short form with `also`"
+        );
+    }
+    let expanded = vec![expand_name_patterns(&forms)];
+    let limit = count(args, "limit", DEFAULT_HITS, MAX_HITS)?;
+    let skip = offset(args)?;
+    let (filters, within) = scope(corpus, args)?;
+    let results = settled(corpus, || corpus.engine.name_search(&expanded, &filters, limit, skip))?;
+    let shown: Vec<&str> = forms.iter().take(4).map(String::as_str).collect();
+    let what = format!(
+        "the name in {} form{} ({}{}){within}",
+        forms.len(),
+        if forms.len() == 1 { "" } else { "s" },
+        shown.join(" | "),
+        if forms.len() > shown.len() { " | …" } else { "" }
+    );
     Ok(hits(corpus, &what, &results, skip))
+}
+
+/// The century of a death year, as a row of a tally and where it sorts.
+fn century(year: Option<i64>) -> (i64, String) {
+    match year {
+        None => (i64::MAX, "death year not known".to_string()),
+        Some(y) if y <= 0 => (i64::MIN, "before the Hijra".to_string()),
+        Some(y) => {
+            let n = (y - 1) / 100 + 1;
+            let th = match (n % 10, n % 100) {
+                (1, k) if k != 11 => "st",
+                (2, k) if k != 12 => "nd",
+                (3, k) if k != 13 => "rd",
+                _ => "th",
+            };
+            (n, format!("{n}{th} century AH ({}–{})", (n - 1) * 100 + 1, n * 100))
+        }
+    }
+}
+
+fn count_hits(corpus: &Corpus, args: &Value) -> Result<String> {
+    let by = args.get("by").and_then(|b| b.as_str()).unwrap_or("book");
+    if !["book", "author", "century", "genre"].contains(&by) {
+        bail!("`by` is book, author, century or genre, not {by}");
+    }
+    let top = count(args, "top", 20, MAX_BOOKS)?;
+    let (filters, within) = scope(corpus, args)?;
+    let near = args.get("distance").is_some_and(|v| !v.is_null()) || args.get("ordered").is_some_and(|v| !v.is_null());
+    let (what, results) = if near {
+        let (query, what) = near_query(args)?;
+        (what, settled(corpus, || corpus.engine.proximity_chain_search(&query, &filters, MAX_TALLIED, 0))?)
+    } else {
+        let (all, any, what) = plain_query(args)?;
+        (what, settled(corpus, || corpus.engine.combined_search(&all, &any, &filters, MAX_TALLIED, 0))?)
+    };
+    let what = format!("{what}{within}");
+    if results.results.is_empty() {
+        return Ok(format!("No page has {what}."));
+    }
+    let c = &corpus.catalog;
+    // A row's label, where it sorts among centuries, and its pages.
+    let mut rows: HashMap<String, (i64, usize)> = HashMap::new();
+    let mut books: HashSet<u64> = HashSet::new();
+    for row in &results.results {
+        books.insert(row.id);
+        let book = c.book(row.id);
+        let (order, label) = match (by, book) {
+            (_, None) => (0, format!("book {}", row.id)),
+            ("book", Some(b)) => (0, format!("{} · book_id={}", c.headline(b), b.id)),
+            ("author", Some(b)) => (0, author_row(c, b)),
+            ("century", Some(b)) => century(b.death_ah),
+            (_, Some(b)) => (0, b.genre.clone().unwrap_or_else(|| "no genre".to_string())),
+        };
+        let at = rows.entry(label).or_insert((order, 0));
+        at.1 += 1;
+    }
+    let tallied = results.results.len();
+    let partial = tallied < results.total_hits || results.was_capped == Some(true);
+    let total = results.total_hits.max(tallied);
+    let mut out = format!(
+        "{what}: {}{total} page{} in {} book{}.\n",
+        if partial { "at least " } else { "" },
+        if total == 1 { "" } else { "s" },
+        books.len(),
+        if books.len() == 1 { "" } else { "s" }
+    );
+    if partial {
+        out.push_str(&format!(
+            "Only the first {tallied} pages are tallied, earliest authors first, so later authors are missing or short. \
+             For a full count narrow the search with died_from and died_to, genre or book_ids.\n"
+        ));
+    }
+    let mut list: Vec<(String, i64, usize)> = rows.into_iter().map(|(label, (order, n))| (label, order, n)).collect();
+    if by == "century" {
+        list.sort_by(|a, b| a.1.cmp(&b.1));
+    } else {
+        list.sort_by(|a, b| b.2.cmp(&a.2).then_with(|| a.0.cmp(&b.0)));
+    }
+    out.push_str(&format!("\nPages by {by}{}:\n", if by == "century" { ", in order of time" } else { ", most first" }));
+    for (label, _, n) in list.iter().take(top) {
+        out.push_str(&format!("  {n:>6}  {label}\n"));
+    }
+    if list.len() > top {
+        out.push_str(&format!("  … and {} more; `top` lists up to {MAX_BOOKS}.\n", list.len() - top));
+    }
+    out.push_str("\nThese are pages with a match, not occurrences.");
+    Ok(out)
+}
+
+fn author_row(c: &Catalog, book: &Book) -> String {
+    let mut line = c.author_line(book);
+    if let Some(latin) = book.authors.first().and_then(|&a| c.authors[a].latin.as_deref()) {
+        line.push_str(&format!(" · {latin}"));
+    }
+    if let Some(d) = death(book.death_ah, book.death_uncertain) {
+        line.push_str(&format!(" ({d})"));
+    }
+    line
 }
 
 fn the_book(corpus: &Corpus, args: &Value) -> Result<u64> {
@@ -446,17 +719,81 @@ fn the_book(corpus: &Corpus, args: &Value) -> Result<u64> {
     Ok(id as u64)
 }
 
+/// Arabic-Indic digits as Western ones, so `١٥` finds page 15.
+fn western(s: &str) -> String {
+    s.trim()
+        .chars()
+        .map(|c| match c as u32 {
+            n @ 0x0660..=0x0669 => char::from_digit(n - 0x0660, 10).unwrap_or(c),
+            n @ 0x06F0..=0x06F9 => char::from_digit(n - 0x06F0, 10).unwrap_or(c),
+            _ => c,
+        })
+        .collect()
+}
+
+/// Which page of the book is meant, as its place in the spine: by the
+/// corpus's ids (`part_index`, `page_id`) or by the printed `volume` and `page`.
+fn locate(id: u64, spine: &[PageEntry], args: &Value) -> Result<usize> {
+    let first = spine.first().map(|p| format!(" It begins at part_index={} page_id={}.", p.part_index, p.page_id)).unwrap_or_default();
+    let part = int(args, "part_index")?;
+    if let Some(page) = int(args, "page_id")? {
+        let (part, page) = (part.unwrap_or(0).max(0) as u64, page.max(0) as u64);
+        return spine.iter().position(|p| p.part_index == part && p.page_id == page).ok_or_else(|| {
+            anyhow!(
+                "book {id} has no page part_index={part} page_id={page}: these are the corpus's ids, not printed page numbers.{first} \
+                 To go by the printed page, give `page` (and `volume`) instead of page_id."
+            )
+        });
+    }
+    let Some(printed) = text_arg(args, "page").map(|p| western(&p)) else {
+        bail!("give `page_id` (the corpus's id, from a search result) or `page` (the printed page number, with `volume` in a book of several)");
+    };
+    let volume = text_arg(args, "volume").map(|v| western(&v));
+    // A volume is its printed label; in a book whose parts carry no such
+    // label, the second volume is the second part.
+    let labelled = volume.as_ref().is_some_and(|v| spine.iter().any(|p| western(&p.part_label) == *v));
+    let in_volume = |p: &PageEntry| match &volume {
+        None => part.is_none_or(|x| p.part_index == x.max(0) as u64),
+        Some(v) if labelled => western(&p.part_label) == *v,
+        Some(v) => v.parse::<u64>().is_ok_and(|n| n == p.part_index + 1),
+    };
+    let found: Vec<usize> = spine.iter().enumerate().filter(|(_, p)| in_volume(p) && western(&p.page_number) == printed).map(|(i, _)| i).collect();
+    let Some(&at) = found.first() else {
+        let said = volume.as_ref().map(|v| format!(" in volume {v}")).unwrap_or_default();
+        let mut hint = String::new();
+        let numbered: Vec<&PageEntry> = spine.iter().filter(|p| in_volume(p) && !p.page_number.trim().is_empty()).collect();
+        if let (Some(a), Some(b)) = (numbered.first(), numbered.last()) {
+            hint = format!(" Its printed pages{said} run from {} to {}.", a.page_number.trim(), b.page_number.trim());
+        } else if volume.is_some() {
+            let mut labels: Vec<String> = Vec::new();
+            for p in spine {
+                let l = p.part_label.trim().to_string();
+                if !l.is_empty() && !labels.contains(&l) {
+                    labels.push(l);
+                }
+            }
+            hint = if labels.is_empty() { format!(" It has {} part(s).", spine.last().map_or(0, |p| p.part_index + 1)) } else { format!(" Its volumes are {}.", labels.join(", ")) };
+        }
+        bail!("book {id} has no printed page {printed}{said}.{hint}");
+    };
+    let mut parts: Vec<u64> = found.iter().map(|&i| spine[i].part_index).collect();
+    parts.dedup();
+    if parts.len() > 1 && volume.is_none() && part.is_none() {
+        let labels: Vec<String> = parts
+            .iter()
+            .map(|&x| spine.iter().find(|p| p.part_index == x).map(|p| p.part_label.trim().to_string()).filter(|l| !l.is_empty()).unwrap_or_else(|| (x + 1).to_string()))
+            .collect();
+        bail!("page {printed} is found in {} volumes of book {id} ({}); give `volume` too", parts.len(), labels.join(", "));
+    }
+    Ok(at)
+}
+
 fn read_page(corpus: &Corpus, args: &Value) -> Result<String> {
     let id = the_book(corpus, args)?;
     let book = corpus.catalog.book(id).expect("checked");
-    let part = int(args, "part_index")?.unwrap_or(0).max(0) as u64;
-    let page = int(args, "page_id")?.ok_or_else(|| anyhow!("`page_id` is needed"))?.max(0) as u64;
     let many = count(args, "pages", 1, MAX_PAGES)?;
     let spine = corpus.engine.book_pages(id)?;
-    let Some(at) = spine.iter().position(|p| p.part_index == part && p.page_id == page) else {
-        let first = spine.first().map(|p| format!(" It begins at part_index={} page_id={}.", p.part_index, p.page_id)).unwrap_or_default();
-        bail!("book {id} has no page part_index={part} page_id={page}: these are the corpus's ids, not printed page numbers.{first}");
-    };
+    let at = locate(id, &spine, args)?;
     let mut out = format!("{}\n", corpus.catalog.headline(book));
     if !book.paginated {
         out.push_str("The page numbers of this book are not those of a printed edition.\n");
@@ -468,10 +805,16 @@ fn read_page(corpus: &Corpus, args: &Value) -> Result<String> {
             .get_page(id, entry.part_index, entry.page_id)?
             .ok_or_else(|| anyhow!("the page part_index={} page_id={} is not in the index", entry.part_index, entry.page_id))?;
         out.push_str(&format!("\n— {} · part_index={} page_id={}", place(&entry.part_label, &entry.page_number), entry.part_index, entry.page_id));
-        if let Some(c) = corpus.catalog.cite(book, &entry.part_label, &entry.page_number) {
-            out.push_str(&format!(" · cite: {c}"));
+        out.push_str(" —\n");
+        // The full footnote where the record allows one, else the short form.
+        let c = &corpus.catalog;
+        if let Some(note) = c.footnote(book, &entry.part_label, &entry.page_number).or_else(|| c.cite(book, &entry.part_label, &entry.page_number)) {
+            out.push_str(&format!("cite: {note}\n"));
         }
-        out.push_str(&format!(" —\n{}\n", strip_html(&row.body).trim()));
+        out.push_str(&format!("{}\n", strip_html(&row.body).trim()));
+    }
+    if let Some(arabic) = corpus.catalog.footnote_arabic(book, &spine[at].part_label, &spine[at].page_number) {
+        out.push_str(&format!("\nThe first page cited in Arabic: {arabic}\n"));
     }
     let at_id = |i: usize| format!("part_index={} page_id={}", spine[i].part_index, spine[i].page_id);
     out.push_str(&format!(
@@ -502,9 +845,21 @@ fn book_contents(corpus: &Corpus, args: &Value) -> Result<String> {
     if let Some(t) = &book.title_latin {
         out.push_str(&format!("Title: {t}\n"));
     }
-    let edition: Vec<String> = book.edition.iter().map(|(k, v)| format!("{k}: {v}")).collect();
+    // A bare year under 1500 cannot be a printed edition's Gregorian year.
+    let hijri = |v: &str| v.len() <= 4 && v.parse::<u32>().is_ok_and(|y| y < 1500);
+    let edition: Vec<String> = book.edition.iter().map(|(k, v)| if *k == "date" && hijri(v) { format!("{k}: {v} (Hijri)") } else { format!("{k}: {v}") }).collect();
     if !edition.is_empty() {
         out.push_str(&format!("Edition: {}\n", edition.join("; ")));
+    }
+    if let Some(entry) = c.bibliography(book) {
+        out.push_str(&format!("Cite (Chicago bibliography): {entry}\n"));
+    }
+    if let Some(entry) = c.bibliography_arabic(book) {
+        out.push_str(&format!("Cite (Arabic): {entry}\n"));
+    }
+    let warnings = c.warnings(book);
+    if !warnings.is_empty() {
+        out.push_str(&format!("About this record: {}\n", warnings.join(" ")));
     }
     out.push_str(&format!(
         "{}{} pages in {} part{}. {}\n",
@@ -551,9 +906,98 @@ fn book_contents(corpus: &Corpus, args: &Value) -> Result<String> {
     Ok(out)
 }
 
+fn page_words(corpus: &Corpus, args: &Value) -> Result<String> {
+    let id = the_book(corpus, args)?;
+    let book = corpus.catalog.book(id).expect("checked");
+    let spine = corpus.engine.book_pages(id)?;
+    let entry = &spine[locate(id, &spine, args)?];
+    let cache = corpus.engine.token_cache().ok_or_else(|| anyhow!("this corpus was opened without its word analysis"))?;
+    let tokens = cache.get(&PageKey::new(id, entry.part_index, entry.page_id))?;
+    let word = text_arg(args, "word").map(|w| normalize_arabic(&w));
+    let from = int(args, "from")?.map(|n| n.max(0) as usize).unwrap_or(0);
+    let limit = count(args, "limit", DEFAULT_WORDS, MAX_WORDS)?;
+    let wanted: Vec<_> = tokens
+        .iter()
+        .filter(|t| t.idx >= from)
+        .filter(|t| match &word {
+            None => true,
+            Some(w) => normalize_arabic(&t.surface) == *w || t.noclitic_surface.as_deref().is_some_and(|s| normalize_arabic(s) == *w) || normalize_arabic(&t.lemma) == *w,
+        })
+        .collect();
+    let mut out = format!(
+        "{}\n{} · part_index={} page_id={} · {} words on the page\n",
+        corpus.catalog.headline(book),
+        place(&entry.part_label, &entry.page_number),
+        entry.part_index,
+        entry.page_id,
+        tokens.len()
+    );
+    if wanted.is_empty() {
+        out.push_str(&match &word {
+            Some(_) => "\nNo word of the page is written like that or has that lemma.".to_string(),
+            None => format!("\nThe page has no word from {from} on."),
+        });
+        return Ok(out);
+    }
+    out.push_str("\nposition. word · lemma · root · part of speech · features\n");
+    for t in wanted.iter().take(limit) {
+        let mut line = format!("{}. {} · lemma {} · root {} · {}", t.idx, t.surface, t.lemma, t.root.as_deref().filter(|r| !r.is_empty()).unwrap_or("—"), t.pos);
+        if !t.features.is_empty() {
+            line.push_str(&format!(" · {}", t.features.join(", ")));
+        }
+        if !t.clitics.is_empty() {
+            let attached: Vec<String> = t.clitics.iter().map(|c| format!("{} ({})", c.display, c.clitic_type)).collect();
+            line.push_str(&format!(" · attached: {}", attached.join(", ")));
+        }
+        if !t.alts.is_empty() {
+            let other: Vec<String> = t
+                .alts
+                .iter()
+                .map(|a| match a.root.as_deref().filter(|r| !r.is_empty()) {
+                    Some(root) => format!("{} (root {root})", a.lemma),
+                    None => a.lemma.clone(),
+                })
+                .collect();
+            line.push_str(&format!(" · could also be: {}", other.join("; ")));
+        }
+        out.push_str(&line);
+        out.push('\n');
+    }
+    if wanted.len() > limit {
+        out.push_str(&format!("\nMore: the same call with from={}.", wanted[limit].idx));
+    }
+    Ok(out)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_page_is_found_by_its_printed_number() {
+        let e = |part_index: u64, page_id: u64, label: &str, number: &str| PageEntry { part_index, page_id, part_label: label.into(), page_number: number.into() };
+        let spine = vec![e(0, 1, "1", "3"), e(0, 2, "1", "4"), e(1, 3, "2", "3"), e(1, 4, "2", "15")];
+        assert_eq!(locate(7, &spine, &json!({"part_index": 1, "page_id": 4})).unwrap(), 3);
+        assert_eq!(locate(7, &spine, &json!({"volume": "2", "page": 15})).unwrap(), 3);
+        assert_eq!(locate(7, &spine, &json!({"volume": 2, "page": "١٥"})).unwrap(), 3);
+        assert_eq!(locate(7, &spine, &json!({"page": "4"})).unwrap(), 1);
+        // Page 3 is in both volumes; page 99 in neither.
+        assert!(locate(7, &spine, &json!({"page": "3"})).unwrap_err().to_string().contains("give `volume`"));
+        assert!(locate(7, &spine, &json!({"volume": "2", "page": "99"})).unwrap_err().to_string().contains("run from 3 to 15"));
+        assert!(locate(7, &spine, &json!({})).is_err());
+        // Parts with no printed label: the second volume is the second part.
+        let bare = vec![e(0, 1, "", "3"), e(1, 2, "", "3")];
+        assert_eq!(locate(7, &bare, &json!({"volume": "2", "page": "3"})).unwrap(), 1);
+    }
+
+    #[test]
+    fn a_century_is_named_and_ordered() {
+        assert_eq!(century(Some(255)), (3, "3rd century AH (201–300)".to_string()));
+        assert_eq!(century(Some(300)).0, 3);
+        assert_eq!(century(Some(1101)).1, "12th century AH (1101–1200)");
+        assert_eq!(century(Some(2001)).1, "21st century AH (2001–2100)");
+        assert!(century(Some(-40)).0 < century(Some(1)).0 && century(None).0 > century(Some(1400)).0);
+    }
 
     #[test]
     fn a_term_is_read_with_its_defaults_and_refuses_what_it_does_not_know() {
@@ -591,7 +1035,7 @@ mod tests {
     fn every_tool_has_a_schema_and_is_read_only() {
         let tools = definitions();
         let tools = tools.as_array().unwrap();
-        assert_eq!(tools.len(), 6);
+        assert_eq!(tools.len(), 9);
         for t in tools {
             assert_eq!(t["inputSchema"]["type"], "object");
             assert_eq!(t["annotations"]["readOnlyHint"], true);
@@ -628,5 +1072,30 @@ mod tests {
         assert!(call(&corpus, "find_books", &json!({"died_to": -1})).unwrap().contains("BH"));
         assert!(call(&corpus, "find_books", &json!({})).is_err());
         assert!(call(&corpus, "search", &json!({"terms": ["الله"], "book_ids": [999_999_999]})).is_err());
+
+        // A page read is cited in full; a search can be limited by period and genre.
+        assert!(read.contains("\ncite: "), "{read}");
+        let scoped = call(&corpus, "search", &json!({"terms": ["الله"], "died_to": 400, "limit": 2})).unwrap();
+        assert!(scoped.contains("authors who died by 400 AH"), "{scoped}");
+        assert!(call(&corpus, "search", &json!({"terms": ["الله"], "genre": "no such genre"})).is_err());
+
+        for by in ["book", "author", "century", "genre"] {
+            let tally = call(&corpus, "count_hits", &json!({"terms": [{"text": "قول", "mode": "root"}], "by": by})).unwrap();
+            assert!(tally.contains(&format!("Pages by {by}")) && tally.contains("not occurrences"), "{tally}");
+        }
+        let near_tally = call(&corpus, "count_hits", &json!({"terms": ["قال", "الله"], "distance": 3, "by": "century"})).unwrap();
+        assert!(near_tally.contains("within 3 words"), "{near_tally}");
+
+        let words = call(&corpus, "page_words", &json!({"book_id": book, "part_index": part, "page_id": page, "limit": 5})).unwrap();
+        assert!(words.contains("lemma") && words.contains("root"), "{words}");
+        let one = call(&corpus, "page_words", &json!({"book_id": book, "part_index": part, "page_id": page, "word": "الله"})).unwrap();
+        assert!(one.contains("lemma"), "{one}");
+
+        let name = call(&corpus, "search_name", &json!({"nasab": "محمد بن عبد الله", "also": ["name_father"], "limit": 2})).unwrap();
+        assert!(name.contains("the name in"), "{name}");
+        assert!(call(&corpus, "search_name", &json!({"nasab": "محمد"})).is_err());
+        assert!(call(&corpus, "search_name", &json!({"nasab": "محمد بن علي", "also": ["nickname"]})).is_err());
+
+        assert!(contents.contains("Cite (Chicago bibliography): ") || !contents.contains("Title: "), "{contents}");
     }
 }

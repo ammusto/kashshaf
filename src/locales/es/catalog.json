@@ -1,0 +1,210 @@
+{
+  "common": {
+    "unknown": "Desconocido",
+    "cancel": "Cancelar",
+    "close": "Cerrar",
+    "columns": {
+      "title": "Título",
+      "author": "Autor",
+      "death": "Muerte",
+      "genre": "Género"
+    },
+    "filters": {
+      "death": "Muerte:",
+      "from": "Desde",
+      "to": "Hasta",
+      "genre": "Género:",
+      "search": "Buscar:",
+      "titleOrAuthor": "Título o autor",
+      "selectedCount": "{{n}} seleccionados",
+      "clear": "Borrar filtros"
+    }
+  },
+  "years": {
+    "ah": "{{year}} H",
+    "bh": "{{year}} a. H.",
+    "approximate": "c. {{year}}",
+    "death": "m. {{date}}",
+    "ordinal_ordinal_other": "{{count}}.º",
+    "century": {
+      "ah": "s. {{nth}} H",
+      "bh": "s. {{nth}} a. H."
+    }
+  },
+  "browser": {
+    "title": "Explorador de metadatos",
+    "textCount_one": "{{formatted}} texto",
+    "textCount_many": "{{formatted}} textos",
+    "textCount_other": "{{formatted}} textos",
+    "authorCount_one": "{{formatted}} autor",
+    "authorCount_many": "{{formatted}} autores",
+    "authorCount_other": "{{formatted}} autores",
+    "export": {
+      "button": "Exportar metadatos",
+      "csv": "Exportar como CSV",
+      "excel": "Exportar como Excel"
+    },
+    "tabs": {
+      "texts": "Explorador de textos",
+      "authors": "Explorador de autores"
+    },
+    "filters": {
+      "allGenres": "Todos los géneros",
+      "authorName": "Nombre del autor"
+    },
+    "empty": {
+      "texts": "Ningún libro coincide con los filtros",
+      "authors": "Ningún autor coincide con los filtros"
+    },
+    "authorColumns": {
+      "name": "Nombre",
+      "books": "N.º de libros",
+      "genres": "Géneros"
+    },
+    "authorBooks": {
+      "back": "Volver a los autores",
+      "bookCount_one": "{{count}} libro",
+      "bookCount_many": "{{count}} libros",
+      "bookCount_other": "{{count}} libros"
+    }
+  },
+  "detail": {
+    "backToList": "Volver a la lista",
+    "openText": "Abrir texto",
+    "unknownAuthor": "Autor desconocido",
+    "onAWorkBy": "Sobre una obra de ",
+    "kashshafData": "Datos de Kashshāf",
+    "fields": {
+      "kashshafId": "ID de Kashshāf",
+      "kashshafIdTooltip": "Identificador único del libro en el corpus de Kashshāf",
+      "genre": "Género",
+      "tokenCount": "Número de palabras",
+      "authorId": "ID del autor",
+      "authorIdTooltipPerson": "Identificador único de la persona en el corpus de Kashshāf: un solo ID por persona, sean cuales sean los que le asignaron las fuentes",
+      "authorIdTooltip": "Identificador único del autor en el corpus de Kashshāf",
+      "death": "Muerte",
+      "deathTooltip": "Una estimación, o el periodo en que el autor estuvo activo",
+      "pageCount": "Número de páginas",
+      "sourceCorpus": "Corpus de origen",
+      "sourceCorpusTooltip": "El corpus de origen del que se tomó este texto",
+      "sourceId": "ID de origen",
+      "sourceIdTooltip": "El identificador único de este texto en el corpus de origen",
+      "pageNumbers": "Números de página",
+      "pageNumbersTooltip": "Indica si los números de página mostrados son los de la edición impresa"
+    },
+    "citation": "Cita",
+    "metadata": {
+      "heading": "Metadatos del libro y de la edición",
+      "title": "Título",
+      "author": "Autor",
+      "publication": {
+        "publishers": "Editorial",
+        "places": "Lugar",
+        "dates": "Fecha",
+        "edition": "Edición",
+        "series": "Colección editorial",
+        "volumes": "Volúmenes",
+        "pageRange": "Intervalo de páginas",
+        "pageCount": "Número de páginas",
+        "containerTitles": "Título de la obra contenedora"
+      },
+      "persons": {
+        "editors": "Editores",
+        "translators": "Traductores",
+        "commentators": "Comentaristas",
+        "arrangers": "Ordenadores",
+        "reviewers": "Revisores",
+        "transmitters": "Transmisores",
+        "prefaceBy": "Prólogo de",
+        "transcribers": "Transcriptores",
+        "digitalEncoders": "Codificadores digitales",
+        "digitalPreparers": "Preparadores digitales",
+        "contributors": "Colaboradores"
+      }
+    },
+    "tags": {
+      "expand": "Expandir",
+      "collapse": "Contraer"
+    }
+  },
+  "textSelection": {
+    "header": {
+      "select": "Seleccionar textos",
+      "createCollection": "Crear colección",
+      "editCollection": "Editar colección",
+      "editNamed": "Editar: {{name}}"
+    },
+    "tabs": {
+      "all": "Todos los textos ({{formatted}})",
+      "selected": "Textos seleccionados ({{n}})"
+    },
+    "saveCollection": "Guardar colección",
+    "filters": {
+      "all": "Todos",
+      "collection": "Colección:"
+    },
+    "actions": {
+      "selectShowing": "Seleccionar los mostrados ({{n}})",
+      "clearAllSelected": "Quitar todos los seleccionados",
+      "clearAll": "Borrar todo"
+    },
+    "empty": {
+      "noFilterMatches": "Ningún libro coincide con los filtros",
+      "noneSelected": "No hay textos seleccionados",
+      "noMatches": "No se encontraron coincidencias"
+    },
+    "filterSelectedPlaceholder": "Filtrar los textos seleccionados",
+    "footer": {
+      "selected_one": "{{formatted}} texto seleccionado",
+      "selected_many": "{{formatted}} textos seleccionados",
+      "selected_other": "{{formatted}} textos seleccionados",
+      "confirm": "Confirmar",
+      "updateCollection": "Actualizar colección"
+    }
+  },
+  "books": {
+    "title": "Explorar textos",
+    "searchPlaceholder": "Buscar títulos o autores",
+    "allGenres": "Todos los géneros",
+    "empty": "No se encontraron libros",
+    "unknownAuthor": "Autor desconocido",
+    "pages_one": "{{count}} página",
+    "pages_many": "{{count}} páginas",
+    "pages_other": "{{count}} páginas"
+  },
+  "collections": {
+    "title": "Colecciones",
+    "loadError": "No se pudieron cargar las colecciones: {{error}}",
+    "confirmDelete": "¿Eliminar esta colección?",
+    "empty": "Aún no hay colecciones",
+    "create": "Crear colección",
+    "created": "Creada el {{date}}",
+    "textCount_one": "{{count}} texto",
+    "textCount_many": "{{count}} textos",
+    "textCount_other": "{{count}} textos",
+    "delete": "Eliminar colección",
+    "expand": "Expandir",
+    "collapse": "Contraer",
+    "descriptionPlaceholder": "Añadir una descripción",
+    "save": "Guardar",
+    "noDescription": "Sin descripción",
+    "editDescription": "Editar descripción",
+    "hint": "Clic en una colección para editar sus textos."
+  },
+  "saveCollection": {
+    "title": "Guardar colección",
+    "save": "Guardar",
+    "name": "Nombre",
+    "namePlaceholder": "Nombre de la colección",
+    "duplicate": "Ya existe una colección con este nombre",
+    "description": "Descripción <muted>(opcional)</muted>",
+    "descriptionPlaceholder": "Añadir una descripción",
+    "saveFailed": "No se pudo guardar: {{message}}"
+  },
+  "searchInText": {
+    "title": "Buscar en el texto",
+    "prompt": "¿Añadir este texto a la selección actual, o borrar la selección y buscar solo en este texto?",
+    "clearSelection": "Borrar selección",
+    "addToSelection": "Añadir a la selección"
+  }
+}

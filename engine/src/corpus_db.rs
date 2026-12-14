@@ -12,8 +12,10 @@ use std::path::Path;
 /// * 4 — `triples` table + `token_definitions.triple_id` (compound index)
 /// * 5 — `sources` and `token_definitions.source_id` (where a token's analysis came from);
 ///   read the same way as 4. Corpus 5.0.0 also adds `triple_alts`, which is optional.
+/// * 6 — `pages` table (part label and page number per page); everything else
+///   read as in 5
 pub const MIN_SUPPORTED_DB_SCHEMA: i64 = 5;
-pub const MAX_SUPPORTED_DB_SCHEMA: i64 = 5;
+pub const MAX_SUPPORTED_DB_SCHEMA: i64 = 6;
 
 /// The oldest corpus this engine reads. From 5.0.0 punctuation, digits and
 /// Latin letters end a word, years are signed and authors are persons; an

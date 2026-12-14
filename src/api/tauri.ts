@@ -340,13 +340,22 @@ export async function wildcardSearch(
   return invoke('wildcard_search', { query: sanitizedQuery, filters, limit, offset });
 }
 
+/** The native menu's labels, in the interface language (the menu is drawn by the OS, not the page). */
+export interface AppMenuLabels {
+  settings: string;
+  check_for_updates: string;
+  delete_local_data: string;
+  about: string;
+  quit: string;
+}
+
 /**
  * Show the app menu popup at a specific position
  * @param x - X coordinate relative to window's top-left corner (physical pixels)
  * @param y - Y coordinate relative to window's top-left corner (physical pixels)
  */
-export async function showAppMenu(x: number, y: number): Promise<string> {
-  return invoke('show_app_menu', { x, y });
+export async function showAppMenu(x: number, y: number, labels?: AppMenuLabels): Promise<string> {
+  return invoke('show_app_menu', { x, y, labels });
 }
 
 // ============ Search History ============

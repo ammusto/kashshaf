@@ -1,4 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { LANGUAGES, setLanguage, type Language } from '../i18n';
 import type { AppUpdateStatus } from '../types';
 import { getAppSetting, setAppSetting } from '../utils/storage';
 import { UI_SETTING_DEFAULTS, type UiSettings } from '../utils/uiSettings';
@@ -15,7 +17,6 @@ interface ToolbarProps {
   onHelp: () => void;
   helpActive?: boolean;
   /** Opens the bug report dialog. */
-  onBugReport: () => void;
   /** Opens the About dialog. */
   onAbout: () => void;
   /** The behaviour preferences shown in Settings, and their setter. */
@@ -44,7 +45,6 @@ export function Toolbar({
   onCollections,
   onHelp,
   helpActive,
-  onBugReport,
   onAbout,
   uiSettings = UI_SETTING_DEFAULTS,
   onUiSettingChange = () => {},
@@ -56,6 +56,10 @@ export function Toolbar({
   onDataDeleted,
   isWebTarget = false,
 }: ToolbarProps) {
+  const { t, i18n } = useTranslation('app');
+  // The menu listener is set up once; it calls whichever onAbout is current.
+  const onAboutRef = useRef(onAbout);
+  onAboutRef.current = onAbout;
   const [updateStatus, setUpdateStatus] = useState<AppUpdateStatus | null>(null);
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [isManualCheck, setIsManualCheck] = useState(false);
@@ -71,6 +75,7 @@ export function Toolbar({
     let unlistenUpdates: (() => void) | null = null;
     let unlistenDelete: (() => void) | null = null;
     let unlistenSettings: (() => void) | null = null;
+    let unlistenAbout: (() => void) | null = null;
 
     async function setupDesktopFeatures() {
       try {
@@ -94,6 +99,11 @@ export function Toolbar({
         unlistenSettings = await listen('open-settings', () => {
           setShowSettingsModal(true);
         });
+
+        // Listen for "About" from menu
+        unlistenAbout = await listen('open-about', () => {
+          onAboutRef.current();
+        });
       } catch (err) {
         console.error('Failed to setup desktop features:', err);
       }
@@ -105,6 +115,7 @@ export function Toolbar({
       unlistenUpdates?.();
       unlistenDelete?.();
       unlistenSettings?.();
+      unlistenAbout?.();
     };
   }, [isWebTarget]);
 
@@ -191,7 +202,13 @@ export function Toolbar({
 
     try {
       const { showAppMenu } = await import('../api/tauri');
-      await showAppMenu(x, y);
+      await showAppMenu(x, y, {
+        settings: t('toolbar.nativeMenu.settings'),
+        check_for_updates: t('toolbar.nativeMenu.checkForUpdates'),
+        delete_local_data: t('toolbar.nativeMenu.deleteLocalData'),
+        about: t('toolbar.nativeMenu.about'),
+        quit: t('toolbar.nativeMenu.quit'),
+      });
     } catch (err) {
       console.error('Failed to show menu:', err);
     }
@@ -246,110 +263,87 @@ export function Toolbar({
         {!isWebTarget && (
           <button
             onClick={handleMenuClick}
-            className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+            className="px-3 py-1.5 rounded text-sm font-medium transition-colors
                        bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light
                        flex items-center gap-1.5"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
-            Menu
+            {t('toolbar.menu')}
           </button>
         )}
 
         {/* Browse Texts Button */}
         <button
           onClick={onBrowseTexts}
-          className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+          className="px-3 py-1.5 rounded text-sm font-medium transition-colors
                      bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light
                      flex items-center gap-1.5"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
-          </svg>
-          Browse Texts
+          {t('toolbar.browseTexts')}
         </button>
 
         {/* Search History Button */}
         <button
           onClick={onSearchHistory}
-          className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+          className="px-3 py-1.5 rounded text-sm font-medium transition-colors
                      bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light
                      flex items-center gap-1.5"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          History
+          {t('toolbar.history')}
         </button>
 
         {/* Saved Searches Button */}
         <button
           onClick={onSavedSearches}
-          className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+          className="px-3 py-1.5 rounded text-sm font-medium transition-colors
                      bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light
                      flex items-center gap-1.5"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-          </svg>
-          Saved
+          {t('toolbar.saved')}
         </button>
 
         {/* Collections Button */}
         <button
           onClick={onCollections}
-          className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+          className="px-3 py-1.5 rounded text-sm font-medium transition-colors
                      bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light
                      flex items-center gap-1.5"
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-              d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-          </svg>
-          Collections
+          {t('toolbar.collections')}
         </button>
 
         {/* Help Button */}
         <button
           onClick={onHelp}
-          className={`px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+          className={`px-3 py-1.5 rounded text-sm font-medium transition-colors
                      flex items-center gap-1.5
                      ${helpActive
-              ? 'bg-app-accent text-white'
-              : 'bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light'
+              ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+              : 'bg-app-surface-variant text-app-text-primary hover:bg-app-row-hover'
             }`}
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Help
+          {t('toolbar.help')}
         </button>
 
-        {/* Bug report and About */}
-        <button
-          onClick={onBugReport}
-          title="Report a problem"
-          className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
-                     bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light"
-        >
-          Bug?
-        </button>
-        <button
-          onClick={onAbout}
-          className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
-                     bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light"
-        >
-          About
-        </button>
-        {/* The desktop reaches Settings from its native menu; the web from here. */}
+        {/* The desktop reaches About and Settings from its native menu; the web from here. */}
+        {isWebTarget && (
+          <button
+            onClick={onAbout}
+            className="px-3 py-1.5 rounded text-sm font-medium transition-colors
+                       bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light"
+          >
+            {t('toolbar.about')}
+          </button>
+        )}
         {isWebTarget && (
           <button
             onClick={() => setShowSettingsModal(true)}
-            className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+            className="px-3 py-1.5 rounded text-sm font-medium transition-colors
                        bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light"
           >
-            Settings
+            {t('toolbar.settings')}
           </button>
         )}
 
@@ -358,26 +352,25 @@ export function Toolbar({
         {/* Text selection: which texts the searches run over. */}
         <button
           onClick={onSelectTexts}
-          className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
-                     bg-app-accent text-white hover:bg-app-accent-hover shadow-sm
+          className="px-3 py-1.5 rounded text-sm font-medium transition-colors
+                     bg-app-brand text-white hover:bg-app-brand-hover shadow-sm
                      flex items-center gap-1.5"
         >
-          <span className="text-base leading-none" aria-hidden="true">🕮</span>
-          Select Texts
+          {t('toolbar.selectTexts')}
         </button>
         <span className="text-sm text-app-text-primary" data-testid="text-selection-status">
-          Searching:{' '}
+          {t('toolbar.searching')}{' '}
           <span className="text-app-accent font-medium">
-            {selectedTextsCount > 0 ? `${selectedTextsCount.toLocaleString()} Texts` : 'All Texts'}
+            {selectedTextsCount > 0 ? t('toolbar.textsCount', { total: selectedTextsCount.toLocaleString() }) : t('toolbar.allTexts')}
           </span>
         </span>
         {selectedTextsCount > 0 && onSaveCollection && (
           <button
             onClick={onSaveCollection}
-            className="h-8 w-8 bg-green-600 hover:bg-green-700 text-white rounded-md
+            className="h-8 w-8 bg-white border border-app-border-strong hover:bg-app-surface-variant text-app-text-primary rounded
                      flex items-center justify-center transition-colors"
-            title="Save as Collection"
-            aria-label="Save as Collection"
+            title={t('toolbar.saveAsCollection')}
+            aria-label={t('toolbar.saveAsCollection')}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -393,24 +386,39 @@ export function Toolbar({
         {!isWebTarget && isOnlineMode && onDownloadCorpus && (
           <button
             onClick={onDownloadCorpus}
-            className="px-3 py-1.5 rounded-md text-sm font-medium transition-colors
+            className="px-3 py-1.5 rounded text-sm font-medium transition-colors
                        bg-amber-100 text-amber-800 hover:bg-amber-200
                        flex items-center gap-1.5"
-            title="Currently using online mode. Click to download corpus for offline use."
+            title={t('toolbar.onlineModeTitle')}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
-            Online Mode
+            {t('toolbar.onlineMode')}
           </button>
         )}
 
         {/* Web badge - show when running as web app */}
         {isWebTarget && (
           <span className="px-2 py-1 text-xs rounded bg-blue-100 text-blue-700 font-medium">
-            Web v{import.meta.env.VITE_APP_VERSION}
+            {t('toolbar.webBadge', { version: import.meta.env.VITE_APP_VERSION })}
           </span>
         )}
+
+        {/* Interface language, at the end of the bar. */}
+        <select
+          value={i18n.resolvedLanguage ?? 'en'}
+          onChange={(e) => setLanguage(e.target.value as Language)}
+          aria-label={t('toolbar.language')}
+          title={t('toolbar.language')}
+          data-testid="toolbar-language"
+          className="h-8 px-2 rounded-md border border-app-border-light bg-white text-sm text-app-text-primary
+                     hover:bg-app-surface-variant focus:outline-none focus:border-app-accent cursor-pointer"
+        >
+          {LANGUAGES.map((l) => (
+            <option key={l.code} value={l.code}>{l.name}</option>
+          ))}
+        </select>
       </div>
 
       {/* App Update Modal - desktop only */}
@@ -431,20 +439,22 @@ export function Toolbar({
                 <svg className="w-5 h-5 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Up to Date
+                {t('toolbar.upToDate.title')}
               </h2>
             </div>
             <div className="px-6 py-6">
               <p className="text-app-text-secondary">
-                You're running the latest version of Kashshaf{updateStatus ? ` (v${updateStatus.current_version})` : ''}.
+                {updateStatus
+                  ? t('toolbar.upToDate.messageWithVersion', { version: updateStatus.current_version })
+                  : t('toolbar.upToDate.message')}
               </p>
             </div>
             <div className="px-6 py-4 border-t border-app-border-light flex justify-end">
               <button
                 onClick={() => setShowNoUpdateModal(false)}
-                className="px-4 py-2 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors"
+                className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
               >
-                OK
+                {t('toolbar.upToDate.ok')}
               </button>
             </div>
           </div>

@@ -1,5 +1,8 @@
+import i18next from 'i18next';
 /**
- * Citation formatting for MLA and Chicago bibliographic styles.
+ * Citation formatting: Chicago (18th ed.) and MLA (9th ed.), each as a
+ * bibliography entry and as the reference at the point of use, and the
+ * source's Arabic record in Arabic bibliographic form.
  *
  * Source data is the `citation_json` column on each book in metadata.db. The
  * structure is fixed (see CitationData below) but most fields are optional, so
@@ -9,6 +12,8 @@
  */
 
 export type CitationStyle = 'mla' | 'chicago';
+/** The entry in the list of works at the end, or the reference at the point of use: Chicago's footnote, MLA's parenthetical citation. */
+export type CitationForm = 'bibliography' | 'note';
 
 export interface CitationData {
   title: string;
@@ -35,8 +40,10 @@ export interface CitationOptions {
   volume?: string;
   /** Page number as printed (e.g. "23", "أ"). */
   page?: string;
-  /** Whether to append the vol/page reference to the citation. */
+  /** Whether to give the vol/page reference. Only the `note` form carries one: a bibliography entry stands for the whole work. */
   includePageRef?: boolean;
+  /** Which form to write; the bibliography entry where not said. */
+  form?: CitationForm;
 }
 
 export function parseCitation(jsonStr?: string | null): CitationData | null {
@@ -77,99 +84,159 @@ function withTerminalPeriod(value: string): string {
   return /[.!?]$/.test(trimmed) ? trimmed : `${trimmed}.`;
 }
 
+/** An edition statement worth printing: the corpus sometimes holds a bare dash. */
+function editionOf(c: CitationData): string | null {
+  const e = c.edition?.trim() ?? '';
+  return /[\p{L}\p{N}]/u.test(e) ? e : null;
+}
+
+/** "4 vols." for a set of more than one volume; nothing for a single volume or an unknown count. */
+function volumesOf(c: CitationData): string | null {
+  const n = Number.parseInt(c.volumes ?? '', 10);
+  return Number.isFinite(n) && n > 1 ? `${n} vols.` : null;
+}
+
 /**
- * Format as Chicago bibliographic-style citation.
+ * Whether the edition is from before 1900, the line both styles draw: from
+ * 1900 on, neither names the place of publication (Chicago 18th ed., MLA 9th
+ * ed.). The corpus gives a date as a Gregorian year, a Hijri one, a solar
+ * Hijri one ("1387 Sh"), or two of them together ("1403/1983"). A year under
+ * 1500 cannot be a printed edition's Gregorian year, so it is read as Hijri.
+ * `null` where there is no year to go by.
+ */
+export function publishedBefore1900(date: string | null): boolean | null {
+  if (!date) return null;
+  let latest: number | null = null;
+  for (const m of date.matchAll(/(\d{3,4})(\s*Sh\b)?/g)) {
+    const n = Number(m[1]);
+    const gregorian = m[2] ? n + 621 : n >= 1500 ? n : Math.round(n * 0.970224 + 621.5);
+    if (latest === null || gregorian > latest) latest = gregorian;
+  }
+  return latest === null ? null : latest < 1900;
+}
+
+/** Names in running order: "A", "A and B", "A, B, and C". */
+function andList(names: string[]): string {
+  const n = names.map(escapeHtml);
+  if (n.length <= 1) return n.join('');
+  if (n.length === 2) return `${n[0]} and ${n[1]}`;
+  return `${n.slice(0, -1).join(', ')}, and ${n[n.length - 1]}`;
+}
+
+/** Where in the work: Chicago's "2:345", or "vol. …, 345" for a volume label that is not a number. */
+function chicagoLocator(opts: CitationOptions): string | null {
+  if (!opts.includePageRef || !opts.page) return null;
+  const page = escapeHtml(opts.page);
+  if (!opts.volume) return page;
+  const volume = escapeHtml(opts.volume);
+  return /^\d+$/.test(opts.volume) ? `${volume}:${page}` : `vol. ${volume}, ${page}`;
+}
+
+/** Chicago's facts of publication: the place only for an edition before 1900 or of unknown date; "n.d." for no date. */
+function chicagoImprint(c: CitationData): string {
+  const withPlace = c.place && publishedBefore1900(c.date) !== false;
+  const house = withPlace ? joinClean([c.place, c.publisher], ': ') : c.publisher ?? '';
+  if (!house && !c.date) return '';
+  return escapeHtml(joinClean([house, c.date ?? 'n.d.'], ', '));
+}
+
+/**
+ * Chicago, 18th edition (2024), notes and bibliography.
  *
- * Example output:
- *   al-Muḥāsibī, al-Ḥārith. *Al-tawahhum*. Aleppo: Maktabat al-Turāth al-Islāmī.
- *   Vol. 1, p. 23.
+ * Bibliography entry:
+ *   ʿAmr b. Baḥr al-Jāḥiẓ. *Al-Bayān wa-l-tabyīn*. Edited by ʿAbd al-Salām
+ *   Hārūn. 7th ed. 4 vols. Maktabat al-Khānjī, 1998.
+ * Footnote, which is where the volume and page go:
+ *   al-Jāḥiẓ, *Al-Bayān wa-l-tabyīn*, ed. ʿAbd al-Salām Hārūn, 7th ed.
+ *   (Maktabat al-Khānjī, 1998), 2:15.
  */
 export function formatChicago(c: CitationData, opts: CitationOptions = {}): string {
+  const title = `<em>${escapeHtml(c.title)}</em>`;
+  const edition = editionOf(c);
+  const imprint = chicagoImprint(c);
+
+  if (opts.form === 'note') {
+    const lead = [
+      andList(c.authors.length > 0 ? c.authors : c.authors_full),
+      title,
+      c.editors.length > 0 ? `ed. ${andList(c.editors)}` : null,
+      c.translators.length > 0 ? `trans. ${andList(c.translators)}` : null,
+      c.arrangers.length > 0 ? `arranged by ${andList(c.arrangers)}` : null,
+      edition ? escapeHtml(edition) : null,
+    ];
+    const body = joinClean(lead, ', ') + (imprint ? ` (${imprint})` : '');
+    return withTerminalPeriod(joinClean([body, chicagoLocator(opts)], ', '));
+  }
+
   const parts: string[] = [];
-
   const authors = bibliographyAuthors(c);
-  if (authors.length > 0) {
-    parts.push(withTerminalPeriod(list(authors)));
-  }
-
-  // Title in italics (HTML-safe; rendered with dangerouslySetInnerHTML or by
-  // the consumer splitting on <em>). We keep the markup explicit so the
-  // formatter has a single output that both copy-paste and rendered display
-  // can use.
-  parts.push(`<em>${escapeHtml(c.title)}</em>.`);
-
-  if (c.editors.length > 0) {
-    parts.push(`Edited by ${list(c.editors)}.`);
-  }
-  if (c.translators.length > 0) {
-    parts.push(`Translated by ${list(c.translators)}.`);
-  }
-  if (c.arrangers.length > 0) {
-    parts.push(`Arranged by ${list(c.arrangers)}.`);
-  }
-  if (c.edition) {
-    parts.push(withTerminalPeriod(escapeHtml(c.edition)));
-  }
-
-  // Place: Publisher, Date.
-  const pub = joinClean(
-    [c.place, c.publisher ? `${c.place ? ': ' : ''}${c.publisher}` : null, c.date ? `${(c.place || c.publisher) ? ', ' : ''}${c.date}` : null],
-    ''
-  );
-  if (pub) parts.push(withTerminalPeriod(escapeHtml(pub)));
-
-  if (opts.includePageRef) {
-    if (opts.volume && opts.page) {
-      parts.push(`Vol. ${escapeHtml(opts.volume)}, p. ${escapeHtml(opts.page)}.`);
-    } else if (opts.page) {
-      parts.push(`P. ${escapeHtml(opts.page)}.`);
-    }
-  }
-
+  if (authors.length > 0) parts.push(withTerminalPeriod(andList(authors)));
+  parts.push(`${title}.`);
+  if (c.editors.length > 0) parts.push(`Edited by ${andList(c.editors)}.`);
+  if (c.translators.length > 0) parts.push(`Translated by ${andList(c.translators)}.`);
+  if (c.arrangers.length > 0) parts.push(`Arranged by ${andList(c.arrangers)}.`);
+  if (edition) parts.push(withTerminalPeriod(escapeHtml(edition)));
+  const volumes = volumesOf(c);
+  if (volumes) parts.push(volumes);
+  if (imprint) parts.push(withTerminalPeriod(imprint));
   return parts.join(' ');
 }
 
 /**
- * Format as MLA-style citation.
+ * MLA, 9th edition (2021).
  *
- * Example output:
- *   al-Muḥāsibī, al-Ḥārith. *Al-tawahhum*. Maktabat al-Turāth al-Islāmī. Vol. 1, p. 23.
+ * Works-cited entry:
+ *   ʿAmr b. Baḥr al-Jāḥiẓ. *Al-Bayān wa-l-tabyīn*. Edited by ʿAbd al-Salām
+ *   Hārūn, 7th ed., Maktabat al-Khānjī, 1998. 4 vols.
+ * MLA cites in the text, not in footnotes; the `note` form is that
+ * parenthetical citation, which is where the volume and page go:
+ *   (al-Jāḥiẓ 2: 15)
  */
 export function formatMLA(c: CitationData, opts: CitationOptions = {}): string {
-  const parts: string[] = [];
+  const title = `<em>${escapeHtml(c.title)}</em>`;
 
+  if (opts.form === 'note') {
+    const names = c.authors.length > 0 ? c.authors : c.authors_full;
+    const who =
+      names.length === 0 ? title
+      : names.length <= 2 ? andList(names)
+      : `${escapeHtml(names[0])} et al.`;
+    let where = '';
+    if (opts.includePageRef && opts.page) {
+      const page = escapeHtml(opts.page);
+      where = !opts.volume ? page
+        : /^\d+$/.test(opts.volume) ? `${escapeHtml(opts.volume)}: ${page}`
+        : `vol. ${escapeHtml(opts.volume)}, ${page}`;
+    }
+    return `(${joinClean([who, where], ' ')})`;
+  }
+
+  const parts: string[] = [];
   const authors = bibliographyAuthors(c);
   if (authors.length > 0) {
-    parts.push(withTerminalPeriod(list(authors)));
+    const a = authors.map(escapeHtml);
+    parts.push(withTerminalPeriod(a.length === 1 ? a[0] : a.length === 2 ? `${a[0]}, and ${a[1]}` : `${a[0]}, et al.`));
   }
+  parts.push(`${title}.`);
 
-  // Title in italics, comma if more follows, period if not.
-  const hasMore =
-    c.editors.length > 0 ||
-    c.translators.length > 0 ||
-    c.arrangers.length > 0 ||
-    !!c.edition ||
-    !!c.publisher ||
-    !!c.date;
-  parts.push(`<em>${escapeHtml(c.title)}</em>${hasMore ? ',' : '.'}`);
-
-  const middle: string[] = [];
-  if (c.editors.length > 0) middle.push(`edited by ${list(c.editors)}`);
-  if (c.translators.length > 0) middle.push(`translated by ${list(c.translators)}`);
-  if (c.arrangers.length > 0) middle.push(`arranged by ${list(c.arrangers)}`);
-  if (c.edition) middle.push(escapeHtml(c.edition));
-  if (c.publisher) middle.push(escapeHtml(c.publisher));
-  if (c.date) middle.push(escapeHtml(c.date));
-  if (middle.length > 0) parts.push(withTerminalPeriod(middle.join(', ')));
-
-  if (opts.includePageRef) {
-    if (opts.volume && opts.page) {
-      parts.push(`Vol. ${escapeHtml(opts.volume)}, p. ${escapeHtml(opts.page)}.`);
-    } else if (opts.page) {
-      parts.push(`P. ${escapeHtml(opts.page)}.`);
-    }
-  }
-
+  // What follows the title is one run of commas, its first word capitalized.
+  const edition = editionOf(c);
+  const run = joinClean(
+    [
+      c.editors.length > 0 ? `edited by ${andList(c.editors)}` : null,
+      c.translators.length > 0 ? `translated by ${andList(c.translators)}` : null,
+      c.arrangers.length > 0 ? `arranged by ${andList(c.arrangers)}` : null,
+      edition ? escapeHtml(edition) : null,
+      // The city only for an edition before 1900.
+      c.place && publishedBefore1900(c.date) === true ? escapeHtml(c.place) : null,
+      c.publisher ? escapeHtml(c.publisher) : null,
+      c.date ? escapeHtml(c.date) : null,
+    ],
+    ', '
+  );
+  if (run) parts.push(withTerminalPeriod(run.charAt(0).toUpperCase() + run.slice(1)));
+  const volumes = volumesOf(c);
+  if (volumes) parts.push(volumes);
   return parts.join(' ');
 }
 
@@ -179,6 +246,82 @@ export function formatCitation(
   opts: CitationOptions = {}
 ): string {
   return style === 'mla' ? formatMLA(c, opts) : formatChicago(c, opts);
+}
+
+// ---------------------------------------------------------------- Arabic ---
+
+const ARABIC_DIGITS = '٠١٢٣٤٥٦٧٨٩';
+
+/** Western digits as the Arabic-Indic ones an Arabic citation is set in. */
+export function toArabicDigits(s: string): string {
+  return s.replace(/\d/g, (d) => ARABIC_DIGITS[Number(d)]);
+}
+
+/**
+ * A date as an Arabic citation writes it: the eras by their Arabic marks
+ * (هـ، ش، م) and the digits Arabic-Indic. A Hijri year beside a Gregorian
+ * one, marked or not ("1422 AH / 2001", "1403/1983"), gets both marks.
+ */
+export function arabicDate(date: string): string {
+  let d = date.trim();
+  const pair = /^(\d{3,4})\s*(?:AH|هـ)?\s*\/\s*(\d{4})\s*(?:CE|AD|م)?$/i.exec(d);
+  if (pair && Number(pair[2]) >= 1500) {
+    d = `${pair[1]} هـ / ${pair[2]} م`;
+  } else {
+    d = d.replace(/\bAH\b/gi, 'هـ').replace(/\bSh\b/g, 'ش').replace(/\b(?:CE|AD)\b/gi, 'م');
+  }
+  return toArabicDigits(d);
+}
+
+/** Arabic names in running order: «أ»، «أ وب»، «أ، ب وج». */
+function arabicList(names: string[]): string {
+  const n = names.map(escapeHtml);
+  if (n.length <= 1) return n.join('');
+  return `${n.slice(0, -1).join('، ')} و${n[n.length - 1]}`;
+}
+
+/**
+ * The citation in Arabic, for the record the source gives in Arabic script
+ * (`citation_arabic`). It follows Arabic bibliographic practice, not an
+ * English style sheet: the roles in Arabic (تحقيق، ترجمة، ترتيب), the
+ * Arabic comma, Arabic-Indic digits, the place always given, and no italics,
+ * which Arabic type does not have.
+ *
+ * Bibliography entry:
+ *   سليم بن قيس الهلالي. كتاب سليم بن قيس. تحقيق: محمد باقر الأنصاري.
+ *   الطبعة الأولى. قم: دليل ما، ١٤٢٢ هـ / ٢٠٠١ م.
+ * Footnote:
+ *   سليم بن قيس الهلالي، كتاب سليم بن قيس، تحقيق: محمد باقر الأنصاري،
+ *   الطبعة الأولى (قم: دليل ما، ١٤٢٢ هـ / ٢٠٠١ م)، ج ٢، ص ١٥.
+ */
+export function formatArabicCitation(c: CitationData, opts: CitationOptions = {}): string {
+  const authors = arabicList(c.authors.length > 0 ? c.authors : c.authors_full);
+  const title = escapeHtml(c.title);
+  const rawEdition = editionOf(c);
+  // «الأولى» is the edition's number alone: it reads as «الطبعة الأولى».
+  const edition = rawEdition
+    ? escapeHtml(toArabicDigits(/^ال(?!طبعة)/.test(rawEdition) ? `الطبعة ${rawEdition}` : rawEdition))
+    : null;
+  const roles = [
+    c.editors.length > 0 ? `تحقيق: ${arabicList(c.editors)}` : null,
+    c.translators.length > 0 ? `ترجمة: ${arabicList(c.translators)}` : null,
+    c.arrangers.length > 0 ? `ترتيب: ${arabicList(c.arrangers)}` : null,
+    edition,
+  ];
+  const house = escapeHtml(joinClean([c.place, c.publisher], ': '));
+  const imprint = joinClean([house, c.date ? escapeHtml(arabicDate(c.date)) : null], '، ');
+
+  if (opts.form === 'note') {
+    const body = joinClean([authors, title, ...roles], '، ') + (imprint ? ` (${imprint})` : '');
+    let where: string | null = null;
+    if (opts.includePageRef && opts.page) {
+      const page = `ص ${escapeHtml(toArabicDigits(opts.page))}`;
+      where = opts.volume ? `ج ${escapeHtml(toArabicDigits(opts.volume))}، ${page}` : page;
+    }
+    return withTerminalPeriod(joinClean([body, where], '، '));
+  }
+
+  return joinClean([authors, title, ...roles, imprint], '. ').replace(/([^.])$/, '$1.');
 }
 
 /** The formatted citation as plain text, for copying: without the <em> tags, and with what was escaped for HTML restored. */
@@ -202,11 +345,6 @@ function escapeHtml(s: string): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
-}
-
-/** Names joined for a citation, each escaped. */
-function list(names: string[]): string {
-  return names.map(escapeHtml).join(', ');
 }
 
 /** A bibliography entry names its authors in full where the corpus has the full form (5.0.0), else as given. */
@@ -258,7 +396,14 @@ export const CITATION_WARNING_LABELS: Record<string, string> = {
 export function citationWarningLabel(warning: string): string {
   const term = warning.trim();
   const key = term.toLowerCase().replace(/\s+/g, '_');
-  if (CITATION_WARNING_LABELS[key]) return CITATION_WARNING_LABELS[key];
+  if (CITATION_WARNING_LABELS[key]) {
+    // The sentence in the interface language; the English above is the
+    // source text and the fallback.
+    return i18next.t(`citationWarnings.${key}` as 'citationWarnings.title_variant', {
+      ns: 'shared',
+      defaultValue: CITATION_WARNING_LABELS[key],
+    });
+  }
   if (/^[a-z0-9]+(_[a-z0-9]+)+$/.test(term)) {
     const words = term.replace(/_/g, ' ');
     return `${words.charAt(0).toUpperCase()}${words.slice(1)}.`;

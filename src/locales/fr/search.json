@@ -1,0 +1,81 @@
+{
+  "form": {
+    "heading": "Recherche",
+    "reset": "Réinitialiser la recherche",
+    "submit": "Rechercher",
+    "searching": "Recherche en cours...",
+    "remove": "Supprimer",
+    "placeholder": "ابحث",
+    "invalidWildcard": "Utilisation incorrecte du caractère générique"
+  },
+  "modes": {
+    "surface": "Surface",
+    "lemma": "Lemme",
+    "root": "Racine"
+  },
+  "boolean": {
+    "and": "ET",
+    "or": "OU",
+    "addTerm": "+ Ajouter un terme",
+    "ignoreClitics": "Ignorer les clitiques"
+  },
+  "proximity": {
+    "within": "dans un rayon de",
+    "tokens": "mots",
+    "distanceLabel": "Distance {{n}}",
+    "removeTerm": "Supprimer le terme de proximité {{n}}",
+    "removePageTerm": "Supprimer le terme ET {{n}}",
+    "ordered": "Ordonné",
+    "asWritten": "(dans l'ordre saisi)",
+    "asWrittenTitle": "Activé : les termes doivent apparaître dans l'ordre où vous les avez saisis, le premier avant le deuxième, le deuxième avant le troisième, etc. Désactivé : ils peuvent apparaître dans n'importe quel ordre, dans la limite de la distance fixée.",
+    "alsoOnPage": "Également sur la page",
+    "addTerm": "+ Ajouter un terme de proximité",
+    "addPageTerm": "+ Ajouter un terme ET"
+  },
+  "readings": {
+    "levels": {
+      "stored": "Première lecture",
+      "likely": "Lectures probables",
+      "every": "Toutes les lectures"
+    },
+    "hide": "Masquer",
+    "advanced": "Avancé",
+    "advancedWithLevel": "Avancé ({{level}})",
+    "selectLabel": "Lectures à inclure",
+    "help": {
+      "root": "Lorsqu'un mot admet plusieurs racines possibles, l'analyseur en choisit une, parfois à tort. Vous pouvez inclure ici d'autres racines possibles selon leur probabilité.",
+      "lemma": "Lorsqu'un mot admet plusieurs lemmes possibles, l'analyseur en choisit un, parfois à tort. Vous pouvez inclure ici d'autres lemmes possibles selon leur probabilité."
+    }
+  },
+  "wildcard": {
+    "surfaceOnly": "Les caractères génériques ne sont pris en charge qu'en mode Surface",
+    "needsLetters": "Un mot avec caractère générique doit compter au moins 2 lettres en plus de *",
+    "onlyOne": "Un seul caractère générique (*) par terme de recherche",
+    "notAtStart": "Le caractère générique ne peut pas figurer en début de mot"
+  },
+  "names": {
+    "kunyaPlaceholder": "كنية/لقب",
+    "nasabPlaceholder": "نَسَب",
+    "nisbaPlaceholder": "نسبة",
+    "shuhraPlaceholder": "شهرة",
+    "addLaqab": "+ Ajouter un laqab",
+    "addNisba": "+ Ajouter une nisba",
+    "addShuhra": "+ Ajouter une shuhra",
+    "removeShuhra": "Supprimer la shuhra",
+    "includeKunyaNisba": "Inclure kunya + nisba",
+    "includeKunyaNisbaHelp": "Ajoute une recherche portant sur la kunya et la nisba seules, p. ex. أبو منصور الأصبهاني",
+    "includeKunyaNasab": "Inclure kunya + 1er nasab",
+    "includeKunyaNasabHelp": "Ajoute une recherche portant sur la kunya et le premier nom du nasab seuls, p. ex. أبو محمد أحمد",
+    "nasabHelp": "Saisissez un nasab d'au moins deux noms, p. ex. معمر بن أحمد",
+    "includeOneNasab": "Inclure le nasab à 1 élément",
+    "includeOneNasabHelp": "Ajoute une recherche portant sur le seul premier nom du nasab, p. ex. محمد",
+    "includeOneNasabNisba": "Inclure le nasab à 1 élément + nisba",
+    "includeOneNasabNisbaHelp": "Ajoute une recherche portant sur le premier nom du nasab et la nisba seuls, p. ex. محمد الدمشقي",
+    "includeTwoNasab": "Inclure le nasab à 2 éléments",
+    "includeTwoNasabHelp": "Ajoute une recherche portant sur les deux premiers noms du nasab seuls, p. ex. محمد بن أحمد",
+    "nisbaHelp": "Saisissez une nisba, p. ex. الأصبهاني",
+    "shuhraHelp": "Saisissez une shuhra, p. ex. أبو زرعة",
+    "deleteName": "Supprimer le nom",
+    "generatedPatterns": "Motifs générés ({{n}})"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "panel": {
+    "variants": "Variantes",
+    "backToResults": "← Résultats",
+    "variantsOnlyUnder_one": "Disponible uniquement jusqu'à {{max}} résultat",
+    "variantsOnlyUnder_many": "Disponible uniquement jusqu'à {{max}} résultats",
+    "variantsOnlyUnder_other": "Disponible uniquement jusqu'à {{max}} résultats",
+    "variantsFailed": "Échec du chargement des variantes : {{error}}",
+    "export": "Exporter ({{n}})",
+    "exporting": "Exportation…",
+    "exportingProgress": "Exportation {{done}} / {{total}}…",
+    "exportCsv": "Exporter en CSV",
+    "exportExcel": "Exporter en Excel",
+    "variantsSummary_one": "{{n}} variante · {{ms}} ms",
+    "variantsSummary_many": "{{n}} variantes · {{ms}} ms",
+    "variantsSummary_other": "{{n}} variantes · {{ms}} ms",
+    "elapsed": " · {{ms}} ms",
+    "lowerBoundTitle_one": "Borne inférieure : la recherche s'est arrêtée après vérification de {{total}} page correspondante (plafond d'occurrences vérifiées ou temps imparti). Activez « Décomptes exacts » dans les paramètres (mode hors ligne) pour obtenir le total exact.",
+    "lowerBoundTitle_many": "Borne inférieure : la recherche s'est arrêtée après vérification de {{total}} pages correspondantes (plafond d'occurrences vérifiées ou temps imparti). Activez « Décomptes exacts » dans les paramètres (mode hors ligne) pour obtenir le total exact.",
+    "lowerBoundTitle_other": "Borne inférieure : la recherche s'est arrêtée après vérification de {{total}} pages correspondantes (plafond d'occurrences vérifiées ou temps imparti). Activez « Décomptes exacts » dans les paramètres (mode hors ligne) pour obtenir le total exact.",
+    "searching": "Recherche en cours...",
+    "noResults": "Aucun résultat",
+    "enterQuery": "Saisissez une requête",
+    "computingVariants": "Calcul des variantes…"
+  },
+  "variants": {
+    "none": "Aucune variante trouvée. La requête ne produit peut-être aucune expression attestée dans le corpus.",
+    "sampled_one": "Échantillon de {{scanned}} page correspondante sur {{total}}. Les décomptes sont des estimations.",
+    "sampled_many": "Échantillon de {{scanned}} pages correspondantes sur {{total}}. Les décomptes sont des estimations.",
+    "sampled_other": "Échantillon de {{scanned}} pages correspondantes sur {{total}}. Les décomptes sont des estimations."
+  },
+  "list": {
+    "volPage": "Vol.:p.",
+    "context": "Contexte",
+    "title": "Titre",
+    "loadingMore": "Chargement de la suite...",
+    "loadMore": "Charger la suite",
+    "maxReached": "{{shown}} affichés sur {{total}} (maximum atteint)",
+    "maxReachedCapped": "{{shown}} affichés sur {{total}}+ (maximum atteint)",
+    "firstVerified_one": "Affichage de {{shown}} page vérifiée (le décompte est une borne inférieure)",
+    "firstVerified_many": "Affichage des {{shown}} premières pages vérifiées (le décompte est une borne inférieure)",
+    "firstVerified_other": "Affichage des {{shown}} premières pages vérifiées (le décompte est une borne inférieure)",
+    "allLoaded_one": "{{shown}} résultat chargé, liste complète",
+    "allLoaded_many": "Les {{shown}} résultats sont tous chargés",
+    "allLoaded_other": "Les {{shown}} résultats sont tous chargés"
+  },
+  "row": {
+    "bookFallbackTitle": "Livre {{id}}"
+  },
+  "citation": {
+    "unavailable": "Aucune donnée de citation n'est disponible pour ce texte.",
+    "style": "Style :",
+    "chicago": "Chicago",
+    "mla": "MLA",
+    "bibliography": "Bibliographie",
+    "footnote": "Note de bas de page",
+    "worksCited": "Ouvrages cités",
+    "inText": "Dans le texte",
+    "copy": "Copier",
+    "copied": "Copié",
+    "pageRefOmitted": "Le volume et le numéro de page ont été omis de la citation.",
+    "onWorkBy": "Sur un ouvrage de {{author}}."
+  },
+  "rateLimit": {
+    "waiting": "En attente du serveur…"
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "common": {
+    "unknown": "غير معروف",
+    "cancel": "إلغاء",
+    "close": "إغلاق",
+    "columns": {
+      "title": "العنوان",
+      "author": "المؤلف",
+      "death": "الوفاة",
+      "genre": "التصنيف"
+    },
+    "filters": {
+      "death": "الوفاة:",
+      "from": "من",
+      "to": "إلى",
+      "genre": "التصنيف:",
+      "search": "بحث:",
+      "titleOrAuthor": "العنوان أو المؤلف",
+      "selectedCount": "المحدَّد: {{n}}",
+      "clear": "مسح عوامل التصفية"
+    }
+  },
+  "years": {
+    "ah": "{{year}} هـ",
+    "bh": "{{year}} ق.هـ",
+    "approximate": "نحو {{year}}",
+    "death": "ت {{date}}",
+    "ordinal_ordinal_other": "{{count}}",
+    "century": {
+      "ah": "القرن {{nth}} هـ",
+      "bh": "القرن {{nth}} ق.هـ"
+    }
+  },
+  "browser": {
+    "title": "متصفّح البيانات الوصفية",
+    "textCount_zero": "{{formatted}} نص",
+    "textCount_one": "{{formatted}} نص",
+    "textCount_two": "{{formatted}} نصّان",
+    "textCount_few": "{{formatted}} نصوص",
+    "textCount_many": "{{formatted}} نصًا",
+    "textCount_other": "{{formatted}} نص",
+    "authorCount_zero": "{{formatted}} مؤلف",
+    "authorCount_one": "{{formatted}} مؤلف",
+    "authorCount_two": "{{formatted}} مؤلفان",
+    "authorCount_few": "{{formatted}} مؤلفين",
+    "authorCount_many": "{{formatted}} مؤلفًا",
+    "authorCount_other": "{{formatted}} مؤلف",
+    "export": {
+      "button": "تصدير البيانات الوصفية",
+      "csv": "تصدير بصيغة CSV",
+      "excel": "تصدير بصيغة Excel"
+    },
+    "tabs": {
+      "texts": "متصفّح النصوص",
+      "authors": "متصفّح المؤلفين"
+    },
+    "filters": {
+      "allGenres": "كل التصنيفات",
+      "authorName": "اسم المؤلف"
+    },
+    "empty": {
+      "texts": "لا كتب توافق عوامل التصفية",
+      "authors": "لا مؤلفين يوافقون عوامل التصفية"
+    },
+    "authorColumns": {
+      "name": "الاسم",
+      "books": "عدد الكتب",
+      "genres": "التصنيفات"
+    },
+    "authorBooks": {
+      "back": "العودة إلى المؤلفين",
+      "bookCount_zero": "لا كتب",
+      "bookCount_one": "كتاب واحد",
+      "bookCount_two": "كتابان",
+      "bookCount_few": "{{count}} كتب",
+      "bookCount_many": "{{count}} كتابًا",
+      "bookCount_other": "{{count}} كتاب"
+    }
+  },
+  "detail": {
+    "backToList": "العودة إلى القائمة",
+    "openText": "فتح النص",
+    "unknownAuthor": "مؤلف غير معروف",
+    "onAWorkBy": "على كتابٍ من تأليف ",
+    "kashshafData": "بيانات كشّاف",
+    "fields": {
+      "kashshafId": "معرّف كشّاف",
+      "kashshafIdTooltip": "المعرّف الفريد للكتاب في مدوّنة كشّاف",
+      "genre": "التصنيف",
+      "tokenCount": "عدد الكلمات",
+      "authorId": "معرّف المؤلف",
+      "authorIdTooltipPerson": "المعرّف الفريد للشخص في مدوّنة كشّاف: معرّف واحد لكل شخص، أيًّا كانت المعرّفات التي أعطته إياها المصادر",
+      "authorIdTooltip": "المعرّف الفريد للمؤلف في مدوّنة كشّاف",
+      "death": "الوفاة",
+      "deathTooltip": "تاريخ تقديري، أو الفترة التي نشط فيها المؤلف",
+      "pageCount": "عدد الصفحات",
+      "sourceCorpus": "المدوّنة المصدر",
+      "sourceCorpusTooltip": "المدوّنة التي أُخذ منها هذا النص",
+      "sourceId": "معرّف المصدر",
+      "sourceIdTooltip": "المعرّف الفريد لهذا النص في المدوّنة المصدر",
+      "pageNumbers": "أرقام الصفحات",
+      "pageNumbersTooltip": "هل أرقام الصفحات المعروضة هي أرقام الطبعة المطبوعة أم لا"
+    },
+    "citation": "التوثيق",
+    "metadata": {
+      "heading": "بيانات الكتاب والطبعة",
+      "title": "العنوان",
+      "author": "المؤلف",
+      "publication": {
+        "publishers": "الناشر",
+        "places": "مكان النشر",
+        "dates": "تاريخ النشر",
+        "edition": "الطبعة",
+        "series": "السلسلة",
+        "volumes": "الأجزاء",
+        "pageRange": "نطاق الصفحات",
+        "pageCount": "عدد الصفحات",
+        "containerTitles": "عنوان الوعاء"
+      },
+      "persons": {
+        "editors": "المحققون",
+        "translators": "المترجمون",
+        "commentators": "الشرّاح",
+        "arrangers": "المرتِّبون",
+        "reviewers": "المراجعون",
+        "transmitters": "الرواة",
+        "prefaceBy": "التقديم",
+        "transcribers": "النسّاخ",
+        "digitalEncoders": "المرمِّزون الرقميون",
+        "digitalPreparers": "المعدّون الرقميون",
+        "contributors": "المساهمون"
+      }
+    },
+    "tags": {
+      "expand": "توسيع",
+      "collapse": "طيّ"
+    }
+  },
+  "textSelection": {
+    "header": {
+      "select": "تحديد النصوص",
+      "createCollection": "إنشاء مجموعة",
+      "editCollection": "تعديل المجموعة",
+      "editNamed": "تعديل: {{name}}"
+    },
+    "tabs": {
+      "all": "كل النصوص ({{formatted}})",
+      "selected": "النصوص المحددة ({{n}})"
+    },
+    "saveCollection": "حفظ المجموعة",
+    "filters": {
+      "all": "الكل",
+      "collection": "المجموعة:"
+    },
+    "actions": {
+      "selectShowing": "تحديد المعروض ({{n}})",
+      "clearAllSelected": "إلغاء تحديد الكل",
+      "clearAll": "مسح الكل"
+    },
+    "empty": {
+      "noFilterMatches": "لا كتب توافق عوامل التصفية",
+      "noneSelected": "لم يُحدَّد أي نص",
+      "noMatches": "لا نتائج مطابقة"
+    },
+    "filterSelectedPlaceholder": "تصفية النصوص المحددة",
+    "footer": {
+      "selected_zero": "{{formatted}} نص محدد",
+      "selected_one": "{{formatted}} نص محدد",
+      "selected_two": "{{formatted}} نصّان محددان",
+      "selected_few": "{{formatted}} نصوص محددة",
+      "selected_many": "{{formatted}} نصًا محددًا",
+      "selected_other": "{{formatted}} نص محدد",
+      "confirm": "تأكيد",
+      "updateCollection": "تحديث المجموعة"
+    }
+  },
+  "books": {
+    "title": "تصفّح النصوص",
+    "searchPlaceholder": "ابحث في العناوين أو المؤلفين",
+    "allGenres": "كل التصنيفات",
+    "empty": "لا كتب",
+    "unknownAuthor": "مؤلف غير معروف",
+    "pages_zero": "لا صفحات",
+    "pages_one": "صفحة واحدة",
+    "pages_two": "صفحتان",
+    "pages_few": "{{count}} صفحات",
+    "pages_many": "{{count}} صفحة",
+    "pages_other": "{{count}} صفحة"
+  },
+  "collections": {
+    "title": "المجموعات",
+    "loadError": "تعذّر تحميل المجموعات: {{error}}",
+    "confirmDelete": "أتريد حذف هذه المجموعة؟",
+    "empty": "لا مجموعات بعد",
+    "create": "إنشاء مجموعة",
+    "created": "أُنشئت في {{date}}",
+    "textCount_zero": "لا نصوص",
+    "textCount_one": "نص واحد",
+    "textCount_two": "نصّان",
+    "textCount_few": "{{count}} نصوص",
+    "textCount_many": "{{count}} نصًا",
+    "textCount_other": "{{count}} نص",
+    "delete": "حذف المجموعة",
+    "expand": "توسيع",
+    "collapse": "طيّ",
+    "descriptionPlaceholder": "أضف وصفًا",
+    "save": "حفظ",
+    "noDescription": "لا وصف",
+    "editDescription": "تعديل الوصف",
+    "hint": "انقر مجموعةً لتعديل نصوصها."
+  },
+  "saveCollection": {
+    "title": "حفظ المجموعة",
+    "save": "حفظ",
+    "name": "الاسم",
+    "namePlaceholder": "أدخل اسم المجموعة",
+    "duplicate": "توجد مجموعة بهذا الاسم",
+    "description": "الوصف <muted>(اختياري)</muted>",
+    "descriptionPlaceholder": "أضف وصفًا",
+    "saveFailed": "تعذّر الحفظ: {{message}}"
+  },
+  "searchInText": {
+    "title": "البحث في النص",
+    "prompt": "أتريد إضافة هذا النص إلى تحديدك الحالي، أم إلغاء التحديد والبحث في هذا النص وحده؟",
+    "clearSelection": "إلغاء التحديد",
+    "addToSelection": "إضافة إلى التحديد"
+  }
+}

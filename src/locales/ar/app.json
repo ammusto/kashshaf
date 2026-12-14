@@ -1,0 +1,106 @@
+{
+  "startup": {
+    "loading": "جارٍ التحميل...",
+    "checkingCorpus": "جارٍ فحص بيانات المدوّنة...",
+    "statusCheckFailed": "تعذّر فحص الحالة: {{error}}"
+  },
+  "reader": {
+    "boundaryName": "القارئ"
+  },
+  "variants": {
+    "unavailable": "الصيغ متاحة فقط عند البحث بمدخل معجمي واحد أو جذر واحد."
+  },
+  "notices": {
+    "noPagesToOpen": "ليس في هذا النص صفحات تُفتح.",
+    "alreadyInSelection": "هذا النص موجود في تحديدك. يجري البحث في {{total}} من النصوص.",
+    "addedToSelection": "أُضيف إلى تحديدك. يجري البحث في {{total}} من النصوص.",
+    "selectionCleared": "أُلغي التحديد. يجري البحث في هذا النص وحده."
+  },
+  "toolbar": {
+    "menu": "القائمة",
+    "browseTexts": "تصفّح النصوص",
+    "history": "السجل",
+    "saved": "المحفوظات",
+    "collections": "المجموعات",
+    "help": "المساعدة",
+    "bugReport": "خلل؟",
+    "bugReportTitle": "الإبلاغ عن مشكلة",
+    "about": "حول",
+    "settings": "الإعدادات",
+    "selectTexts": "تحديد النصوص",
+    "searching": "البحث في:",
+    "textsCount": "{{total}} من النصوص",
+    "allTexts": "كل النصوص",
+    "saveAsCollection": "حفظ كمجموعة",
+    "onlineMode": "الوضع المتصل",
+    "onlineModeTitle": "تعمل الآن في الوضع المتصل. انقر لتنزيل المدوّنة والعمل دون اتصال.",
+    "webBadge": "ويب v{{version}}",
+    "upToDate": {
+      "title": "لا تحديثات",
+      "message": "أنت تستخدم أحدث إصدار من كشّاف.",
+      "messageWithVersion": "أنت تستخدم أحدث إصدار من كشّاف (v{{version}}).",
+      "ok": "موافق"
+    },
+    "language": "اللغة",
+    "nativeMenu": {
+      "settings": "الإعدادات",
+      "checkForUpdates": "التحقق من التحديثات",
+      "deleteLocalData": "حذف البيانات المحلية",
+      "about": "حول",
+      "quit": "إنهاء"
+    }
+  },
+  "sidebar": {
+    "open": "فتح الشريط الجانبي (Ctrl+B)",
+    "collapse": "طيّ الشريط الجانبي (Ctrl+B)",
+    "terms": "الألفاظ",
+    "names": "الأسماء",
+    "boolean": "منطقي",
+    "proximity": "التقارب"
+  },
+  "metadataTooltip": {
+    "title": "العنوان",
+    "author": "المؤلف",
+    "death": "الوفاة",
+    "corpus": "المدوّنة"
+  },
+  "books": {
+    "loadFailed": "تعذّر تحميل الكتب: {{error}}"
+  },
+  "tabs": {
+    "defaultLabel": "بحث",
+    "nameSearch": "البحث عن الأسماء"
+  },
+  "searchErrors": {
+    "searchFailed": "تعذّر البحث: {{error}}",
+    "proximityFailed": "تعذّر البحث بالتقارب: {{error}}",
+    "nameFailed": "تعذّر البحث عن الاسم: {{error}}",
+    "loadMoreFailed": "تعذّر تحميل المزيد من النتائج: {{error}}"
+  },
+  "online": {
+    "unknownError": "خطأ غير معروف",
+    "http": "HTTP {{status}}",
+    "tocHttp": "المحتويات: HTTP {{status}}",
+    "bookHttp": "الكتاب {{id}}: HTTP {{status}}"
+  },
+  "pagination": {
+    "notPrintPages": "أرقام الصفحات ليست أرقام طبعة مطبوعة",
+    "notice": "أرقام الصفحات ليست أرقام طبعة مطبوعة.",
+    "noticeWithReason": "أرقام الصفحات ليست أرقام طبعة مطبوعة: {{reason}}.",
+    "reasons": {
+      "notPrintMatched": "المصدر يذكر أن ترقيمه لا يوافق المطبوع",
+      "machineCut": "كشّاف هو الذي قسّم النص إلى صفحات",
+      "autoNumbered": "المصدر رقّم الصفحات آليًا"
+    },
+    "basis": {
+      "printMatched": "موافق للطبعة المطبوعة",
+      "notPrintMatched": "غير موافق للطبعة المطبوعة",
+      "machineCut": "قسّمه كشّاف إلى صفحات",
+      "autoNumbered": "رقّمه المصدر آليًا",
+      "unknown": "غير مسجَّل"
+    }
+  },
+  "export": {
+    "excelWorkbook": "مصنّف Excel"
+  }
+}

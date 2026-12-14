@@ -1,0 +1,67 @@
+{
+  "panel": {
+    "variants": "Varianti",
+    "backToResults": "← Risultati",
+    "variantsOnlyUnder_one": "Disponibile solo con non più di {{max}} risultato",
+    "variantsOnlyUnder_many": "Disponibile solo con non più di {{max}} risultati",
+    "variantsOnlyUnder_other": "Disponibile solo con non più di {{max}} risultati",
+    "variantsFailed": "Impossibile caricare le varianti: {{error}}",
+    "export": "Esporta ({{n}})",
+    "exporting": "Esportazione…",
+    "exportingProgress": "Esportazione {{done}} / {{total}}…",
+    "exportCsv": "Esporta in CSV",
+    "exportExcel": "Esporta in Excel",
+    "variantsSummary_one": "{{n}} variante · {{ms}} ms",
+    "variantsSummary_many": "{{n}} varianti · {{ms}} ms",
+    "variantsSummary_other": "{{n}} varianti · {{ms}} ms",
+    "elapsed": " · {{ms}} ms",
+    "lowerBoundTitle_one": "Limite inferiore: la ricerca si è fermata dopo aver verificato {{total}} pagina corrispondente (tetto di risultati verificati o tempo massimo). Attiva «Conteggi esatti» nelle Impostazioni (modalità offline) per il totale esatto.",
+    "lowerBoundTitle_many": "Limite inferiore: la ricerca si è fermata dopo aver verificato {{total}} pagine corrispondenti (tetto di risultati verificati o tempo massimo). Attiva «Conteggi esatti» nelle Impostazioni (modalità offline) per il totale esatto.",
+    "lowerBoundTitle_other": "Limite inferiore: la ricerca si è fermata dopo aver verificato {{total}} pagine corrispondenti (tetto di risultati verificati o tempo massimo). Attiva «Conteggi esatti» nelle Impostazioni (modalità offline) per il totale esatto.",
+    "searching": "Ricerca in corso...",
+    "noResults": "Nessun risultato",
+    "enterQuery": "Inserisci una ricerca",
+    "computingVariants": "Calcolo delle varianti…"
+  },
+  "variants": {
+    "none": "Nessuna variante trovata. È possibile che la ricerca non produca una frase presente nel corpus.",
+    "sampled_one": "Campionate {{scanned}} di {{total}} pagina corrispondente. I conteggi sono stime.",
+    "sampled_many": "Campionate {{scanned}} di {{total}} pagine corrispondenti. I conteggi sono stime.",
+    "sampled_other": "Campionate {{scanned}} di {{total}} pagine corrispondenti. I conteggi sono stime."
+  },
+  "list": {
+    "volPage": "Vol.:Pag.",
+    "context": "Contesto",
+    "title": "Titolo",
+    "loadingMore": "Caricamento di altri risultati...",
+    "loadMore": "Carica altri",
+    "maxReached": "{{shown}} di {{total}} visualizzati (massimo raggiunto)",
+    "maxReachedCapped": "{{shown}} di {{total}}+ visualizzati (massimo raggiunto)",
+    "firstVerified_one": "Visualizzata la prima pagina verificata ({{shown}}); il conteggio è un limite inferiore",
+    "firstVerified_many": "Visualizzate le prime {{shown}} pagine verificate (il conteggio è un limite inferiore)",
+    "firstVerified_other": "Visualizzate le prime {{shown}} pagine verificate (il conteggio è un limite inferiore)",
+    "allLoaded_one": "{{shown}} risultato caricato",
+    "allLoaded_many": "Caricati tutti i {{shown}} risultati",
+    "allLoaded_other": "Caricati tutti i {{shown}} risultati"
+  },
+  "row": {
+    "bookFallbackTitle": "Libro {{id}}"
+  },
+  "citation": {
+    "unavailable": "Non sono disponibili dati di citazione per questo testo.",
+    "style": "Stile:",
+    "chicago": "Chicago",
+    "mla": "MLA",
+    "bibliography": "Bibliografia",
+    "footnote": "Nota a piè di pagina",
+    "worksCited": "Opere citate",
+    "inText": "Nel testo",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "pageRefOmitted": "Volume e numero di pagina sono stati omessi dalla citazione.",
+    "onWorkBy": "Su un'opera di {{author}}."
+  },
+  "rateLimit": {
+    "waiting": "In attesa del server…"
+  }
+}

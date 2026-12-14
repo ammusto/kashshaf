@@ -1,3 +1,5 @@
+import i18next, { type TFunction } from 'i18next';
+
 /**
  * Matches across page breaks (corpus 4.3.0's boundary index), as the app
  * shows them.
@@ -28,9 +30,6 @@ export function phraseExceedsCrossPageSpan(query: string): boolean {
   return query.trim().split(/\s+/).filter(Boolean).length > CROSS_PAGE_MAX_SPAN;
 }
 
-/** The note under a long phrase. */
-export const LONG_PHRASE_NOTE = 'Long phrases may not be found where they cross a page break.';
-
 /**
  * The page label rule (C1): `part_label:page_number` in a multi-part book,
  * the page number alone otherwise; the page id when nothing is printed.
@@ -47,10 +46,18 @@ export function pageLabelC1(partLabel: string | undefined, pageNumber: string | 
  * rest is on the page after (`continues on p. 11`) or before (`continues
  * from p. 10`). `secondaryIsAfter` is decided by the caller from the spine
  * (or, without one, by page order within the part).
+ *
+ * `t` is the caller's `useTranslation('shared')` function; without one the
+ * text comes from the i18next instance the app initialised, at call time.
  */
-export function continuationLabel(secondary: SecondarySpan, secondaryIsAfter: boolean, multiPart: boolean): string {
+export function continuationLabel(
+  secondary: SecondarySpan,
+  secondaryIsAfter: boolean,
+  multiPart: boolean,
+  t: TFunction<'shared'> = i18next.getFixedT(null, 'shared')
+): string {
   const label = pageLabelC1(secondary.part_label, secondary.page_number, secondary.page_id, secondary.part_index, multiPart);
-  return secondaryIsAfter ? `continues on p. ${label}` : `continues from p. ${label}`;
+  return secondaryIsAfter ? t('crossPage.continuesOn', { label }) : t('crossPage.continuesFrom', { label });
 }
 
 /** Whether the secondary page comes after the primary, without a spine: by (part, page). */

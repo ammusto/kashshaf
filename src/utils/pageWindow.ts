@@ -126,6 +126,66 @@ export function indexAtOffset(offsets: number[], y: number): number {
   return lo;
 }
 
+/**
+ * The tallest the scrolling column is ever made, in px.
+ *
+ * A browser cannot lay out anything taller than a fixed limit: about 33.5
+ * million px in Chromium and WebKit, about 17.9 million in Firefox. A book
+ * of 42,000 pages at 1,500 px a page is 63 million: everything past the
+ * limit (volume 55 or so of 110) could not be scrolled to, a jump there
+ * landed on blank space, and the page in view was read off a scroll
+ * position that could go no further. Ten million is under every limit.
+ */
+export const MAX_COLUMN_HEIGHT = 10_000_000;
+
+/**
+ * How the column is laid out around the mounted window.
+ *
+ * The mounted pages always have their real height, so reading and scrolling
+ * through them is the same in any book. The spacers above and below stand
+ * for the pages that are not mounted: at their real height where the whole
+ * book fits under the limit (`scale` 1), and otherwise shrunk by one factor,
+ * so that the column is exactly the limit tall and the scrollbar still
+ * stands for the whole book in proportion.
+ */
+export interface ColumnLayout {
+  /** The spacer above the mounted pages, as rendered. */
+  before: number;
+  /** The spacer below them, as rendered. */
+  after: number;
+  /** Rendered px per real px in the spacers: 1 unless the book is too tall. */
+  scale: number;
+}
+
+export function columnLayout(w: PageWindow, offsets: number[], limit: number = MAX_COLUMN_HEIGHT): ColumnLayout {
+  const last = offsets.length - 1;
+  const total = offsets[last] ?? 0;
+  const start = offsets[Math.min(w.start, last)] ?? 0;
+  const end = offsets[Math.min(w.end, last)] ?? total;
+  const realBefore = start;
+  const realAfter = Math.max(0, total - end);
+  const outside = realBefore + realAfter;
+  if (total <= limit || outside <= 0) return { before: realBefore, after: realAfter, scale: 1 };
+  const scale = Math.max(0, limit - (end - start)) / outside;
+  return { before: realBefore * scale, after: realAfter * scale, scale };
+}
+
+/**
+ * The page at scroll position `y` of a column laid out by [`columnLayout`]:
+ * inside a spacer the position is first taken back to real px. Where the
+ * column is not scaled this is [`indexAtOffset`].
+ */
+export function indexAtScroll(w: PageWindow, offsets: number[], layout: ColumnLayout, y: number): number {
+  if (layout.scale === 1) return indexAtOffset(offsets, y);
+  const last = offsets.length - 1;
+  const start = offsets[Math.min(w.start, last)] ?? 0;
+  const end = offsets[Math.min(w.end, last)] ?? start;
+  const mounted = end - start;
+  if (y < layout.before) return indexAtOffset(offsets, layout.scale > 0 ? y / layout.scale : 0);
+  if (y < layout.before + mounted) return indexAtOffset(offsets, start + (y - layout.before));
+  return indexAtOffset(offsets, layout.scale > 0 ? end + (y - layout.before - mounted) / layout.scale : end);
+}
+
 /** Keys of `loaded` that fall outside the range worth keeping. */
 export function evictable(loaded: Iterable<number>, keep: PageWindow): number[] {
   const out: number[] = [];

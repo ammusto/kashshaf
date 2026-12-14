@@ -10,7 +10,7 @@ export function AddRowButton({ label, onClick, testId }: AddRowButtonProps) {
     <button
       onClick={onClick}
       data-testid={testId}
-      className="w-full h-9 border-2 border-dashed border-app-border-medium rounded-lg
+      className="w-full h-9 border-2 border-dashed border-app-border-medium rounded-md
                text-app-text-secondary text-sm font-medium
                hover:border-app-accent hover:text-app-accent transition-colors flex-shrink-0"
     >

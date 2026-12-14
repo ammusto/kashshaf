@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import type { AppUpdateStatus } from '../../types';
 
 interface AppUpdateModalProps {
@@ -14,6 +15,7 @@ export function AppUpdateModal({
   onUpdate,
   onSkip,
 }: AppUpdateModalProps) {
+  const { t } = useTranslation('system');
   const [doNotShowAgain, setDoNotShowAgain] = useState(false);
 
   const isRequired = updateStatus.update_required;
@@ -33,7 +35,7 @@ export function AppUpdateModal({
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
               </svg>
             )}
-            {isRequired ? 'Update Required' : 'Update Available'}
+            {isRequired ? t('appUpdate.titleRequired') : t('appUpdate.titleAvailable')}
           </h2>
         </div>
 
@@ -42,20 +44,34 @@ export function AppUpdateModal({
           {isRequired ? (
             <>
               <p className="text-app-text-secondary mb-4">
-                A required update is available. Your current version (<strong>v{updateStatus.current_version}</strong>) is no longer supported.
+                <Trans
+                  t={t}
+                  i18nKey="appUpdate.requiredUnsupported"
+                  values={{ version: updateStatus.current_version }}
+                  components={{ strong: <strong /> }}
+                />
               </p>
               <p className="text-app-text-secondary mb-4">
-                Please update to <strong>v{updateStatus.latest_version}</strong> to continue using Kashshaf.
+                <Trans
+                  t={t}
+                  i18nKey="appUpdate.requiredPleaseUpdate"
+                  values={{ version: updateStatus.latest_version }}
+                  components={{ strong: <strong /> }}
+                />
               </p>
             </>
           ) : (
             <>
               <p className="text-app-text-secondary mb-4">
-                A new version of Kashshaf is available and recommended.
+                {t('appUpdate.availableRecommended')}
               </p>
               <p className="text-app-text-secondary mb-4">
-                Current version: <strong>v{updateStatus.current_version}</strong><br />
-                Latest version: <strong>v{updateStatus.latest_version}</strong>
+                <Trans
+                  t={t}
+                  i18nKey="appUpdate.versions"
+                  values={{ current: updateStatus.current_version, latest: updateStatus.latest_version }}
+                  components={{ strong: <strong />, br: <br /> }}
+                />
               </p>
             </>
           )}
@@ -67,7 +83,7 @@ export function AppUpdateModal({
               rel="noopener noreferrer"
               className="text-app-accent hover:underline"
             >
-              What's New?
+              {t('appUpdate.whatsNew')}
             </a>
           </div>
 
@@ -80,7 +96,7 @@ export function AppUpdateModal({
                 onChange={(e) => setDoNotShowAgain(e.target.checked)}
                 className="w-4 h-4 rounded border-gray-300 text-app-accent focus:ring-app-accent"
               />
-              Do not show again
+              {t('common.doNotShowAgain')}
             </label>
           )}
         </div>
@@ -90,16 +106,16 @@ export function AppUpdateModal({
           {!isRequired && (
             <button
               onClick={() => onSkip(doNotShowAgain)}
-              className="px-4 py-2 rounded-lg text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+              className="px-4 py-2 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors"
             >
-              Skip
+              {t('appUpdate.skip')}
             </button>
           )}
           <button
             onClick={onUpdate}
-            className="px-6 py-2.5 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors font-medium"
+            className="px-6 py-2.5 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors font-medium"
           >
-            Update
+            {t('common.update')}
           </button>
         </div>
       </div>

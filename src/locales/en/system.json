@@ -1,0 +1,160 @@
+{
+  "common": {
+    "close": "Close",
+    "cancel": "Cancel",
+    "update": "Update",
+    "doNotShowAgain": "Do not show again",
+    "errorWith": "<strong>Error:</strong> {{error}}"
+  },
+  "dataDir": {
+    "resolving": "Resolving…",
+    "openFolder": "Open folder",
+    "source": {
+      "portable": "Portable: next to the application",
+      "user": "Per-user data folder",
+      "dev": "Development data folder"
+    },
+    "freeOfTotal": "{{free}} free of {{total}}"
+  },
+  "download": {
+    "appTooOld": {
+      "title": "App update required",
+      "message": "Your app version is too old for the published corpus. Please update the app to continue.",
+      "primary": "Download update"
+    },
+    "updateRequired": {
+      "title": "Corpus update required",
+      "message": "The corpus format has changed, so this version of the app cannot read {{local}}. {{remote}} ({{size}}) uses the new format. Update the corpus to keep working offline, or use online mode until you do.",
+      "localKnown": "corpus {{version}}",
+      "localUnknown": "the installed corpus",
+      "remoteKnown": "Version {{version}}",
+      "remoteUnknown": "The current version",
+      "primary": "Update now"
+    },
+    "updateAvailable": {
+      "title": "Corpus update available",
+      "message": "You have corpus {{local}}. Version {{remote}} is available ({{size}}). Your current corpus keeps working until you update.",
+      "localUnknown": "(unknown version)",
+      "remoteUnknown": "(unknown)",
+      "primary": "Update now"
+    },
+    "noCorpus": {
+      "title": "Download the corpus",
+      "message": "Offline use needs the corpus on this computer ({{size}}). Download it now, or use online mode and download later from the toolbar.",
+      "primary": "Download {{size}}"
+    },
+    "whatChanged": "What changed",
+    "destination": {
+      "label": "Destination",
+      "space": "Download {{size}} · {{free}} free of {{total}}",
+      "fits": " · fits",
+      "checking": "Checking the destination…"
+    },
+    "preflight": {
+      "notWritable": "{{path}} is not writable. Move Kashshaf to a folder you can write to, or fix the folder's permissions, then restart.",
+      "notEnoughSpace": "Not enough free space: the download needs {{needed}} plus a {{margin}} margin, but only {{free}} are free on the volume of {{path}}. Free up space or move Kashshaf to a larger drive."
+    },
+    "verifyFiles": "Verify downloaded files (slower)",
+    "errors": {
+      "failed": "Download failed. Please try again.",
+      "failedWith": "Download failed: {{error}}"
+    },
+    "progress": {
+      "preparing": "Preparing...",
+      "overall": "Overall Progress",
+      "verifying": "Verifying...",
+      "complete": "Complete!",
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "starting": "Starting...",
+      "timeRemaining": "Estimated Time Remaining: {{time}}",
+      "elapsed": "{{time}} elapsed"
+    },
+    "actions": {
+      "useOnline": "Use online mode",
+      "useOnlineAfterFailure": "Use Online Mode",
+      "later": "Later",
+      "continue": "Continue",
+      "retry": "Retry"
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "autoCollapseSidebar": {
+      "label": "Auto-collapse search sidebar on search",
+      "description": "A search folds the sidebar so the results and the reader take the width; Ctrl+B brings it back."
+    },
+    "autoShowToc": {
+      "label": "Auto-show table of contents",
+      "description": "Opening a book from a result shows its contents pane, the first time in a session; Ctrl+T toggles it."
+    },
+    "language": {
+      "label": "Language"
+    },
+    "dataLocation": {
+      "label": "Data location",
+      "notWritable": " · not writable",
+      "holds": "Holds the corpus database and index, and settings.db (history, saved searches, collections)."
+    },
+    "onlineOnly": "Search settings apply to local data only. Download the corpus to use offline mode and enable them.",
+    "exactCounts": {
+      "label": "Exact counts (slower, local data only)",
+      "description_one": "Proximity, phrase and wide wildcard searches normally stop after verifying {{cap}} matching page and show the count with a “+”. With exact counts on, they run to the end and report the exact total; very common terms can take several seconds and use more memory.",
+      "description_other": "Proximity, phrase and wide wildcard searches normally stop after verifying {{cap}} matching pages and show the count with a “+”. With exact counts on, they run to the end and report the exact total; very common terms can take several seconds and use more memory."
+    },
+    "done": "Done"
+  },
+  "deleteData": {
+    "title": "Delete Local Data",
+    "confirm": "Are you sure you want to delete local data?",
+    "explanation": "This will delete the corpus database and search index files. Future offline usage will require you to re-download the database files.",
+    "note": "<strong>Note:</strong> Your search history, saved searches, and settings will be preserved.",
+    "deleting": "Deleting...",
+    "delete": "Delete"
+  },
+  "about": {
+    "title": "About",
+    "productName": "Kashshāf",
+    "versionDesktop": "Version {{version}}, desktop app",
+    "versionWeb": "Version {{version}}, web app",
+    "corpus": "Corpus {{version}}",
+    "corpusNotInstalled": "Corpus not installed"
+  },
+  "bugReport": {
+    "title": "Report a problem",
+    "openIssue": "Open a GitHub issue",
+    "accountRequired": "GitHub requires an account.",
+    "orEmail": "Or email <email>{{email}}</email> with the subject <subject>{{subject}}</subject> and describe what happened and what you expected.",
+    "includeDetails": "Please include these details",
+    "copy": "Copy",
+    "copied": "Copied",
+    "selectAndCopy": "Select and copy",
+    "truncated": "The GitHub link carries a shortened copy; paste the full block from here."
+  },
+  "announcements": {
+    "title": "Announcements",
+    "type": {
+      "critical": "Critical",
+      "warning": "Warning",
+      "info": "Info"
+    },
+    "required": "Required",
+    "dontShowOnStartup": "Don't show on startup",
+    "dismiss": "Dismiss"
+  },
+  "appUpdate": {
+    "titleRequired": "Update Required",
+    "titleAvailable": "Update Available",
+    "requiredUnsupported": "A required update is available. Your current version (<strong>v{{version}}</strong>) is no longer supported.",
+    "requiredPleaseUpdate": "Please update to <strong>v{{version}}</strong> to continue using Kashshaf.",
+    "availableRecommended": "A new version of Kashshaf is available and recommended.",
+    "versions": "Current version: <strong>v{{current}}</strong><br/>Latest version: <strong>v{{latest}}</strong>",
+    "whatsNew": "What's New?",
+    "skip": "Skip"
+  },
+  "updateBanner": {
+    "available": "New corpus version available",
+    "availableVersion": "New corpus version available ({{version}})",
+    "dismiss": "Dismiss"
+  }
+}

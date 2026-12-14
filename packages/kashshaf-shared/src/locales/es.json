@@ -1,0 +1,53 @@
+{
+  "tokenPopup": {
+    "title": "Información de la palabra",
+    "surface": "Superficie",
+    "lemma": "Lema",
+    "root": "Raíz",
+    "pos": "Categoría",
+    "features": "Rasgos",
+    "clitics": "Clíticos"
+  },
+  "toc": {
+    "title": "Contenido",
+    "hide": "Ocultar el contenido (Ctrl+T)",
+    "filter": "Filtrar encabezados",
+    "loading": "Cargando el contenido…",
+    "noHeadings": "Este texto no tiene encabezados en el corpus.",
+    "expand": "Expandir {{title}}",
+    "collapse": "Contraer {{title}}"
+  },
+  "errorBoundary": {
+    "stopped": "{{what}} encontró un problema y se detuvo.",
+    "tryAgain": "Reintentar"
+  },
+  "crossPage": {
+    "longPhraseNote": "Puede que las frases largas no se encuentren cuando cruzan un salto de página.",
+    "continuesOn": "continúa en la p. {{label}}",
+    "continuesFrom": "viene de la p. {{label}}"
+  },
+  "citationWarnings": {
+    "title_variant": "El título aparece de otra forma en otras fuentes.",
+    "author_variant": "El nombre del autor aparece de otra forma en otras fuentes.",
+    "death_date_conflict": "Las fuentes no coinciden en la fecha de muerte del autor.",
+    "death_date_unknown": "Se desconoce la fecha de muerte del autor.",
+    "death_date_estimated": "La fecha de muerte del autor es una estimación.",
+    "uncertain_romanization": "La romanización de un nombre o del título es dudosa.",
+    "transliteration_source_conflict": "Las fuentes romanizan de forma distinta un nombre o el título.",
+    "composite_work": "Este texto reúne más de una obra.",
+    "manuscript": "El texto procede de un manuscrito, no de una edición impresa.",
+    "digital_source_note": "La fuente digital añade una nota sobre este texto; véase su registro.",
+    "imprint_uncertain": "El lugar, la editorial o la fecha de la edición son dudosos.",
+    "missing_publisher": "La fuente no indica editorial.",
+    "attributed_work": "La obra se atribuye a este autor.",
+    "possible_misattribution": "La atribución a este autor puede ser errónea.",
+    "contributor_uncertain": "Un editor u otro colaborador es dudoso.",
+    "metadata_conflict": "Las fuentes no coinciden en detalles de este registro.",
+    "partial_text": "El texto está incompleto: solo una parte de la obra.",
+    "thesis_or_unpublished": "Tesis u obra inédita.",
+    "anonymous": "Se desconoce el autor.",
+    "collective": "Obra de varias manos o de una institución.",
+    "cross_id_link": "La misma persona aparece con más de un identificador en las fuentes.",
+    "not_romanized": "Esta cita no está romanizada."
+  }
+}

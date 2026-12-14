@@ -1,0 +1,161 @@
+{
+  "common": {
+    "close": "Fermer",
+    "cancel": "Annuler",
+    "update": "Mettre à jour",
+    "doNotShowAgain": "Ne plus afficher",
+    "errorWith": "<strong>Erreur :</strong> {{error}}"
+  },
+  "dataDir": {
+    "resolving": "Résolution…",
+    "openFolder": "Ouvrir le dossier",
+    "source": {
+      "portable": "Portable : à côté de l'application",
+      "user": "Dossier de données de l'utilisateur",
+      "dev": "Dossier de données de développement"
+    },
+    "freeOfTotal": "{{free}} libres sur {{total}}"
+  },
+  "download": {
+    "appTooOld": {
+      "title": "Mise à jour de l'application requise",
+      "message": "Votre version de l'application est trop ancienne pour le corpus publié. Mettez l'application à jour pour continuer.",
+      "primary": "Télécharger la mise à jour"
+    },
+    "updateRequired": {
+      "title": "Mise à jour du corpus requise",
+      "message": "Le format du corpus a changé : cette version de l'application ne peut donc pas lire {{local}}. {{remote}} ({{size}}) utilise le nouveau format. Mettez le corpus à jour pour continuer à travailler hors ligne, ou utilisez le mode en ligne en attendant.",
+      "localKnown": "le corpus {{version}}",
+      "localUnknown": "le corpus installé",
+      "remoteKnown": "La version {{version}}",
+      "remoteUnknown": "La version actuelle",
+      "primary": "Mettre à jour maintenant"
+    },
+    "updateAvailable": {
+      "title": "Mise à jour du corpus disponible",
+      "message": "Vous disposez du corpus {{local}}. La version {{remote}} est disponible ({{size}}). Votre corpus actuel reste utilisable jusqu'à la mise à jour.",
+      "localUnknown": "(version inconnue)",
+      "remoteUnknown": "(inconnue)",
+      "primary": "Mettre à jour maintenant"
+    },
+    "noCorpus": {
+      "title": "Télécharger le corpus",
+      "message": "L'utilisation hors ligne nécessite le corpus sur cet ordinateur ({{size}}). Téléchargez-le maintenant, ou utilisez le mode en ligne et téléchargez-le plus tard depuis la barre d'outils.",
+      "primary": "Télécharger {{size}}"
+    },
+    "whatChanged": "Nouveautés",
+    "destination": {
+      "label": "Destination",
+      "space": "Téléchargement : {{size}} · {{free}} libres sur {{total}}",
+      "fits": " · espace suffisant",
+      "checking": "Vérification de la destination…"
+    },
+    "preflight": {
+      "notWritable": "{{path}} n'est pas accessible en écriture. Déplacez Kashshaf dans un dossier où vous pouvez écrire, ou corrigez les autorisations du dossier, puis redémarrez.",
+      "notEnoughSpace": "Espace libre insuffisant : le téléchargement nécessite {{needed}} plus une marge de {{margin}}, mais seuls {{free}} sont libres sur le volume de {{path}}. Libérez de l'espace ou déplacez Kashshaf sur un disque plus grand."
+    },
+    "verifyFiles": "Vérifier les fichiers téléchargés (plus lent)",
+    "errors": {
+      "failed": "Échec du téléchargement. Veuillez réessayer.",
+      "failedWith": "Échec du téléchargement : {{error}}"
+    },
+    "progress": {
+      "preparing": "Préparation...",
+      "overall": "Progression globale",
+      "verifying": "Vérification...",
+      "complete": "Terminé !",
+      "cancelled": "Annulé",
+      "failed": "Échec",
+      "starting": "Démarrage...",
+      "timeRemaining": "Temps restant estimé : {{time}}",
+      "elapsed": "Temps écoulé : {{time}}"
+    },
+    "actions": {
+      "useOnline": "Utiliser le mode en ligne",
+      "useOnlineAfterFailure": "Utiliser le mode en ligne",
+      "later": "Plus tard",
+      "continue": "Continuer",
+      "retry": "Réessayer"
+    }
+  },
+  "settings": {
+    "title": "Paramètres",
+    "autoCollapseSidebar": {
+      "label": "Réduire automatiquement le panneau de recherche lors d'une recherche",
+      "description": "Une recherche replie le panneau latéral pour laisser toute la largeur aux résultats et au lecteur ; Ctrl+B le rouvre."
+    },
+    "autoShowToc": {
+      "label": "Afficher automatiquement la table des matières",
+      "description": "L'ouverture d'un livre depuis un résultat affiche le volet du sommaire, la première fois de la session ; Ctrl+T l'affiche ou le masque."
+    },
+    "language": {
+      "label": "Langue"
+    },
+    "dataLocation": {
+      "label": "Emplacement des données",
+      "notWritable": " · non accessible en écriture",
+      "holds": "Contient la base de données et l'index du corpus, ainsi que settings.db (historique, recherches enregistrées, collections)."
+    },
+    "onlineOnly": "Les paramètres de recherche ne s'appliquent qu'aux données locales. Téléchargez le corpus pour utiliser le mode hors ligne et les activer.",
+    "exactCounts": {
+      "label": "Décomptes exacts (plus lent, données locales uniquement)",
+      "description_one": "Les recherches de proximité, d'expressions et à caractères génériques larges s'arrêtent normalement après vérification de {{cap}} page correspondante et affichent le décompte suivi d'un « + ». Avec les décomptes exacts, elles vont jusqu'au bout et donnent le total exact ; les termes très fréquents peuvent demander plusieurs secondes et davantage de mémoire.",
+      "description_many": "Les recherches de proximité, d'expressions et à caractères génériques larges s'arrêtent normalement après vérification de {{cap}} pages correspondantes et affichent le décompte suivi d'un « + ». Avec les décomptes exacts, elles vont jusqu'au bout et donnent le total exact ; les termes très fréquents peuvent demander plusieurs secondes et davantage de mémoire.",
+      "description_other": "Les recherches de proximité, d'expressions et à caractères génériques larges s'arrêtent normalement après vérification de {{cap}} pages correspondantes et affichent le décompte suivi d'un « + ». Avec les décomptes exacts, elles vont jusqu'au bout et donnent le total exact ; les termes très fréquents peuvent demander plusieurs secondes et davantage de mémoire."
+    },
+    "done": "Terminé"
+  },
+  "deleteData": {
+    "title": "Supprimer les données locales",
+    "confirm": "Voulez-vous vraiment supprimer les données locales ?",
+    "explanation": "La base de données du corpus et les fichiers d'index de recherche seront supprimés. Pour travailler de nouveau hors ligne, il faudra les télécharger à nouveau.",
+    "note": "<strong>Remarque :</strong> votre historique, vos recherches enregistrées et vos paramètres seront conservés.",
+    "deleting": "Suppression...",
+    "delete": "Supprimer"
+  },
+  "about": {
+    "title": "À propos",
+    "productName": "Kashshāf",
+    "versionDesktop": "Version {{version}}, application de bureau",
+    "versionWeb": "Version {{version}}, application web",
+    "corpus": "Corpus {{version}}",
+    "corpusNotInstalled": "Corpus non installé"
+  },
+  "bugReport": {
+    "title": "Signaler un problème",
+    "openIssue": "Ouvrir un ticket GitHub",
+    "accountRequired": "GitHub exige un compte.",
+    "orEmail": "Ou écrivez à <email>{{email}}</email> avec pour objet <subject>{{subject}}</subject>, en décrivant ce qui s'est passé et ce que vous attendiez.",
+    "includeDetails": "Merci de joindre ces informations",
+    "copy": "Copier",
+    "copied": "Copié",
+    "selectAndCopy": "Sélectionnez et copiez",
+    "truncated": "Le lien GitHub ne transmet qu'une copie abrégée ; collez le bloc complet depuis ici."
+  },
+  "announcements": {
+    "title": "Annonces",
+    "type": {
+      "critical": "Critique",
+      "warning": "Avertissement",
+      "info": "Information"
+    },
+    "required": "Obligatoire",
+    "dontShowOnStartup": "Ne pas afficher au démarrage",
+    "dismiss": "Ignorer"
+  },
+  "appUpdate": {
+    "titleRequired": "Mise à jour requise",
+    "titleAvailable": "Mise à jour disponible",
+    "requiredUnsupported": "Une mise à jour obligatoire est disponible. Votre version actuelle (<strong>v{{version}}</strong>) n'est plus prise en charge.",
+    "requiredPleaseUpdate": "Passez à la <strong>v{{version}}</strong> pour continuer à utiliser Kashshaf.",
+    "availableRecommended": "Une nouvelle version de Kashshaf est disponible et recommandée.",
+    "versions": "Version actuelle : <strong>v{{current}}</strong><br/>Dernière version : <strong>v{{latest}}</strong>",
+    "whatsNew": "Quoi de neuf ?",
+    "skip": "Ignorer"
+  },
+  "updateBanner": {
+    "available": "Nouvelle version du corpus disponible",
+    "availableVersion": "Nouvelle version du corpus disponible ({{version}})",
+    "dismiss": "Ignorer"
+  }
+}

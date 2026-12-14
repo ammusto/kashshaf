@@ -11,7 +11,7 @@ use crate::normalize::normalize_arabic;
 use crate::tokens::{AltReading, PageKey, Token, TokenClitic, TokenField};
 use anyhow::{Context, Result};
 use lru::LruCache;
-use rusqlite::Connection;
+use rusqlite::{Connection, OptionalExtension};
 use std::collections::HashMap;
 use std::num::NonZeroUsize;
 use std::path::PathBuf;
@@ -37,6 +37,11 @@ pub struct TokenCache {
     has_encoding_column: bool,
     /// Tied readings by definition (corpus 5.0.0); empty for a corpus without them.
     def_alts: DefAlts,
+    /// A connection kept for the `pages` table (schema 6): one row a page,
+    /// its part label and page number. `None` for a corpus without it. Kept
+    /// open so a book's page list is one prepared range scan, not a
+    /// connection and a statement per call.
+    pages: Option<Mutex<Connection>>,
 }
 
 /// Parallel arrays of a fetched page blob.
@@ -87,6 +92,15 @@ impl TokenCache {
                 c.rank_count()
             );
         }
+        let has_pages = conn
+            .query_row("SELECT 1 FROM sqlite_master WHERE type='table' AND name='pages'", [], |_| Ok(true))
+            .unwrap_or(false);
+        let pages = if has_pages {
+            eprintln!("[corpus.db] page labels are read from the pages table");
+            Some(Mutex::new(conn))
+        } else {
+            None
+        };
         Ok(Self {
             tokens: Mutex::new(LruCache::new(cap)),
             ids: Mutex::new(LruCache::new(cap)),
@@ -95,7 +109,46 @@ impl TokenCache {
             codec,
             has_encoding_column,
             def_alts,
+            pages,
         })
+    }
+
+    /// Whether this corpus has the `pages` table (schema 6).
+    pub fn has_pages_table(&self) -> bool {
+        self.pages.is_some()
+    }
+
+    /// Every page of a book as `(part_index, page_id, part_label,
+    /// page_number)`, in reading order, from the `pages` table: one range
+    /// scan of its primary key, which is reading order. `None` for a corpus
+    /// without the table.
+    pub fn book_page_labels(&self, id: u64) -> Result<Option<Vec<(u64, u64, String, String)>>> {
+        let Some(conn) = &self.pages else { return Ok(None) };
+        let conn = conn.lock().unwrap();
+        let mut stmt = conn.prepare_cached(
+            "SELECT part_index, page_id, part_label, page_number FROM pages WHERE book_id = ?1 ORDER BY part_index, page_id",
+        )?;
+        let rows = stmt.query_map([id as i64], |r| {
+            Ok((r.get::<_, i64>(0)? as u64, r.get::<_, i64>(1)? as u64, r.get::<_, String>(2)?, r.get::<_, String>(3)?))
+        })?;
+        Ok(Some(rows.collect::<rusqlite::Result<Vec<_>>>()?))
+    }
+
+    /// The first page of a book, in reading order, that carries this part
+    /// label and page number. A printed number can repeat inside a part (a
+    /// long page cut into pieces keeps its number), and the first is the one
+    /// a reader means. Outer `None` for a corpus without the table.
+    pub fn page_by_label(&self, id: u64, part_label: &str, page_number: &str) -> Result<Option<Option<(u64, u64)>>> {
+        let Some(conn) = &self.pages else { return Ok(None) };
+        let conn = conn.lock().unwrap();
+        let mut stmt = conn.prepare_cached(
+            "SELECT part_index, page_id FROM pages WHERE book_id = ?1 AND part_label = ?2 AND page_number = ?3 \
+             ORDER BY part_index, page_id LIMIT 1",
+        )?;
+        let found = stmt
+            .query_row(rusqlite::params![id as i64, part_label, page_number], |r| Ok((r.get::<_, i64>(0)? as u64, r.get::<_, i64>(1)? as u64)))
+            .optional()?;
+        Ok(Some(found))
     }
 
     /// The tied readings of every definition that has any, from `triple_alts`

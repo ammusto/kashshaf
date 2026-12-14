@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect, useMemo, ReactNode, useCallback } from 'react';
 import type { BookMetadata } from '../types';
+import i18n from '../i18n';
 import type { SearchAPI } from '../api';
 import { buildCatalogue, fetchFullBook, isLightRow, keyedAs, type AuthorEntry } from '../utils/catalog';
 
@@ -79,7 +80,7 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
       setError(null);
     } catch (err) {
       console.error('[BooksContext] Failed to load books:', err);
-      setError(`Failed to load books: ${err}`);
+      setError(i18n.t('app:books.loadFailed', { error: String(err) }));
     } finally {
       setLoading(false);
     }

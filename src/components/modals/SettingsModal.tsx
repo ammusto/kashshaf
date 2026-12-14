@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
+import { LANGUAGES, setLanguage, type Language } from '../../i18n';
 import { useOperatingMode } from '../../contexts/OperatingModeContext';
 import type { DataDirInfo } from '../../types';
 import { isDesktopTarget } from '../../utils/platform';
@@ -28,6 +30,7 @@ interface SettingsModalProps {
  * the running engine at once and persisted in user_settings.exact_counts.
  */
 export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: SettingsModalProps) {
+  const { t, i18n } = useTranslation('system');
   const { capabilities, refreshCapabilities } = useOperatingMode();
   const [exactCounts, setExactCounts] = useState<boolean>(capabilities?.exact_counts ?? false);
   const [saving, setSaving] = useState(false);
@@ -80,7 +83,7 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
       <div className="bg-white rounded-xl shadow-2xl w-[480px] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="px-6 py-4 border-b border-app-border-light flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-app-text-primary">Settings</h2>
+          <h2 className="text-lg font-semibold text-app-text-primary">{t('settings.title')}</h2>
           <button onClick={onClose} className="text-app-text-tertiary hover:text-app-text-primary text-xl leading-none">×</button>
         </div>
 
@@ -95,8 +98,8 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
                 data-testid="setting-auto-collapse"
               />
               <span>
-                <span className="block text-sm font-medium text-app-text-primary">Auto-collapse search sidebar on search</span>
-                <span className="block text-xs text-app-text-secondary mt-1">A search folds the sidebar so the results and the reader take the width; Ctrl+B brings it back.</span>
+                <span className="block text-sm font-medium text-app-text-primary">{t('settings.autoCollapseSidebar.label')}</span>
+                <span className="block text-xs text-app-text-secondary mt-1">{t('settings.autoCollapseSidebar.description')}</span>
               </span>
             </label>
             <label className="flex items-start gap-3 cursor-pointer">
@@ -108,30 +111,45 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
                 data-testid="setting-auto-toc"
               />
               <span>
-                <span className="block text-sm font-medium text-app-text-primary">Auto-show table of contents</span>
-                <span className="block text-xs text-app-text-secondary mt-1">Opening a book from a result shows its contents pane, the first time in a session; Ctrl+T toggles it.</span>
+                <span className="block text-sm font-medium text-app-text-primary">{t('settings.autoShowToc.label')}</span>
+                <span className="block text-xs text-app-text-secondary mt-1">{t('settings.autoShowToc.description')}</span>
               </span>
             </label>
           </div>
+
+          <label className="flex items-center justify-between gap-3 rounded-lg border border-app-border-light p-3">
+            <span className="text-sm font-medium text-app-text-primary">{t('settings.language.label')}</span>
+            <select
+              value={i18n.resolvedLanguage ?? 'en'}
+              onChange={(e) => setLanguage(e.target.value as Language)}
+              data-testid="setting-language"
+              className="h-9 px-2 rounded border border-app-border-medium bg-white text-sm text-app-text-primary
+                         focus:outline-none focus:border-app-accent"
+            >
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>{l.name}</option>
+              ))}
+            </select>
+          </label>
 
           {isDesktopTarget() && (
           <div className="rounded-lg border border-app-border-light p-3 text-sm space-y-1">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <div className="text-app-text-tertiary text-xs uppercase tracking-wide">Data location</div>
+                <div className="text-app-text-tertiary text-xs uppercase tracking-wide">{t('settings.dataLocation.label')}</div>
                 <div className="font-mono text-xs text-app-text-primary break-all" title={dirInfo?.path ?? ''}>
-                  {dirInfo ? dirInfo.path : dirError ? '—' : 'Resolving…'}
+                  {dirInfo ? dirInfo.path : dirError ? '—' : t('dataDir.resolving')}
                 </div>
                 {dirInfo && (
                   <div className="text-xs text-app-text-tertiary mt-0.5">
                     {dirInfo.source === 'portable'
-                      ? 'Portable: next to the application'
+                      ? t('dataDir.source.portable')
                       : dirInfo.source === 'user'
-                        ? 'Per-user data folder'
-                        : 'Development data folder'}
+                        ? t('dataDir.source.user')
+                        : t('dataDir.source.dev')}
                     {' · '}
-                    {formatBytes(dirInfo.free_bytes)} free of {formatBytes(dirInfo.total_bytes)}
-                    {!dirInfo.writable && <span className="text-red-700"> · not writable</span>}
+                    {t('dataDir.freeOfTotal', { free: formatBytes(dirInfo.free_bytes), total: formatBytes(dirInfo.total_bytes) })}
+                    {!dirInfo.writable && <span className="text-red-700">{t('settings.dataLocation.notWritable')}</span>}
                   </div>
                 )}
                 {dirError && <div className="text-xs text-red-700 mt-0.5">{dirError}</div>}
@@ -142,20 +160,19 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
                   onClick={handleOpenFolder}
                   className="flex-shrink-0 px-2 py-1 text-xs rounded border border-app-border-medium text-app-text-secondary hover:text-app-accent hover:border-app-accent transition-colors"
                 >
-                  Open folder
+                  {t('dataDir.openFolder')}
                 </button>
               )}
             </div>
             <div className="text-xs text-app-text-tertiary">
-              Holds the corpus database and index, and settings.db (history, saved searches, collections).
+              {t('settings.dataLocation.holds')}
             </div>
           </div>
           )}
 
           {isOnlineMode ? (
             <p className="text-sm text-app-text-secondary">
-              Search settings apply to local data only. Download the corpus to use offline mode and
-              enable them.
+              {t('settings.onlineOnly')}
             </p>
           ) : (
             <label className="flex items-start gap-3 cursor-pointer">
@@ -168,13 +185,10 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
               />
               <span>
                 <span className="block text-sm font-medium text-app-text-primary">
-                  Exact counts (slower, local data only)
+                  {t('settings.exactCounts.label')}
                 </span>
                 <span className="block text-xs text-app-text-secondary mt-1">
-                  Proximity, phrase and wide wildcard searches normally stop after verifying{' '}
-                  {cap.toLocaleString()} matching pages and show the count with a “+”. With exact
-                  counts on, they run to the end and report the exact total; very common terms can
-                  take several seconds and use more memory.
+                  {t('settings.exactCounts.description', { count: cap, cap: cap.toLocaleString() })}
                 </span>
               </span>
             </label>
@@ -182,7 +196,7 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
 
           {error && (
             <div className="bg-red-50 rounded-lg p-3 text-sm text-red-700">
-              <strong>Error:</strong> {error}
+              <Trans t={t} i18nKey="common.errorWith" values={{ error }} components={{ strong: <strong /> }} />
             </div>
           )}
         </div>
@@ -190,9 +204,9 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
         <div className="px-6 py-4 border-t border-app-border-light flex justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-app-accent text-white hover:opacity-90 transition-opacity"
+            className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
           >
-            Done
+            {t('settings.done')}
           </button>
         </div>
       </div>

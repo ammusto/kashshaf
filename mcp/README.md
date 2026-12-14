@@ -37,13 +37,15 @@ which takes about a second; a corpus older than 5.0.0 is refused.
 | `find_books` | books by title or author (Arabic or romanized), death year, genre |
 | `search` | pages with all of some terms, and any of others |
 | `search_near` | two or three terms within a number of words |
-| `read_page` | a page in full, and those after it |
-| `book_contents` | a book's details and its headings |
+| `search_name` | a person, under the forms their name takes |
+| `count_hits` | how a search is spread: pages by book, author, century or genre |
+| `read_page` | a page in full with a footnote to it, by the corpus's ids or the printed volume and page |
+| `page_words` | each word of a page with its lemma, root and part of speech |
+| `book_contents` | a book's details, its full citation, and its headings |
 
-A term is a word or an exact phrase with a mode (`surface`, `lemma`, `root`)
-and, for a lemma or root, a `readings` level (`stored`, `likely`, `every`).
-A search gives at most 25 results a call, each with a snippet, a citation
-and the ids `read_page` takes; `offset` pages through the rest.
+A term is a word or exact phrase with a mode (`surface`, `lemma`, `root`). A
+search gives at most 25 results a call; `offset` pages on. Searches take
+`book_ids`, `died_from`, `died_to`, `genre`; `count_hits` tallies 20,000 pages.
 
 ## Building and testing
 

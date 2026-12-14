@@ -1,0 +1,53 @@
+{
+  "tokenPopup": {
+    "title": "Informations sur le mot",
+    "surface": "Surface",
+    "lemma": "Lemme",
+    "root": "Racine",
+    "pos": "Catégorie",
+    "features": "Traits",
+    "clitics": "Clitiques"
+  },
+  "toc": {
+    "title": "Sommaire",
+    "hide": "Masquer le sommaire (Ctrl+T)",
+    "filter": "Filtrer les titres",
+    "loading": "Chargement du sommaire…",
+    "noHeadings": "Ce texte n'a aucun titre de section dans le corpus.",
+    "expand": "Développer {{title}}",
+    "collapse": "Réduire {{title}}"
+  },
+  "errorBoundary": {
+    "stopped": "{{what}} a rencontré un problème et s'est arrêté.",
+    "tryAgain": "Réessayer"
+  },
+  "crossPage": {
+    "longPhraseNote": "Les expressions longues peuvent échapper à la recherche lorsqu'elles chevauchent un saut de page.",
+    "continuesOn": "suite p. {{label}}",
+    "continuesFrom": "suite de la p. {{label}}"
+  },
+  "citationWarnings": {
+    "title_variant": "Le titre est donné différemment dans d'autres sources.",
+    "author_variant": "Le nom de l'auteur est donné différemment dans d'autres sources.",
+    "death_date_conflict": "Les sources divergent sur la date de décès de l'auteur.",
+    "death_date_unknown": "La date de décès de l'auteur est inconnue.",
+    "death_date_estimated": "La date de décès de l'auteur est une estimation.",
+    "uncertain_romanization": "La romanisation d'un nom ou du titre est incertaine.",
+    "transliteration_source_conflict": "Les sources romanisent différemment un nom ou le titre.",
+    "composite_work": "Ce texte réunit plusieurs ouvrages.",
+    "manuscript": "Le texte provient d'un manuscrit, non d'une édition imprimée.",
+    "digital_source_note": "La source numérique ajoute une note sur ce texte ; voir sa notice.",
+    "imprint_uncertain": "Le lieu, l'éditeur ou la date de l'édition est incertain.",
+    "missing_publisher": "La source ne mentionne aucun éditeur.",
+    "attributed_work": "L'ouvrage est attribué à cet auteur.",
+    "possible_misattribution": "L'attribution à cet auteur est peut-être erronée.",
+    "contributor_uncertain": "Un éditeur scientifique ou un autre contributeur est incertain.",
+    "metadata_conflict": "Les sources divergent sur certains éléments de cette notice.",
+    "partial_text": "Le texte est incomplet : une partie de l'ouvrage seulement.",
+    "thesis_or_unpublished": "Thèse ou travail inédit.",
+    "anonymous": "L'auteur est inconnu.",
+    "collective": "Ouvrage collectif ou émanant d'une institution.",
+    "cross_id_link": "La même personne figure sous plusieurs identifiants dans les sources.",
+    "not_romanized": "Cette citation n'est pas romanisée."
+  }
+}

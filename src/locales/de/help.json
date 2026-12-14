@@ -1,0 +1,330 @@
+{
+  "overview": {
+    "about": {
+      "title": "al-Kashshāf im Überblick",
+      "body": "al-Kashshāf ist eine Forschungsumgebung zur Erschließung arabischer Texte. Sie bietet leistungsfähige Suchfunktionen für ein umfangreiches Korpus der klassischen arabischen Literatur, mit morphologischer Analyse und flexiblen Abfragemöglichkeiten."
+    },
+    "gettingStarted": {
+      "title": "Erste Schritte",
+      "items": {
+        "sidebar": "Suchanfragen werden in der <strong>Seitenleiste</strong> links eingegeben",
+        "modes": "Über die Registerkarten zwischen den Modi <strong>Begriffe</strong> und <strong>Namen</strong> wechseln",
+        "results": "Die Ergebnisse erscheinen im unteren Bereich; ein Klick auf ein Ergebnis zeigt darüber die ganze Seite",
+        "folding": "Bei einer Suche klappt die Seitenleiste ein; <strong>Strg+B</strong> blendet sie mit unveränderter Anfrage wieder ein (das Einklappen lässt sich in den Einstellungen abschalten)",
+        "browse": "<strong>Textkatalog</strong> in der Symbolleiste öffnet die Metadaten des Korpus",
+        "select": "<strong>Texte auswählen</strong> in der Symbolleiste beschränkt jede Suche auf ausgewählte Texte; „Suche in:“ daneben zeigt, wie viele es sind",
+        "bugAbout": "<strong>Fehler?</strong> neben dem Titel dieser Hilfe meldet ein Problem; <strong>Über</strong> im Menü zeigt Version und Korpus"
+      }
+    },
+    "searchTabs": {
+      "title": "Suchregisterkarten",
+      "body": "Jede Suche öffnet eine neue Registerkarte, sodass sich die Ergebnisse verschiedener Anfragen vergleichen lassen. Ein Klick auf eine Registerkarte wechselt zur jeweiligen Suche; nicht mehr benötigte Registerkarten können geschlossen werden."
+    }
+  },
+  "termSearch": {
+    "about": {
+      "title": "Begriffssuche",
+      "body": "Die Begriffssuche findet Seiten, die Ihre Begriffe enthalten. Jeder Begriff hat seinen eigenen Modus (Oberflächenform, Lemma oder Wurzel) und seinen eigenen Schalter „Klitika ignorieren“; Begriffe lassen sich mit UND und ODER verknüpfen."
+    },
+    "phrases": {
+      "title": "Phrasen",
+      "body": "Mehrere Wörter in einem Feld bilden eine Phrase: Die Wörter müssen in dieser Reihenfolge unmittelbar aufeinanderfolgen. Phrasen funktionieren in jedem Modus, die Lemma-Phrase „ولي الله“ findet also auch „أولياء الله“. Eine Phrase, die über einen Seitenwechsel reicht, wird dennoch gefunden und auf beiden Seiten hervorgehoben."
+    },
+    "boolean": {
+      "title": "Boolesche Suche (UND/ODER)",
+      "intro": "Die Registerkarten <strong>UND</strong> und <strong>ODER</strong> enthalten zwei Listen mit jeweils bis zu drei Begriffen:",
+      "items": {
+        "and": "<strong>UND-Begriffe:</strong> Alle UND-Begriffe müssen auf derselben Seite vorkommen",
+        "or": "<strong>ODER-Begriffe:</strong> Mindestens ein ODER-Begriff muss vorkommen (zusätzlich zu allen UND-Begriffen)",
+        "add": "<strong>+ Suchbegriff hinzufügen</strong> fügt der aktuellen Registerkarte eine Zeile hinzu; <strong>Suche zurücksetzen</strong> leert das Formular"
+      },
+      "example": {
+        "label": "Beispiel:",
+        "and": "UND: <code>الفقه</code>, <code>الشافعي</code>",
+        "or": "ODER: <code>المذهب</code>, <code>الاجتهاد</code>",
+        "logic": "Logik: (الفقه UND الشافعي) UND (المذهب ODER الاجتهاد)",
+        "explanation": "Findet Seiten, die sowohl „الفقه“ als auch „الشافعي“ enthalten und dazu mindestens eines von „المذهب“ oder „الاجتهاد“."
+      }
+    },
+    "proximity": {
+      "title": "Abstandssuche",
+      "intro": "Findet zwei oder drei Begriffe, die nahe beieinanderstehen, jeder innerhalb eines Abstands zum nächsten:",
+      "items": {
+        "distance": "Zwei Begriffe und den größten zulässigen Wortabstand zwischen ihnen eingeben (1 bis 100); <strong>+ Abstandsbegriff hinzufügen</strong> hängt einen dritten mit eigenem Abstand an",
+        "tokens": "Der Abstand wird in Wörtern (Token) gemessen, nicht in Zeichen",
+        "ordered": "<strong>Geordnet</strong> verlangt die Begriffe in der eingegebenen Reihenfolge; andernfalls zählt jede Reihenfolge",
+        "andTerm": "<strong>+ UND-Begriff hinzufügen</strong> benennt einen Begriff (bis zu zwei, unter „Außerdem auf der Seite“), den die Seite an beliebiger Stelle zusätzlich enthalten muss; die Leseansicht zeigt ihn in einer zweiten Farbe",
+        "modes": "Jeder Begriff kann einen anderen Suchmodus verwenden (Oberflächenform, Lemma, Wurzel)",
+        "pageBreak": "Eine Kette, die über einen Seitenumbruch reicht, wird gefunden und der Seite zugeordnet, auf der der größere Teil steht"
+      }
+    },
+    "clitics": {
+      "title": "Klitika ignorieren",
+      "body": "Ist die Option aktiviert, findet die Suche auch Wörter, an die gängige arabische Proklitika (و، ف، ب، ل، ك) angefügt sind. Die Suche nach „الكتاب“ findet dann zum Beispiel auch „والكتاب“ und „بالكتاب“."
+    }
+  },
+  "nameSearch": {
+    "about": {
+      "title": "Namenssuche",
+      "body": "Die Namenssuche ist eigens darauf ausgelegt, arabische Personennamen in ihren verschiedenen traditionellen Formen zu finden. Sie erzeugt mehrere Mustervarianten, die der Schreibung von Namen in klassischen Texten entsprechen."
+    },
+    "components": {
+      "title": "Namensbestandteile",
+      "items": {
+        "kunya": "<strong>Kunya / Laqab (كنية/لقب):</strong> „أبو منصور“, „شمس الدين“; <strong>+ Laqab hinzufügen</strong> für mehr als einen",
+        "nasab": "<strong>Nasab (نسب):</strong> Abstammungskette wie „معمر بن أحمد بن زياد“",
+        "nisba": "<strong>Nisba (نسبة):</strong> Zugehörigkeitsnamen wie „الأصبهاني“ oder „الصوفي“; <strong>+ Nisba hinzufügen</strong> für mehr als eine",
+        "shuhra": "<strong>Shuhra (شهرة):</strong> Der Name, unter dem eine Person bekannt ist, über <strong>+ Shuhra hinzufügen</strong>"
+      }
+    },
+    "howItWorks": {
+      "title": "Funktionsweise",
+      "intro": "Die Namenssuche erzeugt automatisch Varianten, darunter:",
+      "items": {
+        "cases": "Verschiedene Kasus der Kunya (أبو/أبا/أبي)",
+        "connectors": "Nasab mit und ohne das Bindeglied „ابن“, ein- und zweigliedrig",
+        "combinations": "Kombinationen aus Kunya, Nasab und Nisba, ausgewählt über die Schalter „… einbeziehen“ (Kunya + Nisba, Kunya + 1. Nasab, eingliedriger Nasab, eingliedriger Nasab + Nisba, zweigliedriger Nasab)",
+        "proclitics": "Varianten mit Proklitika (و، ف، usw.) am ersten Wort"
+      },
+      "outro": "Die erzeugten Muster werden unter dem Formular angezeigt, sodass genau ersichtlich ist, wonach gesucht wird. Es wird jeweils ein Name gesucht; der Ergebnisbereich kann die gefundenen Varianten auflisten und jede einzelne erneut suchen."
+    }
+  },
+  "searchModes": {
+    "about": {
+      "title": "Suchmodi",
+      "body": "Kashshaf bietet drei Suchmodi, die bestimmen, wie Ihre Anfrage mit dem Text abgeglichen wird. Wer diese Modi versteht, sucht wirkungsvoller."
+    },
+    "surface": {
+      "title": "Oberflächenform",
+      "intro": "Findet die genaue Oberflächenform der Wörter, wie sie im Text stehen (ohne Vokalzeichen).",
+      "items": {
+        "precise": "Genaueste Übereinstimmung",
+        "diacritics": "Vokalzeichen (Taschkīl) werden bei der Normalisierung entfernt",
+        "wildcards": "Unterstützt Platzhalter (*)",
+        "best": "Am besten geeignet, um bestimmte Wortformen zu finden"
+      }
+    },
+    "lemma": {
+      "title": "Lemma",
+      "intro": "Findet die Wörterbuchform (Lemma) der Wörter und damit alle flektierten Formen.",
+      "items": {
+        "example": "Die Suche nach „كتب“ (kataba) findet „يكتب“, „كتاب“, „مكتوب“ usw.",
+        "morphology": "Morphologisch fundiert: berücksichtigt arabische Wortbildungsmuster",
+        "noWildcards": "Unterstützt KEINE Platzhalter",
+        "best": "Am besten geeignet für begriffliche Suchen, bei denen die Form keine Rolle spielt"
+      }
+    },
+    "root": {
+      "title": "Wurzel",
+      "intro": "Findet die dreiradikalige (oder vierradikalige) Wurzel der Wörter.",
+      "items": {
+        "broadest": "Breiteste Übereinstimmung: findet alle Wörter derselben Wurzel",
+        "example": "Die Suche nach der Wurzel „ك.ت.ب“ findet „كتاب“, „مكتبة“, „كاتب“, „استكتب“ usw.",
+        "noWildcards": "Unterstützt KEINE Platzhalter",
+        "best": "Am besten geeignet, um Wortfelder zu erkunden"
+      }
+    },
+    "otherReadings": {
+      "title": "Andere Lesarten (Erweitert)",
+      "body": "Hat ein Wort mehrere mögliche Wurzeln oder Lemmata, wählt die Analyse eine davon aus, mitunter die falsche.<strong> Erweitert</strong>, unter einem Lemma- oder Wurzelbegriff, bezieht die übrigen in die Suche ein:<strong> Erste Lesart</strong> ist die gewählte, <strong>Wahrscheinliche Lesarten</strong> ergänzt die gängigen Alternativen, und <strong>Alle Lesarten</strong> ergänzt jede Alternative, bei mehr falschen Ergebnissen."
+    }
+  },
+  "wildcards": {
+    "about": {
+      "title": "Platzhaltersuche",
+      "body": "Mit Platzhaltern lassen sich Wörter suchen, die einem Muster entsprechen. Das Sternchen (*) steht für eine beliebige Buchstabenfolge, an jeder Stelle im Wort und so oft wie nötig."
+    },
+    "rules": {
+      "title": "Regeln für Platzhalter",
+      "items": {
+        "surfaceOnly": "<strong>Nur im Modus „Oberflächenform“:</strong> Platzhalter funktionieren ausschließlich im Suchmodus „Oberflächenform“",
+        "minLetters": "<strong>Mindestens 2 Buchstaben:</strong> Jedes Wort mit einem * muss mindestens zwei gewöhnliche Buchstaben enthalten (ا* ist zu kurz, اب* ist in Ordnung)",
+        "anyPosition": "<strong>Beliebige Stelle, beliebige Anzahl:</strong> Das * darf am Anfang, am Ende oder im Inneren eines Wortes stehen, und ein Wort darf mehrere enthalten (مع*رف*)",
+        "phrases": "<strong>Phrasen:</strong> Jedes Wort einer Phrase darf Platzhalter enthalten; jedes Wort wird für sich aufgelöst"
+      }
+    },
+    "types": {
+      "title": "Arten von Platzhaltern",
+      "prefix": {
+        "label": "Präfix (Wortanfang)",
+        "example": "<code>كتا*</code> findet „كتاب“, „كتابة“, „كتابه“ usw."
+      },
+      "suffix": {
+        "label": "Suffix (Wortende)",
+        "example": "<code>*ية</code> findet „عربية“, „إسلامية“, „الشافعية“ usw."
+      },
+      "internal": {
+        "label": "Im Wortinneren",
+        "example": "<code>أح*مد</code> findet „أحمد“, „أحامد“ usw."
+      },
+      "contains": {
+        "label": "Enthält",
+        "example": "<code>*قول*</code> findet „قول“, „يقول“, „مقولة“, „الأقوال“ usw."
+      },
+      "severalStars": {
+        "label": "Mehrere Sternchen",
+        "example": "<code>مع*رف*</code> findet „معرف“, „معارف“, „معرفة“, „معترفون“ usw."
+      }
+    },
+    "counts": {
+      "title": "Trefferzahlen und Geschwindigkeit",
+      "items": {
+        "singleWords": "<strong>Einzelne Wörter</strong> liefern stets eine exakte Anzahl, wie weit das Muster auch gefasst ist (ال* allein trifft auf den größten Teil des Korpus zu und dauert weniger als eine Sekunde)",
+        "phrases": "<strong>Phrasen</strong> mit einem sehr weit gefassten Platzhalterwort (z. B. „ابن ال*“) werden Seite für Seite in Lesereihenfolge geprüft. Die Suche endet nach 20.000 geprüften Seiten und zeigt die Anzahl mit einem „+“ (eine Untergrenze); beim Scrollen durch die geprüften Seiten wird die Suche nicht erneut ausgeführt",
+        "exactCounts": "<strong>Exakte Zählung:</strong> Im Offline-Modus lässt Menü → Einstellungen → „Exakte Zählung“ diese Suchen bis zum Ende laufen und genaue Gesamtzahlen melden; bei sehr häufigen Wörtern kostet das einige Sekunden mehr",
+        "faster": "<strong>Schnellere Muster:</strong> Ein längerer fester Wortanfang (استكت*) wird schneller aufgelöst als ein sehr kurzer; Muster, die mit * beginnen, durchsuchen den gesamten Wortschatz, sind aber dennoch in deutlich weniger als einer Sekunde fertig"
+      }
+    }
+  },
+  "features": {
+    "metadata": {
+      "title": "Metadaten-Browser",
+      "intro": "Aufruf über <strong>Textkatalog</strong> in der Symbolleiste. Im Metadaten-Browser können Sie:",
+      "items": {
+        "viewAll": "Alle Texte des Korpus mit ihren Metadaten ansehen",
+        "filter": "Nach Autor, Todesjahr, Gattung und Titel filtern",
+        "sort": "Nach jeder Spalte sortieren",
+        "cite": "Eine Literaturangabe im Chicago- oder MLA-Stil kopieren",
+        "export": "Gefilterte oder vollständige Metadaten als CSV oder Excel exportieren",
+        "counts": "Wort- und Seitenzahlen jedes Textes einsehen"
+      }
+    },
+    "textSelection": {
+      "title": "Textauswahl",
+      "body": "<strong>Texte auswählen</strong> in der Symbolleiste beschränkt die Suche auf bestimmte Texte, Autoren, Zeiträume oder Gattungen. „Suche in:“ daneben zeigt, wie viele Texte ausgewählt sind. Die Auswahl bleibt über mehrere Suchen hinweg bestehen, bis Sie sie aufheben; „Abbrechen“ stellt den vorherigen Stand wieder her."
+    },
+    "collections": {
+      "title": "Sammlungen",
+      "intro": "Mit Sammlungen lassen sich benannte Gruppen von Texten (Mini-Korpora) speichern, die über Sitzungen hinweg erhalten bleiben:",
+      "items": {
+        "create": "<strong>Sammlung erstellen:</strong> Texte auswählen, dann auf das Speichersymbol in der Seitenleiste oder auf die Schaltfläche „Sammlung speichern“ im Dialog zur Textauswahl klicken",
+        "name": "<strong>Name und Beschreibung:</strong> Der Sammlung einen Namen (erforderlich) und optional eine Beschreibung (bis zu 150 Zeichen) geben",
+        "manage": "<strong>Sammlungen verwalten:</strong> <strong>Sammlungen</strong> in der Symbolleiste zeigt die gespeicherten Sammlungen zum Ansehen, Bearbeiten oder Löschen",
+        "editTexts": "<strong>Texte bearbeiten:</strong> Über „Texte bearbeiten“ bei einer Sammlung lassen sich Texte hinzufügen oder entfernen",
+        "filter": "<strong>Nach Sammlung filtern:</strong> Im Dialog zur Textauswahl lassen sich über den Filter „Sammlung“ rasch die Texte einer oder mehrerer gespeicherter Sammlungen auswählen"
+      },
+      "tipLabel": "Tipp:",
+      "tip": "Sammlungen eignen sich, um Forschungsprojekte zu ordnen: Legen Sie zum Beispiel Sammlungen für „Sufi-Texte“, „Autoren des 4. Jahrhunderts“ oder „Hadith-Kommentare“ an, um rasch zwischen verschiedenen Forschungskontexten zu wechseln."
+    },
+    "exporting": {
+      "title": "Suchergebnisse exportieren",
+      "intro": "Suchergebnisse lassen sich für die externe Auswertung exportieren:",
+      "items": {
+        "button": "Auf die Exportschaltfläche in der Kopfzeile des Ergebnisbereichs klicken",
+        "limits": "Bis zu 2.000 Zeilen, als CSV oder Excel, mit Metadaten, Band und Seite sowie dem gefundenen Text"
+      }
+    },
+    "history": {
+      "title": "Verlauf und gespeicherte Suchen",
+      "items": {
+        "history": "<strong>Verlauf</strong> in der Symbolleiste listet frühere Suchen mit ihrer Textauswahl auf; ein Klick führt eine Suche erneut aus",
+        "saved": "<strong>Gespeichert</strong> enthält die Suchen, die Sie markiert haben",
+        "delete": "Nicht mehr benötigte Einträge lassen sich löschen"
+      }
+    },
+    "settings": {
+      "title": "Einstellungen",
+      "intro": "Menü → Einstellungen:",
+      "items": {
+        "collapse": "<strong>Seitenleiste bei der Suche automatisch einklappen</strong> und <strong>Inhaltsverzeichnis automatisch anzeigen</strong>, beide standardmäßig aktiviert",
+        "exactCounts": "<strong>Exakte Zählung</strong> (nur lokale Daten): Suchen, die sonst bei 20.000 geprüften Treffern enden würden, laufen bis zum Ende",
+        "dataDir": "Der Speicherort des Korpus auf dem Datenträger"
+      }
+    },
+    "reporting": {
+      "title": "Problem melden",
+      "body": "<strong>Fehler?</strong> in der Symbolleiste öffnet ein GitHub-Issue mit vorausgefüllten Angaben oder zeigt die Adresse, an die Sie schreiben können, sowie einen Block mit Angaben zum Kopieren. Die Anwendung sendet nichts, solange Sie die Funktion nicht nutzen."
+    },
+    "tokenInfo": {
+      "title": "Wortinformationen",
+      "body": "Ein Klick auf ein beliebiges Wort in der Leseansicht zeigt dessen morphologische Analyse mit Lemma, Wurzel, Wortart und grammatischen Merkmalen. Grundlage ist die morphologische Analyse der CAMeL Tools."
+    },
+    "keyboard": {
+      "title": "Tastaturbedienung",
+      "items": {
+        "reader": "Die Leseansicht wird gescrollt: Mausrad, Pfeiltasten und Bildlaufleiste bewegen durch das Buch; Band und Seite eingeben und <strong>Los</strong> drücken, um zu einer Seite zu springen",
+        "shortcuts": "<strong>Strg+T</strong> blendet das Inhaltsverzeichnis neben dem Text ein oder aus; ein Klick auf eine Überschrift springt zu deren Seite. <strong>Strg+B</strong> blendet die Seitenleiste ein oder aus",
+        "results": "Der Ergebnisbereich lässt sich mit der Tastatur scrollen",
+        "enter": "Die Eingabetaste in einem Suchfeld startet die Suche"
+      }
+    }
+  },
+  "panel": {
+    "tabs": {
+      "overview": "Überblick",
+      "termSearch": "Begriffssuche",
+      "searchModes": "Oberflächenform/Lemma/Wurzel",
+      "wildcards": "Platzhalter",
+      "nameSearch": "Namenssuche",
+      "features": "Funktionen",
+      "mcp": "MCP"
+    },
+    "title": "Hilfe und Dokumentation",
+    "close": "Hilfe schließen"
+  },
+  "mcp": {
+    "os": {
+      "windows": {
+        "where": "kashshaf-mcp.exe, im Installationsordner von Kashshaf, neben Kashshaf.exe.",
+        "notes": {
+          "noWindow": "Das Programm hat kein Fenster. Solange ein Client es verwendet, führt der Task-Manager es als kashshaf-mcp.exe auf.",
+          "console": "Ein Doppelklick auf kashshaf-mcp.exe öffnet eine Konsole, die meldet, ob das Korpus gefunden wurde, und den unten stehenden Text ausgibt."
+        }
+      },
+      "macos": {
+        "where": "kashshaf-mcp, innerhalb der Anwendung: Kashshaf.app/Contents/MacOS/.",
+        "notes": {
+          "applications": "Verschieben Sie Kashshaf zuerst in den Ordner „Programme“. Wird es vom Disk-Image oder aus dem Ordner „Downloads“ gestartet, führt macOS es aus einer temporären Kopie aus, deren Pfad nicht bestehen bleibt.",
+          "noWindow": "Das Programm hat kein Fenster und kein Dock-Symbol. Die Aktivitätsanzeige führt es als kashshaf-mcp auf."
+        }
+      },
+      "linux": {
+        "where": "kashshaf-mcp, in /usr/bin, wenn Kashshaf aus dem .deb-Paket installiert wurde.",
+        "notes": {
+          "appImage": "AppImage: Der Server befindet sich im Image, daher wird im Client das AppImage selbst mit --mcp angegeben. So gestartet, öffnet Kashshaf kein Fenster. Lassen Sie das AppImage an seinem Ort oder verbinden Sie es nach dem Verschieben erneut.",
+          "noWindow": "Das Programm hat kein Fenster. In der Prozessliste erscheint es als kashshaf-mcp."
+        }
+      }
+    },
+    "copy": {
+      "ariaLabel": "{{label}} kopieren",
+      "copied": "Kopiert",
+      "copy": "Kopieren"
+    },
+    "about": {
+      "title": "Kashshāf MCP",
+      "body": "Mit Kashshāf MCP kann ein KI-Assistent das Korpus auf diesem Computer durchsuchen. Sie fragen im Gespräch („Finde Stellen, an denen al-Jāḥiẓ diese Wurzel in der Nähe jenes Wortes verwendet“), der Assistent führt die Suchen aus, liest die Seiten und antwortet mit Stellenangaben. Es ist ein kleines Programm, das mit Kashshaf installiert wird und das Model Context Protocol (MCP) spricht, den Standard, über den Assistenten externe Werkzeuge nutzen.",
+      "items": {
+        "anyClient": "Es funktioniert mit jedem <strong>MCP-Client</strong>, der ein Programm auf Ihrem Computer starten kann: Desktop-Assistenten, Coding-Agenten und Editoren. Mit einer Chat-Website im Browser funktioniert es nicht",
+        "startedByClient": "Der Client startet es, wenn ein Gespräch beginnt, und beendet es danach; Sie öffnen es nie selbst",
+        "corpus": "Kashshaf muss nicht geöffnet sein, das Korpus muss aber heruntergeladen sein (Korpus 5.0.0 oder neuer)",
+        "readOnly": "Es liest das Korpus nur und nutzt kein Netzwerk. Die Seiten, die der Assistent liest, werden Teil Ihres Gesprächs mit ihm"
+      },
+      "webVersion": "Es gehört zur Desktop-Anwendung und durchsucht das Korpus, das diese heruntergeladen hat. Mit dieser Web-Version funktioniert es nicht."
+    },
+    "connecting": {
+      "title": "Client verbinden",
+      "osTabsLabel": "Betriebssystem",
+      "whereItIs": "<strong>Speicherort:</strong> {{where}}",
+      "translocated": "Kashshaf läuft aus einer temporären Kopie. Beenden Sie es, verschieben Sie es in den Ordner „Programme“, öffnen Sie es von dort und kehren Sie für den genauen Text auf diese Seite zurück.",
+      "missing": "Kashshāf MCP wurde neben dieser Kopie von Kashshaf nicht gefunden. Eine erneute Installation von Kashshaf legt es dort ab.",
+      "command": "<strong>Der Befehl:</strong> In den MCP-Einstellungen des Clients einen Server namens kashshaf hinzufügen, der dies ausführt.",
+      "commandLabel": "den Befehl",
+      "json": "<strong>Als JSON-Konfiguration:</strong> Die meisten Clients führen ihre Server in einer JSON-Datei und erwarten einen Eintrag wie diesen (innerhalb des vorhandenen <code>mcpServers</code>, falls die Datei einen solchen Abschnitt hat). Speichern Sie die Datei und starten Sie den Client neu. Wo die Datei liegt, steht in der Dokumentation Ihres Clients.",
+      "jsonLabel": "die JSON-Konfiguration",
+      "exactPath": "Dies ist der Pfad auf diesem Computer.",
+      "usualPath": "Dies ist der übliche Pfad. Passen Sie ihn an, wenn Kashshaf an einem anderen Ort installiert ist."
+    },
+    "capabilities": {
+      "title": "Was der Assistent kann",
+      "items": {
+        "findBooks": "Bücher nach Titel oder Autor finden, auf Arabisch oder in Umschrift, nach Todesjahr und Gattung",
+        "search": "Wörter und Phrasen nach Oberflächenform, Lemma oder Wurzel suchen, mit UND und ODER",
+        "near": "Nach Begriffen suchen, die nahe beieinanderstehen",
+        "read": "Eine Seite vollständig lesen, ebenso die Seiten davor und danach",
+        "headings": "Die Überschriften eines Buches und seine Ausgabe auflisten"
+      },
+      "caveat": "Jedes Ergebnis enthält eine Stellenangabe mit Band und Seite. Prüfen Sie eine Passage in der Leseansicht, bevor Sie sie zitieren: Ein Assistent kann eine Seite falsch lesen, wie jeder andere auch."
+    }
+  }
+}

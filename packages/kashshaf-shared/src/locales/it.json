@@ -1,0 +1,53 @@
+{
+  "tokenPopup": {
+    "title": "Informazioni sulla parola",
+    "surface": "Forma di superficie",
+    "lemma": "Lemma",
+    "root": "Radice",
+    "pos": "Parte del discorso",
+    "features": "Tratti",
+    "clitics": "Clitici"
+  },
+  "toc": {
+    "title": "Indice",
+    "hide": "Nascondi l'indice (Ctrl+T)",
+    "filter": "Filtra i titoli",
+    "loading": "Caricamento dell'indice…",
+    "noHeadings": "Questo testo non ha titoli nel corpus.",
+    "expand": "Espandi {{title}}",
+    "collapse": "Comprimi {{title}}"
+  },
+  "errorBoundary": {
+    "stopped": "{{what}} ha riscontrato un problema e si è arrestato.",
+    "tryAgain": "Riprova"
+  },
+  "crossPage": {
+    "longPhraseNote": "Le frasi lunghe potrebbero non essere trovate quando attraversano un cambio di pagina.",
+    "continuesOn": "continua a p. {{label}}",
+    "continuesFrom": "continua da p. {{label}}"
+  },
+  "citationWarnings": {
+    "title_variant": "Il titolo è riportato in forma diversa in altre fonti.",
+    "author_variant": "Il nome dell'autore è riportato in forma diversa in altre fonti.",
+    "death_date_conflict": "Le fonti non concordano sulla data di morte dell'autore.",
+    "death_date_unknown": "La data di morte dell'autore non è nota.",
+    "death_date_estimated": "La data di morte dell'autore è una stima.",
+    "uncertain_romanization": "La romanizzazione di un nome o del titolo è incerta.",
+    "transliteration_source_conflict": "Le fonti romanizzano in modo diverso un nome o il titolo.",
+    "composite_work": "Questo testo riunisce più di un'opera.",
+    "manuscript": "Il testo proviene da un manoscritto, non da un'edizione a stampa.",
+    "digital_source_note": "La fonte digitale aggiunge una nota su questo testo; si veda la relativa scheda.",
+    "imprint_uncertain": "Il luogo, l'editore o la data dell'edizione sono incerti.",
+    "missing_publisher": "La fonte non indica l'editore.",
+    "attributed_work": "L'opera è attribuita a questo autore.",
+    "possible_misattribution": "L'attribuzione a questo autore potrebbe essere errata.",
+    "contributor_uncertain": "Un curatore o un altro collaboratore è incerto.",
+    "metadata_conflict": "Le fonti non concordano su alcuni dettagli di questa scheda.",
+    "partial_text": "Il testo è incompleto: solo una parte dell'opera.",
+    "thesis_or_unpublished": "Tesi o opera inedita.",
+    "anonymous": "L'autore non è noto.",
+    "collective": "Opera di più mani o di un'istituzione.",
+    "cross_id_link": "La stessa persona compare nelle fonti con più di un identificativo.",
+    "not_romanized": "Questa citazione non è romanizzata."
+  }
+}

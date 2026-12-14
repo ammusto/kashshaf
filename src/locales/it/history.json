@@ -1,0 +1,43 @@
+{
+  "common": {
+    "time": {
+      "justNow": "Adesso",
+      "minutesAgo_one": "{{count}} min fa",
+      "minutesAgo_many": "{{count}} min fa",
+      "minutesAgo_other": "{{count}} min fa",
+      "hoursAgo_one": "{{count}} h fa",
+      "hoursAgo_many": "{{count}} h fa",
+      "hoursAgo_other": "{{count}} h fa",
+      "daysAgo_one": "{{count}} g fa",
+      "daysAgo_many": "{{count}} gg fa",
+      "daysAgo_other": "{{count}} gg fa"
+    },
+    "badges": {
+      "boolean": "Booleana",
+      "proximity": "Prossimità",
+      "name": "Nome",
+      "wildcard": "Carattere jolly"
+    },
+    "textCount_one": "{{count}} testo",
+    "textCount_many": "{{count}} testi",
+    "textCount_other": "{{count}} testi",
+    "allTexts": "Tutti i testi",
+    "removeFromSaved": "Rimuovi dalle ricerche salvate"
+  },
+  "saved": {
+    "title": "Ricerche salvate",
+    "loadError": "Impossibile caricare le ricerche salvate: {{error}}",
+    "empty": "Ancora nessuna ricerca salvata. Contrassegna con la stella le ricerche della cronologia per salvarle qui.",
+    "savedAt": "Salvata {{time}}",
+    "footer": "Fai clic per caricare una ricerca salvata. Le ricerche salvate non vengono mai eliminate automaticamente."
+  },
+  "history": {
+    "title": "Cronologia delle ricerche",
+    "clearAll": "Cancella tutto",
+    "confirmClear": "Cancellare tutta la cronologia delle ricerche? Le ricerche salvate non verranno modificate.",
+    "loadError": "Impossibile caricare la cronologia delle ricerche: {{error}}",
+    "empty": "Ancora nessuna ricerca in cronologia. Le tue ricerche compariranno qui automaticamente.",
+    "saveThis": "Salva questa ricerca",
+    "footer": "Fai clic per caricare una ricerca. Contrassegnala con la stella per salvarla in modo permanente. La cronologia conserva le ultime 100 ricerche."
+  }
+}

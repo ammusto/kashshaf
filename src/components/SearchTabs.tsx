@@ -24,8 +24,10 @@ function SearchTab({ label, isActive, onClick, onClose }: SearchTabProps) {
       style={{ maxWidth: '200px', minWidth: '60px' }}
       onClick={onClick}
       title={label}
+      data-testid="search-tab"
+      data-active={isActive}
     >
-      <span className="truncate flex-1" dir="rtl">{label}</span>
+      {/* Close sits at the start of the tab: left, or right in an RTL interface. */}
       <button
         onClick={handleClose}
         className="w-4 h-4 flex-shrink-0 rounded hover:bg-red-100 flex items-center justify-center
@@ -35,6 +37,7 @@ function SearchTab({ label, isActive, onClick, onClose }: SearchTabProps) {
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
+      <span className="truncate flex-1" dir="rtl">{label}</span>
     </div>
   );
 }
@@ -68,8 +71,13 @@ export function SearchTabs({ tabs, activeTabId, onTabClick, onTabClose }: Search
     setShowNavButtons(isOverflowing);
 
     if (isOverflowing) {
-      setCanScrollLeft(tabsEl.scrollLeft > 0);
-      setCanScrollRight(tabsEl.scrollLeft < tabsEl.scrollWidth - tabsEl.clientWidth - 1);
+      // "Left" is the start side and "right" the end side. In a right-to-left
+      // interface the strip starts at its right edge and scrollLeft runs from
+      // 0 down to a negative number, so the distance scrolled is its negation.
+      const rtl = document.documentElement.dir === 'rtl';
+      const scrolled = rtl ? -tabsEl.scrollLeft : tabsEl.scrollLeft;
+      setCanScrollLeft(scrolled > 0);
+      setCanScrollRight(scrolled < tabsEl.scrollWidth - tabsEl.clientWidth - 1);
     }
   }, []);
 
@@ -82,13 +90,15 @@ export function SearchTabs({ tabs, activeTabId, onTabClick, onTabClose }: Search
   const scrollLeft = () => {
     const tabsEl = tabsRef.current;
     if (!tabsEl) return;
-    tabsEl.scrollBy({ left: -150, behavior: 'smooth' });
+    const rtl = document.documentElement.dir === 'rtl';
+    tabsEl.scrollBy({ left: rtl ? 150 : -150, behavior: 'smooth' });
   };
 
   const scrollRight = () => {
     const tabsEl = tabsRef.current;
     if (!tabsEl) return;
-    tabsEl.scrollBy({ left: 150, behavior: 'smooth' });
+    const rtl = document.documentElement.dir === 'rtl';
+    tabsEl.scrollBy({ left: rtl ? -150 : 150, behavior: 'smooth' });
   };
 
   const handleScroll = () => {
@@ -100,8 +110,8 @@ export function SearchTabs({ tabs, activeTabId, onTabClick, onTabClose }: Search
   }
 
   return (
-    <div ref={containerRef} className="flex items-center gap-1">
-      {/* Left scroll button */}
+    <div ref={containerRef} className="flex items-center gap-1 ps-[5px]">
+      {/* Scroll towards the first tab: the left button, or the right one in a right-to-left interface */}
       {showNavButtons && (
         <button
           onClick={scrollLeft}
@@ -111,7 +121,7 @@ export function SearchTabs({ tabs, activeTabId, onTabClick, onTabClose }: Search
                         ? 'text-app-text-secondary hover:bg-gray-200 hover:text-app-text-primary'
                         : 'text-gray-300 cursor-not-allowed'}`}
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -135,7 +145,7 @@ export function SearchTabs({ tabs, activeTabId, onTabClick, onTabClose }: Search
         ))}
       </div>
 
-      {/* Right scroll button */}
+      {/* Scroll towards the last tab */}
       {showNavButtons && (
         <button
           onClick={scrollRight}
@@ -145,7 +155,7 @@ export function SearchTabs({ tabs, activeTabId, onTabClick, onTabClose }: Search
                         ? 'text-app-text-secondary hover:bg-gray-200 hover:text-app-text-primary'
                         : 'text-gray-300 cursor-not-allowed'}`}
         >
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>

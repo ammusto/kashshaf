@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { BookMetadata } from '../../types';
 import { listBooks } from '../../api/tauri';
 import { useBooks } from '../../contexts/BooksContext';
@@ -11,6 +12,7 @@ interface BooksModalProps {
 }
 
 export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
+  const { t } = useTranslation('catalog');
   const { booksMap, authorsMap, authorEntries, genres, genresMap } = useBooks();
   const [books, setBooks] = useState<BookMetadata[]>([]);
   const [loading, setLoading] = useState(true);
@@ -57,11 +59,11 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
       >
         {/* Header */}
         <div className="px-8 py-5 border-b border-app-border-light flex items-center gap-5">
-          <h2 className="text-xl font-semibold text-app-text-primary">📚 Browse Texts</h2>
+          <h2 className="text-xl font-semibold text-app-text-primary">📚 {t('books.title')}</h2>
           <div className="flex-1" />
           <button
             onClick={onClose}
-            className="w-9 h-9 bg-app-surface-variant rounded-lg hover:bg-red-50 hover:text-red-600
+            className="w-9 h-9 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
                      flex items-center justify-center text-app-text-secondary text-lg transition-colors"
           >
             ×
@@ -72,7 +74,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
         <div className="px-8 py-5 border-b border-app-border-light flex gap-5 bg-app-surface-variant">
           <input
             type="text"
-            placeholder="Search titles or authors"
+            placeholder={t('books.searchPlaceholder')}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="flex-1 h-12 px-5 rounded-lg border border-app-border-medium
@@ -84,7 +86,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
             className="h-12 px-5 rounded-lg border border-app-border-medium
                      focus:outline-none focus:border-app-accent bg-white cursor-pointer"
           >
-            <option value="">All genres</option>
+            <option value="">{t('books.allGenres')}</option>
             {genres.map(([id, name]) => (
               <option key={id} value={id}>{name}</option>
             ))}
@@ -100,7 +102,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
           ) : filteredBooks.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-40 text-app-text-tertiary">
               <span className="text-4xl mb-2">📭</span>
-              No books found
+              {t('books.empty')}
             </div>
           ) : (
             <div className="grid grid-cols-2 gap-5">
@@ -116,7 +118,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
                   >
                     <h3
                       dir="rtl"
-                      className="text-base font-semibold text-app-accent font-arabic truncate"
+                      className="text-base font-semibold text-app-text-primary font-arabic truncate"
                     >
                       {book.title}
                     </h3>
@@ -124,7 +126,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
                       dir="rtl"
                       className="text-sm text-app-text-secondary font-arabic mt-1.5 truncate"
                     >
-                      {authorName || 'Unknown author'}
+                      {authorName || t('books.unknownAuthor')}
                     </p>
                     <div className="flex gap-4 mt-4 text-xs text-app-text-tertiary">
                       {formatDeath(book.death_ah, book.death_uncertain) && (
@@ -139,7 +141,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
                       )}
                       {book.page_count && (
                         <span className="bg-app-surface-variant px-3 py-1 rounded">
-                          {book.page_count} pages
+                          {t('books.pages', { count: book.page_count })}
                         </span>
                       )}
                     </div>

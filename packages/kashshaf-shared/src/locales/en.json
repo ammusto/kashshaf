@@ -1,0 +1,53 @@
+{
+  "tokenPopup": {
+    "title": "Token Information",
+    "surface": "Surface",
+    "lemma": "Lemma",
+    "root": "Root",
+    "pos": "POS",
+    "features": "Features",
+    "clitics": "Clitics"
+  },
+  "toc": {
+    "title": "Contents",
+    "hide": "Hide the contents (Ctrl+T)",
+    "filter": "Filter headings",
+    "loading": "Loading the contents…",
+    "noHeadings": "This text has no headings in the corpus.",
+    "expand": "Expand {{title}}",
+    "collapse": "Collapse {{title}}"
+  },
+  "errorBoundary": {
+    "stopped": "{{what}} ran into a problem and stopped.",
+    "tryAgain": "Try again"
+  },
+  "crossPage": {
+    "longPhraseNote": "Long phrases may not be found where they cross a page break.",
+    "continuesOn": "continues on p. {{label}}",
+    "continuesFrom": "continues from p. {{label}}"
+  },
+  "citationWarnings": {
+    "title_variant": "The title is given differently in other sources.",
+    "author_variant": "The author's name is given differently in other sources.",
+    "death_date_conflict": "Sources disagree on the author's death date.",
+    "death_date_unknown": "The author's death date is not known.",
+    "death_date_estimated": "The author's death date is an estimate.",
+    "uncertain_romanization": "The romanization of a name or the title is uncertain.",
+    "transliteration_source_conflict": "Sources romanize a name or the title differently.",
+    "composite_work": "This text combines more than one work.",
+    "manuscript": "The text is from a manuscript, not a printed edition.",
+    "digital_source_note": "The digital source adds a note about this text; see its record.",
+    "imprint_uncertain": "The place, publisher or date of the edition is uncertain.",
+    "missing_publisher": "The source names no publisher.",
+    "attributed_work": "The work is attributed to this author.",
+    "possible_misattribution": "The attribution to this author may be mistaken.",
+    "contributor_uncertain": "An editor or other contributor is uncertain.",
+    "metadata_conflict": "The sources disagree on details of this record.",
+    "partial_text": "The text is incomplete: part of the work only.",
+    "thesis_or_unpublished": "A thesis or an unpublished work.",
+    "anonymous": "The author is not known.",
+    "collective": "The work of several hands, or of an institution.",
+    "cross_id_link": "The same person appears under more than one identifier in the sources.",
+    "not_romanized": "This citation is not romanized."
+  }
+}

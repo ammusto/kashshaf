@@ -9,6 +9,7 @@
  */
 
 export * from './types/corpus';
+export { sharedEn, sharedLocales } from './i18n';
 export * from './utils/arabicTokenizer';
 export * from './utils/arabicSearch';
 export * from './utils/sanitize';
@@ -19,7 +20,7 @@ export { TokenPopup } from './components/TokenPopup';
 export type { TokenPopupProps } from './components/TokenPopup';
 export { TocTree, ancestorsOf, prune, flattenToc, entryForPage } from './components/TocTree';
 export type { TocEntry, TocRowLike, TocTreeProps } from './components/TocTree';
-export { CROSS_PAGE_MAX_SPAN, LONG_PHRASE_NOTE, phraseExceedsCrossPageSpan, pageLabelC1, continuationLabel, secondaryIsAfter } from './utils/crossPage';
+export { CROSS_PAGE_MAX_SPAN, phraseExceedsCrossPageSpan, pageLabelC1, continuationLabel, secondaryIsAfter } from './utils/crossPage';
 export type { SecondarySpan } from './utils/crossPage';
 export { ErrorBoundary } from './components/ErrorBoundary';
 export type { ErrorBoundaryProps } from './components/ErrorBoundary';

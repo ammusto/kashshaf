@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import { listen } from '@tauri-apps/api/event';
 import type { CorpusStatus, DownloadProgress, DataDirInfo } from '../../types';
 import { startCorpusDownload, cancelCorpusDownload, getDataDirectoryInfo, openDataDirectory } from '../../api/tauri';
@@ -69,26 +71,28 @@ export function describeState(
   if (opts.isAppTooOld) {
     return {
       kind: 'app_too_old',
-      title: 'App update required',
-      message: status.error || 'Your app version is too old for the published corpus. Please update the app to continue.',
+      title: i18n.t('system:download.appTooOld.title'),
+      message: status.error || i18n.t('system:download.appTooOld.message'),
       notes: null,
-      primaryLabel: 'Download update',
+      primaryLabel: i18n.t('system:download.appTooOld.primary'),
       showOnline: false,
       showLater: false,
       requiresAppUpdate: true,
     };
   }
   if (status.update_required) {
-    const local = status.local_version ? `corpus ${status.local_version}` : 'the installed corpus';
-    const remote = status.remote_version ? `Version ${status.remote_version}` : 'The current version';
+    const local = status.local_version
+      ? i18n.t('system:download.updateRequired.localKnown', { version: status.local_version })
+      : i18n.t('system:download.updateRequired.localUnknown');
+    const remote = status.remote_version
+      ? i18n.t('system:download.updateRequired.remoteKnown', { version: status.remote_version })
+      : i18n.t('system:download.updateRequired.remoteUnknown');
     return {
       kind: 'update_required',
-      title: 'Corpus update required',
-      message:
-        `The corpus format has changed, so this version of the app cannot read ${local}. ` +
-        `${remote} (${size}) uses the new format. Update the corpus to keep working offline, or use online mode until you do.`,
+      title: i18n.t('system:download.updateRequired.title'),
+      message: i18n.t('system:download.updateRequired.message', { local, remote, size }),
       notes: status.remote_notes,
-      primaryLabel: 'Update now',
+      primaryLabel: i18n.t('system:download.updateRequired.primary'),
       showOnline: opts.onlineOffered,
       showLater: false,
       requiresAppUpdate: false,
@@ -97,13 +101,14 @@ export function describeState(
   if (status.update_available && status.ready) {
     return {
       kind: 'update_available',
-      title: 'Corpus update available',
-      message:
-        `You have corpus ${status.local_version ?? '(unknown version)'}. ` +
-        `Version ${status.remote_version ?? '(unknown)'} is available (${size}). ` +
-        'Your current corpus keeps working until you update.',
+      title: i18n.t('system:download.updateAvailable.title'),
+      message: i18n.t('system:download.updateAvailable.message', {
+        local: status.local_version ?? i18n.t('system:download.updateAvailable.localUnknown'),
+        remote: status.remote_version ?? i18n.t('system:download.updateAvailable.remoteUnknown'),
+        size,
+      }),
       notes: status.remote_notes,
-      primaryLabel: 'Update now',
+      primaryLabel: i18n.t('system:download.updateAvailable.primary'),
       showOnline: false,
       showLater: true,
       requiresAppUpdate: false,
@@ -111,12 +116,10 @@ export function describeState(
   }
   return {
     kind: 'no_corpus',
-    title: 'Download the corpus',
-    message:
-      `Offline use needs the corpus on this computer (${size}). ` +
-      'Download it now, or use online mode and download later from the toolbar.',
+    title: i18n.t('system:download.noCorpus.title'),
+    message: i18n.t('system:download.noCorpus.message', { size }),
     notes: null,
-    primaryLabel: `Download ${size}`,
+    primaryLabel: i18n.t('system:download.noCorpus.primary', { size }),
     showOnline: opts.onlineOffered,
     showLater: false,
     requiresAppUpdate: false,
@@ -130,6 +133,7 @@ export function DownloadModal({
   onOnlineUse,
   showOnlineOption = true,
 }: DownloadModalProps) {
+  const { t } = useTranslation('system');
   const [progress, setProgress] = useState<DownloadProgress | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -180,7 +184,7 @@ export function DownloadModal({
       } else if (newProgress.state === 'failed' || newProgress.state === 'cancelled') {
         setDownloading(false);
         if (newProgress.state === 'failed') {
-          setError('Download failed. Please try again.');
+          setError(i18n.t('system:download.errors.failed'));
         }
       }
     });
@@ -230,7 +234,7 @@ export function DownloadModal({
       const errorStr = String(err);
       // Don't show error for user-initiated cancellation
       if (!errorStr.includes('cancelled') && !errorStr.includes('Cancelled')) {
-        setError(`Download failed: ${err}`);
+        setError(t('download.errors.failedWith', { error: String(err) }));
       }
       setDownloading(false);
     }
@@ -259,9 +263,14 @@ export function DownloadModal({
   const preflightError: string | null = dirError
     ? dirError
     : dirInfo && !dirInfo.writable
-      ? `${dirInfo.path} is not writable. Move Kashshaf to a folder you can write to, or fix the folder's permissions, then restart.`
+      ? t('download.preflight.notWritable', { path: dirInfo.path })
       : dirInfo && dirInfo.enough_space === false
-        ? `Not enough free space: the download needs ${formatBytes(status.total_download_size)} plus a ${formatBytes(dirInfo.margin_bytes)} margin, but only ${formatBytes(dirInfo.free_bytes)} are free on the volume of ${dirInfo.path}. Free up space or move Kashshaf to a larger drive.`
+        ? t('download.preflight.notEnoughSpace', {
+            needed: formatBytes(status.total_download_size),
+            margin: formatBytes(dirInfo.margin_bytes),
+            free: formatBytes(dirInfo.free_bytes),
+            path: dirInfo.path,
+          })
         : null;
   const canStartDownload = !msgInfo.requiresAppUpdate && dirInfo !== null && preflightError === null;
   // Dismissal needs both: a state that allows it (state 2 "Later", or a
@@ -285,8 +294,8 @@ export function DownloadModal({
           {canDismiss && (
             <button
               onClick={onDismiss}
-              aria-label="Close"
-              className="p-2 rounded-lg hover:bg-app-surface-variant transition-colors"
+              aria-label={t('common.close')}
+              className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
             >
               <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -303,7 +312,7 @@ export function DownloadModal({
               <p className="text-app-text-secondary">{msgInfo.message}</p>
               {msgInfo.notes && (
                 <div className="rounded-lg border border-app-border-light p-3 text-sm">
-                  <div className="text-app-text-tertiary text-xs uppercase tracking-wide mb-1">What changed</div>
+                  <div className="text-app-text-tertiary text-xs uppercase tracking-wide mb-1">{t('download.whatChanged')}</div>
                   <p className="text-app-text-secondary whitespace-pre-line">{msgInfo.notes}</p>
                 </div>
               )}
@@ -318,17 +327,17 @@ export function DownloadModal({
                 <div className="rounded-lg border border-app-border-light bg-app-surface-variant/50 p-3 text-sm space-y-1">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="text-app-text-tertiary text-xs uppercase tracking-wide">Destination</div>
+                      <div className="text-app-text-tertiary text-xs uppercase tracking-wide">{t('download.destination.label')}</div>
                       <div className="font-mono text-xs text-app-text-primary break-all" title={dirInfo?.path ?? ''}>
-                        {dirInfo ? dirInfo.path : dirError ? '—' : 'Resolving…'}
+                        {dirInfo ? dirInfo.path : dirError ? '—' : t('dataDir.resolving')}
                       </div>
                       {dirInfo && (
                         <div className="text-xs text-app-text-tertiary mt-0.5">
                           {dirInfo.source === 'portable'
-                            ? 'Portable: next to the application'
+                            ? t('dataDir.source.portable')
                             : dirInfo.source === 'user'
-                              ? 'Per-user data folder'
-                              : 'Development data folder'}
+                              ? t('dataDir.source.user')
+                              : t('dataDir.source.dev')}
                         </div>
                       )}
                     </div>
@@ -338,14 +347,18 @@ export function DownloadModal({
                         onClick={() => openDataDirectory().catch((e) => setDirError(String(e)))}
                         className="flex-shrink-0 px-2 py-1 text-xs rounded border border-app-border-medium text-app-text-secondary hover:text-app-accent hover:border-app-accent transition-colors"
                       >
-                        Open folder
+                        {t('dataDir.openFolder')}
                       </button>
                     )}
                   </div>
                   {dirInfo && (
                     <div className="text-xs text-app-text-secondary">
-                      Download {formatBytes(status.total_download_size)} · {formatBytes(dirInfo.free_bytes)} free of {formatBytes(dirInfo.total_bytes)}
-                      {dirInfo.enough_space === true && <span className="text-green-700"> · fits</span>}
+                      {t('download.destination.space', {
+                        size: formatBytes(status.total_download_size),
+                        free: formatBytes(dirInfo.free_bytes),
+                        total: formatBytes(dirInfo.total_bytes),
+                      })}
+                      {dirInfo.enough_space === true && <span className="text-green-700">{t('download.destination.fits')}</span>}
                     </div>
                   )}
                 </div>
@@ -362,7 +375,7 @@ export function DownloadModal({
                     onChange={(e) => setSkipVerify(!e.target.checked)}
                     className="w-4 h-4 rounded border-app-border-light"
                   />
-                  <span>Verify downloaded files (slower)</span>
+                  <span>{t('download.verifyFiles')}</span>
                 </label>
               )}
               {/* Do not show again checkbox - only for online use */}
@@ -374,7 +387,7 @@ export function DownloadModal({
                     onChange={(e) => setSkipPromptNextTime(e.target.checked)}
                     className="w-4 h-4 rounded border-app-border-light"
                   />
-                  <span>Do not show again</span>
+                  <span>{t('common.doNotShowAgain')}</span>
                 </label>
               )}
             </div>
@@ -394,7 +407,7 @@ export function DownloadModal({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-sm text-app-text-secondary truncate max-w-[300px]">
-                    {progress.current_file || 'Preparing...'}
+                    {progress.current_file || t('download.progress.preparing')}
                   </span>
                   <span className="text-sm text-app-text-tertiary">
                     {progress.files_completed + 1} / {progress.files_total}
@@ -411,7 +424,7 @@ export function DownloadModal({
               {/* Overall progress */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <span className="text-sm font-medium text-app-text-primary">Overall Progress</span>
+                  <span className="text-sm font-medium text-app-text-primary">{t('download.progress.overall')}</span>
                   <span className="text-sm text-app-text-tertiary">
                     {formatBytes(progress.overall_bytes_downloaded)} / {formatBytes(progress.overall_total_bytes)}
                   </span>
@@ -427,21 +440,23 @@ export function DownloadModal({
               {/* Speed and percentage */}
               <div className="flex items-center justify-between text-sm text-app-text-tertiary">
                 <span>
-                  {progress.state === 'verifying' ? 'Verifying...' :
+                  {progress.state === 'verifying' ? t('download.progress.verifying') :
                    progress.state === 'downloading' ? formatSpeed(downloadSpeed) :
-                   progress.state === 'completed' ? 'Complete!' :
-                   progress.state === 'cancelled' ? 'Cancelled' :
-                   progress.state === 'failed' ? 'Failed' :
-                   'Starting...'}
+                   progress.state === 'completed' ? t('download.progress.complete') :
+                   progress.state === 'cancelled' ? t('download.progress.cancelled') :
+                   progress.state === 'failed' ? t('download.progress.failed') :
+                   t('download.progress.starting')}
                 </span>
                 <span>{Math.round(overallPercent)}%</span>
               </div>
 
               {/* Time remaining */}
-              <div className="text-sm text-app-text-tertiary text-left">
+              <div className="text-sm text-app-text-tertiary text-start">
                 {downloadSpeed > 0 && progress.state === 'downloading'
-                  ? `Estimated Time Remaining: ${formatTime(Math.ceil((progress.overall_total_bytes - progress.overall_bytes_downloaded) / downloadSpeed))}`
-                  : `${formatTime(elapsedTime)} elapsed`}
+                  ? t('download.progress.timeRemaining', {
+                      time: formatTime(Math.ceil((progress.overall_total_bytes - progress.overall_bytes_downloaded) / downloadSpeed)),
+                    })
+                  : t('download.progress.elapsed', { time: formatTime(elapsedTime) })}
               </div>
             </div>
           )}
@@ -454,17 +469,17 @@ export function DownloadModal({
               {msgInfo.showOnline && (
                 <button
                   onClick={handleOnlineUse}
-                  className="px-4 py-2 rounded-lg text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+                  className="px-4 py-2 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors"
                 >
-                  Use online mode
+                  {t('download.actions.useOnline')}
                 </button>
               )}
               {canDismiss && (
                 <button
                   onClick={onDismiss}
-                  className="px-4 py-2 rounded-lg text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+                  className="px-4 py-2 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors"
                 >
-                  {msgInfo.showLater ? 'Later' : 'Close'}
+                  {msgInfo.showLater ? t('download.actions.later') : t('common.close')}
                 </button>
               )}
               {msgInfo.requiresAppUpdate ? (
@@ -472,7 +487,7 @@ export function DownloadModal({
                   href="https://kashshaf.com/download"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-4 py-2 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors"
+                  className="px-4 py-2 rounded-lg bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
                 >
                   {msgInfo.primaryLabel}
                 </a>
@@ -480,8 +495,8 @@ export function DownloadModal({
                 <button
                   onClick={handleStartDownload}
                   disabled={!canStartDownload}
-                  title={preflightError ?? (dirInfo ? undefined : 'Checking the destination…')}
-                  className="px-4 py-2 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                  title={preflightError ?? (dirInfo ? undefined : t('download.destination.checking'))}
+                  className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {msgInfo.primaryLabel}
                 </button>
@@ -492,18 +507,18 @@ export function DownloadModal({
           {downloading && (
             <button
               onClick={handleCancel}
-              className="px-4 py-2 rounded-lg text-red-600 hover:bg-red-50 transition-colors"
+              className="px-4 py-2 rounded-md text-red-600 hover:bg-red-50 transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
           )}
 
           {progress && progress.state === 'completed' && (
             <button
               onClick={onDownloadComplete}
-              className="px-4 py-2 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors"
+              className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
             >
-              Continue
+              {t('download.actions.continue')}
             </button>
           )}
 
@@ -512,16 +527,16 @@ export function DownloadModal({
               {onOnlineUse && (
                 <button
                   onClick={() => onOnlineUse(false)}
-                  className="px-4 py-2 rounded-lg text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+                  className="px-4 py-2 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors"
                 >
-                  Use Online Mode
+                  {t('download.actions.useOnlineAfterFailure')}
                 </button>
               )}
               <button
                 onClick={handleStartDownload}
-                className="px-4 py-2 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors"
+                className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
               >
-                Retry
+                {t('download.actions.retry')}
               </button>
             </>
           )}

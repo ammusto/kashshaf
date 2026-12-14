@@ -1,19 +1,15 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import type { ReadingsLevel } from '@kashshaf/shared';
 import { InfoTooltip } from '../ui/InfoTooltip';
 
-/** The three levels of a lemma or root term. */
-const READINGS: { value: ReadingsLevel; label: string }[] = [
-  { value: 'stored', label: 'First reading' },
-  { value: 'likely', label: 'Likely readings' },
-  { value: 'every', label: 'Every reading' },
-];
+/** The three levels of a lemma or root term; each labelled `readings.levels.<value>`. */
+const READINGS: ReadingsLevel[] = ['stored', 'likely', 'every'];
 
 /** What the "?" says, for a root term or a lemma term. */
 export function readingsHelp(kind: 'root' | 'lemma'): string {
-  const many = kind === 'root' ? 'roots' : 'lemmas';
-  return `When a token has several possible ${many}, the analyzer chooses one, sometimes incorrectly. `
-    + `You can include other possible ${many} here based on likelihood.`;
+  return kind === 'root' ? i18n.t('search:readings.help.root') : i18n.t('search:readings.help.lemma');
 }
 
 interface ReadingsSelectProps {
@@ -32,9 +28,10 @@ interface ReadingsSelectProps {
  * level hidden again stays named on the button, so nothing applies unseen.
  */
 export function ReadingsSelect({ value, onChange, kind = 'root' }: ReadingsSelectProps) {
+  const { t } = useTranslation('search');
   const level = value ?? 'stored';
   const [open, setOpen] = useState(level !== 'stored');
-  const chosen = READINGS.find((r) => r.value === level)?.label.toLowerCase();
+  const chosen = t(`readings.levels.${level}`).toLowerCase();
   return (
     <div className="flex items-center gap-2 h-7" data-testid="readings-level">
       <button
@@ -44,19 +41,19 @@ export function ReadingsSelect({ value, onChange, kind = 'root' }: ReadingsSelec
         className="h-7 px-2 rounded border border-app-border-light bg-white text-xs text-app-text-primary
                    hover:bg-app-accent-light transition-colors"
       >
-        {open ? 'Hide' : level === 'stored' ? 'Advanced' : `Advanced (${chosen})`}
+        {open ? t('readings.hide') : level === 'stored' ? t('readings.advanced') : t('readings.advancedWithLevel', { level: chosen })}
       </button>
       {open && (
         <>
           <select
             value={level}
             onChange={(e) => onChange(e.target.value as ReadingsLevel)}
-            aria-label="Readings to include"
+            aria-label={t('readings.selectLabel')}
             className="h-7 px-2 rounded border border-app-border-light bg-white text-xs text-app-text-primary
                        focus:outline-none focus:border-app-accent"
           >
             {READINGS.map((r) => (
-              <option key={r.value} value={r.value}>{r.label}</option>
+              <option key={r} value={r}>{t(`readings.levels.${r}`)}</option>
             ))}
           </select>
           <InfoTooltip content={readingsHelp(kind)} />

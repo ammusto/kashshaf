@@ -968,19 +968,46 @@ pub async fn wildcard_search(
 }
 
 
+/// The Tools menu's labels, in the interface language. The frontend holds
+/// the translations and sends them with each call; a caller that sends none
+/// gets English.
+#[derive(Debug, Default, serde::Deserialize)]
+#[serde(default)]
+pub struct AppMenuLabels {
+    settings: Option<String>,
+    check_for_updates: Option<String>,
+    delete_local_data: Option<String>,
+    about: Option<String>,
+    quit: Option<String>,
+}
+
 #[tauri::command]
-pub async fn show_app_menu(app: AppHandle, x: f64, y: f64) -> Result<String, KashshafError> {
+pub async fn show_app_menu(
+    app: AppHandle,
+    x: f64,
+    y: f64,
+    labels: Option<AppMenuLabels>,
+) -> Result<String, KashshafError> {
+    let labels = labels.unwrap_or_default();
+    let label = |given: &Option<String>, english: &str| -> String {
+        given
+            .as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .unwrap_or(english)
+            .to_string()
+    };
     // Check if local data exists to determine if delete option should be enabled
     let data_dir = get_corpus_data_directory().map_err(|e| KashshafError::Other(e.to_string()))?;
     let has_local_data = data_dir.join("corpus.db").exists()
         || data_dir.join("tantivy_index").exists()
         || data_dir.join("manifest.local.json").exists();
 
-    let settings_item = MenuItemBuilder::with_id("settings", "Settings")
+    let settings_item = MenuItemBuilder::with_id("settings", label(&labels.settings, "Settings"))
         .build(&app)
         .map_err(|e| KashshafError::Other(format!("Failed to create settings menu item: {}", e)))?;
 
-    let check_updates_item = MenuItemBuilder::with_id("check_for_updates", "Check for Updates")
+    let check_updates_item = MenuItemBuilder::with_id("check_for_updates", label(&labels.check_for_updates, "Check for Updates"))
         .build(&app)
         .map_err(|e| {
             KashshafError::Other(format!(
@@ -989,7 +1016,7 @@ pub async fn show_app_menu(app: AppHandle, x: f64, y: f64) -> Result<String, Kas
             ))
         })?;
 
-    let delete_data_item = MenuItemBuilder::with_id("delete_local_data", "Delete Local Data")
+    let delete_data_item = MenuItemBuilder::with_id("delete_local_data", label(&labels.delete_local_data, "Delete Local Data"))
         .enabled(has_local_data)
         .build(&app)
         .map_err(|e| {
@@ -999,7 +1026,11 @@ pub async fn show_app_menu(app: AppHandle, x: f64, y: f64) -> Result<String, Kas
             ))
         })?;
 
-    let quit_item = MenuItemBuilder::with_id("quit", "Quit")
+    let about_item = MenuItemBuilder::with_id("about", label(&labels.about, "About"))
+        .build(&app)
+        .map_err(|e| KashshafError::Other(format!("Failed to create about menu item: {}", e)))?;
+
+    let quit_item = MenuItemBuilder::with_id("quit", label(&labels.quit, "Quit"))
         .build(&app)
         .map_err(|e| KashshafError::Other(format!("Failed to create quit menu item: {}", e)))?;
 
@@ -1007,6 +1038,7 @@ pub async fn show_app_menu(app: AppHandle, x: f64, y: f64) -> Result<String, Kas
         .item(&settings_item)
         .item(&check_updates_item)
         .item(&delete_data_item)
+        .item(&about_item)
         .item(&quit_item)
         .build()
         .map_err(|e| KashshafError::Other(format!("Failed to build menu: {}", e)))?;

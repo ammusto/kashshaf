@@ -1,0 +1,106 @@
+{
+  "startup": {
+    "loading": "Loading...",
+    "checkingCorpus": "Checking corpus data...",
+    "statusCheckFailed": "Failed to check status: {{error}}"
+  },
+  "reader": {
+    "boundaryName": "The reader"
+  },
+  "variants": {
+    "unavailable": "Variants are only available for single lemma or root searches."
+  },
+  "notices": {
+    "noPagesToOpen": "This text has no pages to open.",
+    "alreadyInSelection": "This text is already in your selection. Searching {{total}} texts.",
+    "addedToSelection": "Added to your selection. Searching {{total}} texts.",
+    "selectionCleared": "Selection cleared. Searching this text only."
+  },
+  "toolbar": {
+    "menu": "Menu",
+    "browseTexts": "Browse Texts",
+    "history": "History",
+    "saved": "Saved",
+    "collections": "Collections",
+    "help": "Help",
+    "bugReport": "Bug?",
+    "bugReportTitle": "Report a problem",
+    "about": "About",
+    "settings": "Settings",
+    "selectTexts": "Select Texts",
+    "searching": "Searching:",
+    "textsCount": "{{total}} Texts",
+    "allTexts": "All Texts",
+    "saveAsCollection": "Save as Collection",
+    "onlineMode": "Online Mode",
+    "onlineModeTitle": "Currently using online mode. Click to download corpus for offline use.",
+    "webBadge": "Web v{{version}}",
+    "upToDate": {
+      "title": "Up to Date",
+      "message": "You're running the latest version of Kashshaf.",
+      "messageWithVersion": "You're running the latest version of Kashshaf (v{{version}}).",
+      "ok": "OK"
+    },
+    "language": "Language",
+    "nativeMenu": {
+      "settings": "Settings",
+      "checkForUpdates": "Check for Updates",
+      "deleteLocalData": "Delete Local Data",
+      "about": "About",
+      "quit": "Quit"
+    }
+  },
+  "sidebar": {
+    "open": "Open sidebar (Ctrl+B)",
+    "collapse": "Collapse sidebar (Ctrl+B)",
+    "terms": "Terms",
+    "names": "Names",
+    "boolean": "Boolean",
+    "proximity": "Proximity"
+  },
+  "metadataTooltip": {
+    "title": "Title",
+    "author": "Author",
+    "death": "Death",
+    "corpus": "Corpus"
+  },
+  "books": {
+    "loadFailed": "Failed to load books: {{error}}"
+  },
+  "tabs": {
+    "defaultLabel": "Search",
+    "nameSearch": "Name Search"
+  },
+  "searchErrors": {
+    "searchFailed": "Search failed: {{error}}",
+    "proximityFailed": "Proximity search failed: {{error}}",
+    "nameFailed": "Name search failed: {{error}}",
+    "loadMoreFailed": "Failed to load more results: {{error}}"
+  },
+  "online": {
+    "unknownError": "Unknown error",
+    "http": "HTTP {{status}}",
+    "tocHttp": "Table of contents: HTTP {{status}}",
+    "bookHttp": "Book {{id}}: HTTP {{status}}"
+  },
+  "pagination": {
+    "notPrintPages": "Page numbers are not those of a printed edition",
+    "notice": "Page numbers are not those of a printed edition.",
+    "noticeWithReason": "Page numbers are not those of a printed edition: {{reason}}.",
+    "reasons": {
+      "notPrintMatched": "the source says its numbering does not follow the print",
+      "machineCut": "Kashshāf divided the text into pages",
+      "autoNumbered": "the source numbered the pages automatically"
+    },
+    "basis": {
+      "printMatched": "Follows the printed edition",
+      "notPrintMatched": "Does not follow the printed edition",
+      "machineCut": "Divided into pages by Kashshāf",
+      "autoNumbered": "Numbered automatically by the source",
+      "unknown": "Not recorded"
+    }
+  },
+  "export": {
+    "excelWorkbook": "Excel Workbook"
+  }
+}

@@ -1,0 +1,43 @@
+{
+  "common": {
+    "time": {
+      "justNow": "À l'instant",
+      "minutesAgo_one": "il y a {{count}} min",
+      "minutesAgo_many": "il y a {{count}} min",
+      "minutesAgo_other": "il y a {{count}} min",
+      "hoursAgo_one": "il y a {{count}} h",
+      "hoursAgo_many": "il y a {{count}} h",
+      "hoursAgo_other": "il y a {{count}} h",
+      "daysAgo_one": "il y a {{count}} j",
+      "daysAgo_many": "il y a {{count}} j",
+      "daysAgo_other": "il y a {{count}} j"
+    },
+    "badges": {
+      "boolean": "Booléenne",
+      "proximity": "Proximité",
+      "name": "Nom",
+      "wildcard": "Générique"
+    },
+    "textCount_one": "{{count}} texte",
+    "textCount_many": "{{count}} textes",
+    "textCount_other": "{{count}} textes",
+    "allTexts": "Tous les textes",
+    "removeFromSaved": "Retirer des recherches enregistrées"
+  },
+  "saved": {
+    "title": "Recherches enregistrées",
+    "loadError": "Échec du chargement des recherches enregistrées : {{error}}",
+    "empty": "Aucune recherche enregistrée pour l'instant. Marquez d'une étoile des recherches de l'historique pour les enregistrer ici.",
+    "savedAt": "Enregistrée {{time}}",
+    "footer": "Cliquez pour charger une recherche enregistrée. Les recherches enregistrées ne sont jamais supprimées automatiquement."
+  },
+  "history": {
+    "title": "Historique des recherches",
+    "clearAll": "Tout effacer",
+    "confirmClear": "Voulez-vous vraiment effacer tout l'historique des recherches ? Les recherches enregistrées ne seront pas touchées.",
+    "loadError": "Échec du chargement de l'historique des recherches : {{error}}",
+    "empty": "Aucun historique pour l'instant. Vos recherches apparaîtront ici automatiquement.",
+    "saveThis": "Enregistrer cette recherche",
+    "footer": "Cliquez pour charger une recherche. Marquez-la d'une étoile pour l'enregistrer définitivement. L'historique conserve les 100 dernières recherches."
+  }
+}

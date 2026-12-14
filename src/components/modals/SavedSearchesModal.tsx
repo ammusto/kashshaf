@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
+import i18n from '../../i18n';
 import type { SavedSearchEntry } from '../../types';
 import { getSavedSearches, unsaveSearch } from '../../utils/storage';
 
@@ -16,10 +18,10 @@ function formatRelativeTime(isoString: string): string {
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffMins < 1) return 'Just now';
-  if (diffMins < 60) return `${diffMins}m ago`;
-  if (diffHours < 24) return `${diffHours}h ago`;
-  if (diffDays < 7) return `${diffDays}d ago`;
+  if (diffMins < 1) return i18n.t('common.time.justNow', { ns: 'history' });
+  if (diffMins < 60) return i18n.t('common.time.minutesAgo', { ns: 'history', count: diffMins });
+  if (diffHours < 24) return i18n.t('common.time.hoursAgo', { ns: 'history', count: diffHours });
+  if (diffDays < 7) return i18n.t('common.time.daysAgo', { ns: 'history', count: diffDays });
 
   return date.toLocaleDateString();
 }
@@ -27,19 +29,20 @@ function formatRelativeTime(isoString: string): string {
 function getSearchTypeBadge(searchType: string): { label: string; color: string } {
   switch (searchType) {
     case 'boolean':
-      return { label: 'Boolean', color: 'bg-blue-100 text-blue-700' };
+      return { label: i18n.t('common.badges.boolean', { ns: 'history' }), color: 'bg-blue-100 text-blue-700' };
     case 'proximity':
-      return { label: 'Proximity', color: 'bg-purple-100 text-purple-700' };
+      return { label: i18n.t('common.badges.proximity', { ns: 'history' }), color: 'bg-purple-100 text-purple-700' };
     case 'name':
-      return { label: 'Name', color: 'bg-green-100 text-green-700' };
+      return { label: i18n.t('common.badges.name', { ns: 'history' }), color: 'bg-green-100 text-green-700' };
     case 'wildcard':
-      return { label: 'Wildcard', color: 'bg-orange-100 text-orange-700' };
+      return { label: i18n.t('common.badges.wildcard', { ns: 'history' }), color: 'bg-orange-100 text-orange-700' };
     default:
       return { label: searchType, color: 'bg-gray-100 text-gray-700' };
   }
 }
 
 export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearchesModalProps) {
+  const { t } = useTranslation('history');
   const [searches, setSearches] = useState<SavedSearchEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -57,7 +60,7 @@ export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearc
       const results = await getSavedSearches(100);
       setSearches(results);
     } catch (err) {
-      setError(`Failed to load saved searches: ${err}`);
+      setError(t('saved.loadError', { error: String(err) }));
       console.error('Failed to load saved searches:', err);
     } finally {
       setLoading(false);
@@ -86,10 +89,10 @@ export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearc
       <div className="bg-white rounded-xl shadow-2xl w-[600px] max-h-[80vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
-          <h2 className="text-lg font-semibold text-app-text-primary">Saved Searches</h2>
+          <h2 className="text-lg font-semibold text-app-text-primary">{t('saved.title')}</h2>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-app-surface-variant transition-colors"
+            className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
           >
             <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -111,7 +114,7 @@ export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearc
 
           {!loading && !error && searches.length === 0 && (
             <div className="text-app-text-secondary text-center py-8">
-              No saved searches yet. Star searches from the history to save them here.
+              {t('saved.empty')}
             </div>
           )}
 
@@ -142,19 +145,19 @@ export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearc
                         {/* Book filter info */}
                         <span>
                           {search.book_filter_count > 0
-                            ? `${search.book_filter_count} texts`
-                            : 'All texts'}
+                            ? t('common.textCount', { count: search.book_filter_count })
+                            : t('common.allTexts')}
                         </span>
                         {/* Saved time */}
-                        <span>Saved {formatRelativeTime(search.created_at)}</span>
+                        <span>{t('saved.savedAt', { time: formatRelativeTime(search.created_at) })}</span>
                       </div>
                     </div>
 
                     {/* Delete button */}
                     <button
                       onClick={(e) => handleDelete(search.id, e)}
-                      className="p-1.5 rounded-md hover:bg-red-100 text-app-text-tertiary hover:text-red-500 transition-colors"
-                      title="Remove from saved"
+                      className="p-1.5 rounded hover:bg-red-100 text-app-text-tertiary hover:text-red-500 transition-colors"
+                      title={t('common.removeFromSaved')}
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -170,7 +173,7 @@ export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearc
         {/* Footer */}
         <div className="px-6 py-4 border-t border-app-border-light">
           <p className="text-xs text-app-text-tertiary text-center">
-            Click to load a saved search. Saved searches are never auto-deleted.
+            {t('saved.footer')}
           </p>
         </div>
       </div>

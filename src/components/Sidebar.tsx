@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useSearchForm } from '../contexts/SearchFormContext';
 import type { AppSearchMode, CombinedSearchQuery, ProximitySearchQuery } from '../types/search';
 import type { NameFormData } from '../utils/namePatterns';
@@ -40,6 +41,7 @@ export function Sidebar({
   onNameFormDataChange,
   generatedPatterns,
 }: SidebarProps) {
+  const { t } = useTranslation('app');
   // Term search mode: 'boolean' or 'proximity' (only used when appSearchMode === 'terms').
   // In the store, so it survives the sidebar folding away for a search.
   const { termSearchMode, setTermSearchMode } = useSearchForm();
@@ -70,7 +72,12 @@ export function Sidebar({
     if (!isDragging) return;
 
     const handleMouseMove = (e: MouseEvent) => {
-      const newWidth = e.clientX;
+      // The sidebar sits at the start edge: the left in a left-to-right
+      // interface, the right in a right-to-left one, where its width is
+      // measured from its own right edge back to the pointer.
+      const rtl = document.documentElement.dir === 'rtl';
+      const right = sidebarRef.current?.getBoundingClientRect().right ?? window.innerWidth;
+      const newWidth = rtl ? right - e.clientX : e.clientX;
       setWidth(Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, newWidth)));
     };
 
@@ -93,14 +100,14 @@ export function Sidebar({
 
   if (!isOpen) {
     return (
-      <div className="w-14 bg-white border-r border-app-border-light flex flex-col items-stretch p-2 shadow-sm">
+      <div className="w-14 bg-white border-e border-app-border-light flex flex-col items-stretch p-2 shadow-sm">
         {/* The whole strip opens the sidebar: one tall button. */}
         <button
           onClick={onToggle}
-          className="flex-1 bg-app-surface-variant rounded-lg hover:bg-app-accent-light transition-colors flex items-center justify-center"
-          title="Open sidebar (Ctrl+B)"
+          className="flex-1 bg-app-surface-variant rounded-md hover:bg-app-accent-light transition-colors flex items-center justify-center"
+          title={t('sidebar.open')}
         >
-          <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-app-text-secondary rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>
@@ -112,12 +119,12 @@ export function Sidebar({
     <div
       ref={sidebarRef}
       style={{ width }}
-      className="bg-white border-r border-app-border-light flex flex-col transition-colors duration-300 shadow-sm relative"
+      className="bg-white border-e border-app-border-light flex flex-col transition-colors duration-300 shadow-sm relative"
     >
       {/* Drag handle */}
       <div
         onMouseDown={handleMouseDown}
-        className={`absolute top-0 right-0 w-1 h-full cursor-ew-resize hover:bg-app-accent transition-colors z-10 ${isDragging ? 'bg-app-accent' : 'bg-transparent'
+        className={`absolute top-0 end-0 w-1 h-full cursor-ew-resize hover:bg-app-accent transition-colors z-10 ${isDragging ? 'bg-app-accent' : 'bg-transparent'
           }`}
       />
 
@@ -126,30 +133,30 @@ export function Sidebar({
         <div className="flex items-center gap-2 h-10 flex-shrink-0">
           <button
             onClick={() => onAppSearchModeChange('terms')}
-            className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
               appSearchMode === 'terms'
-                ? 'bg-app-accent text-white shadow-sm'
-                : 'bg-white text-app-text-primary hover:bg-app-accent-light border border-app-border-light'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
             }`}
           >
-            Terms
+            {t('sidebar.terms')}
           </button>
           <button
             onClick={() => onAppSearchModeChange('names')}
-            className={`flex-1 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
               appSearchMode === 'names'
-                ? 'bg-app-accent text-white shadow-sm'
-                : 'bg-white text-app-text-primary hover:bg-app-accent-light border border-app-border-light'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
             }`}
           >
-            Names
+            {t('sidebar.names')}
           </button>
           <button
             onClick={onToggle}
-            className="p-2 bg-app-surface-variant rounded-lg hover:bg-app-accent-light transition-colors flex-shrink-0"
-            title="Collapse sidebar (Ctrl+B)"
+            className="p-2 bg-app-surface-variant rounded-md hover:bg-app-accent-light transition-colors flex-shrink-0"
+            title={t('sidebar.collapse')}
           >
-            <svg className="w-4 h-4 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-4 h-4 text-app-text-secondary rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
           </button>
@@ -162,21 +169,21 @@ export function Sidebar({
             <div className="flex gap-1 h-9 flex-shrink-0">
               <button
                 onClick={() => setTermSearchMode('boolean')}
-                className={`flex-1 rounded-md text-sm font-semibold transition-colors ${termSearchMode === 'boolean'
-                  ? 'bg-app-accent text-white shadow-sm'
-                  : 'bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light border border-app-border-light'
+                className={`flex-1 rounded text-sm font-semibold transition-colors ${termSearchMode === 'boolean'
+                  ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                  : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
                   }`}
               >
-                Boolean
+                {t('sidebar.boolean')}
               </button>
               <button
                 onClick={() => setTermSearchMode('proximity')}
-                className={`flex-1 rounded-md text-sm font-semibold transition-colors ${termSearchMode === 'proximity'
-                  ? 'bg-app-accent text-white shadow-sm'
-                  : 'bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light border border-app-border-light'
+                className={`flex-1 rounded text-sm font-semibold transition-colors ${termSearchMode === 'proximity'
+                  ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                  : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
                   }`}
               >
-                Proximity
+                {t('sidebar.proximity')}
               </button>
             </div>
 

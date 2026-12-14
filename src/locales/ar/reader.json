@@ -1,0 +1,37 @@
+{
+  "panel": {
+    "bookFallbackTitle": "الكتاب {{id}}",
+    "cite": "توثيق",
+    "searchInText": "البحث في النص",
+    "viewBookDetails": "عرض تفاصيل الكتاب",
+    "position": "{{label}} من {{total}}",
+    "volume": "الجزء",
+    "pageNumber": "رقم الصفحة",
+    "go": "انتقال",
+    "contents": "المحتويات",
+    "contentsTitle": "المحتويات (Ctrl+T)",
+    "contentsHiddenTitle": "لوحة المحتويات مخفية ما دامت النافذة ضيقة (Ctrl+T)",
+    "noPageList": "هذه المدوّنة لا توفّر قائمة بالصفحات، لذا يعرض القارئ صفحة واحدة في كل مرة.",
+    "tocNeedsNewerServer": "المحتويات تتطلب خادمًا أحدث.",
+    "tocNotInCorpus": "لا محتويات في هذه المدوّنة؛ فهي متوفرة ابتداءً من المدوّنة 4.2.0.",
+    "backToResults": "العودة إلى نتائج البحث",
+    "citation": "التوثيق",
+    "close": "إغلاق",
+    "enterVolumeAndPage": "أدخل رقم الجزء ورقم الصفحة معًا",
+    "enterPage": "أدخل رقم الصفحة",
+    "pageNotFound": "الصفحة {{label}} غير موجودة في هذا النص"
+  },
+  "continuous": {
+    "loadingPage": "جارٍ تحميل {{label}}…",
+    "part": "الجزء {{part}}"
+  },
+  "page": {
+    "continuesFromPrevious": "الموضع المظلَّل يبدأ في الصفحة السابقة",
+    "continuesOnNext": "الموضع المظلَّل يستمر في الصفحة التالية"
+  },
+  "toc": {
+    "noToc": "ليس لهذا النص محتويات.",
+    "collapse": "طيّ",
+    "resize": "تغيير حجم لوحة المحتويات"
+  }
+}

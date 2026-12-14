@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { NOT_PRINT_PAGES, paginationBasisLabel, paginationNotice } from './pagination';
+import { notPrintPages, paginationBasisLabel, paginationNotice } from './pagination';
 
 /**
  * A book whose `paginated` is false has page numbers that are not a printed
@@ -11,14 +11,14 @@ describe('paginationNotice', () => {
     expect(paginationNotice(true, 'print_matched')).toBeNull();
     expect(paginationNotice(undefined, 'machine_cut')).toBeNull();
     expect(paginationNotice(null)).toBeNull();
-    expect(paginationNotice(false)).toBe(`${NOT_PRINT_PAGES}.`);
+    expect(paginationNotice(false)).toBe(`${notPrintPages()}.`);
   });
 
   it('gives the reason where the corpus has one', () => {
-    expect(paginationNotice(false, 'machine_cut')).toBe(`${NOT_PRINT_PAGES}: Kashshāf divided the text into pages.`);
+    expect(paginationNotice(false, 'machine_cut')).toBe(`${notPrintPages()}: Kashshāf divided the text into pages.`);
     expect(paginationNotice(false, 'auto_numbered')).toContain('numbered the pages automatically');
     expect(paginationNotice(false, 'not_print_matched')).toContain('does not follow the print');
-    expect(paginationNotice(false, 'unknown')).toBe(`${NOT_PRINT_PAGES}.`);
+    expect(paginationNotice(false, 'unknown')).toBe(`${notPrintPages()}.`);
   });
 });
 

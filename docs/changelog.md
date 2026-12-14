@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.9.5] — 2026-12-14
+
+Reads corpus 6.0.0 as well as 5.0.0.
+
+**Languages.** The interface is in English, Arabic, French, German, Spanish and Italian; Arabic is laid out right to left.
+
+**Look.** Warmer colours, Geist for Latin text, outlined buttons, and results that run to the window's edges.
+
+**Tabs.** Each tab keeps its own reader and results, so switching fetches nothing and loses no scroll position
+
+**Citations.** Footnote and bibliography forms, in Chicago 18 and MLA 9. The Arabic citation is fully in Arabic.
+
+**Page numbers.** Corpus 6.0.0 numbers 280 texts that had no page numbers.
+
+**Fixed.** Very long texts (Biḥār al-anwār, Tārīkh Dimashq) could not be read past ~30k pages.
+
+**Fixed.** Dragging the reader's scrollbar made it jump, now it loads the page when you let go.
+
+**Browse Texts.** Keeps its filters, sort and place while the app is open.
+
+**MCP.** Full citations, reading by printed volume and page, limits by period and genre, and three new tools: name search, counts by book, author or century, and word analysis.
+
 ## [0.9.0] — 2026-11-29
 
 Requires corpus 5.0.0: the app asks for the download if the corpus on disk is older.

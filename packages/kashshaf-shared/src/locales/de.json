@@ -1,0 +1,53 @@
+{
+  "tokenPopup": {
+    "title": "Wortinformationen",
+    "surface": "Oberflächenform",
+    "lemma": "Lemma",
+    "root": "Wurzel",
+    "pos": "Wortart",
+    "features": "Merkmale",
+    "clitics": "Klitika"
+  },
+  "toc": {
+    "title": "Inhalt",
+    "hide": "Inhalt ausblenden (Strg+T)",
+    "filter": "Überschriften filtern",
+    "loading": "Inhalt wird geladen …",
+    "noHeadings": "Dieser Text hat im Korpus keine Überschriften.",
+    "expand": "{{title}} ausklappen",
+    "collapse": "{{title}} einklappen"
+  },
+  "errorBoundary": {
+    "stopped": "{{what}} ist auf ein Problem gestoßen und wurde angehalten.",
+    "tryAgain": "Erneut versuchen"
+  },
+  "crossPage": {
+    "longPhraseNote": "Lange Phrasen werden möglicherweise nicht gefunden, wenn sie über einen Seitenumbruch reichen.",
+    "continuesOn": "Fortsetzung auf S. {{label}}",
+    "continuesFrom": "Fortsetzung von S. {{label}}"
+  },
+  "citationWarnings": {
+    "title_variant": "Der Titel wird in anderen Quellen abweichend angegeben.",
+    "author_variant": "Der Name des Autors wird in anderen Quellen abweichend angegeben.",
+    "death_date_conflict": "Die Quellen nennen unterschiedliche Todesdaten des Autors.",
+    "death_date_unknown": "Das Todesdatum des Autors ist nicht bekannt.",
+    "death_date_estimated": "Das Todesdatum des Autors ist eine Schätzung.",
+    "uncertain_romanization": "Die Umschrift eines Namens oder des Titels ist unsicher.",
+    "transliteration_source_conflict": "Die Quellen umschreiben einen Namen oder den Titel unterschiedlich.",
+    "composite_work": "Dieser Text vereint mehr als ein Werk.",
+    "manuscript": "Der Text stammt aus einer Handschrift, nicht aus einer gedruckten Ausgabe.",
+    "digital_source_note": "Die digitale Quelle enthält eine Anmerkung zu diesem Text; siehe den dortigen Eintrag.",
+    "imprint_uncertain": "Ort, Verlag oder Jahr der Ausgabe sind unsicher.",
+    "missing_publisher": "Die Quelle nennt keinen Verlag.",
+    "attributed_work": "Das Werk wird diesem Autor zugeschrieben.",
+    "possible_misattribution": "Die Zuschreibung an diesen Autor ist möglicherweise falsch.",
+    "contributor_uncertain": "Ein Herausgeber oder anderer Mitwirkender ist unsicher.",
+    "metadata_conflict": "Die Quellen weichen in Einzelheiten dieses Eintrags voneinander ab.",
+    "partial_text": "Der Text ist unvollständig: nur ein Teil des Werks.",
+    "thesis_or_unpublished": "Eine Hochschulschrift oder ein unveröffentlichtes Werk.",
+    "anonymous": "Der Autor ist nicht bekannt.",
+    "collective": "Das Werk mehrerer Verfasser oder einer Institution.",
+    "cross_id_link": "Dieselbe Person erscheint in den Quellen unter mehr als einer Kennung.",
+    "not_romanized": "Diese Literaturangabe ist nicht in Umschrift wiedergegeben."
+  }
+}

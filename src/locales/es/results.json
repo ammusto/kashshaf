@@ -1,0 +1,67 @@
+{
+  "panel": {
+    "variants": "Variantes",
+    "backToResults": "← Resultados",
+    "variantsOnlyUnder_one": "Solo disponible con {{max}} resultado o menos",
+    "variantsOnlyUnder_many": "Solo disponible con {{max}} resultados o menos",
+    "variantsOnlyUnder_other": "Solo disponible con {{max}} resultados o menos",
+    "variantsFailed": "No se pudieron cargar las variantes: {{error}}",
+    "export": "Exportar ({{n}})",
+    "exporting": "Exportando…",
+    "exportingProgress": "Exportando {{done}} / {{total}}…",
+    "exportCsv": "Exportar como CSV",
+    "exportExcel": "Exportar como Excel",
+    "variantsSummary_one": "{{n}} variante · {{ms}} ms",
+    "variantsSummary_many": "{{n}} variantes · {{ms}} ms",
+    "variantsSummary_other": "{{n}} variantes · {{ms}} ms",
+    "elapsed": " · {{ms}} ms",
+    "lowerBoundTitle_one": "Límite inferior: la búsqueda se detuvo tras verificar {{total}} página coincidente (tope de coincidencias verificadas o tiempo máximo). Para obtener el total exacto, activar «Recuentos exactos» en Configuración (modo sin conexión).",
+    "lowerBoundTitle_many": "Límite inferior: la búsqueda se detuvo tras verificar {{total}} páginas coincidentes (tope de coincidencias verificadas o tiempo máximo). Para obtener el total exacto, activar «Recuentos exactos» en Configuración (modo sin conexión).",
+    "lowerBoundTitle_other": "Límite inferior: la búsqueda se detuvo tras verificar {{total}} páginas coincidentes (tope de coincidencias verificadas o tiempo máximo). Para obtener el total exacto, activar «Recuentos exactos» en Configuración (modo sin conexión).",
+    "searching": "Buscando...",
+    "noResults": "No se encontraron resultados",
+    "enterQuery": "Introducir una consulta de búsqueda",
+    "computingVariants": "Calculando variantes…"
+  },
+  "variants": {
+    "none": "No se encontró ninguna variante. Puede que la consulta no produzca una frase que exista en el corpus.",
+    "sampled_one": "Muestra de {{scanned}} de {{total}} página coincidente. Los recuentos son estimaciones.",
+    "sampled_many": "Muestra de {{scanned}} de {{total}} páginas coincidentes. Los recuentos son estimaciones.",
+    "sampled_other": "Muestra de {{scanned}} de {{total}} páginas coincidentes. Los recuentos son estimaciones."
+  },
+  "list": {
+    "volPage": "Vol.:pág.",
+    "context": "Contexto",
+    "title": "Título",
+    "loadingMore": "Cargando más...",
+    "loadMore": "Cargar más",
+    "maxReached": "Se muestran {{shown}} de {{total}} (máximo alcanzado)",
+    "maxReachedCapped": "Se muestran {{shown}} de {{total}}+ (máximo alcanzado)",
+    "firstVerified_one": "Se muestra la primera página verificada ({{shown}}); el recuento es un límite inferior",
+    "firstVerified_many": "Se muestran las primeras {{shown}} páginas verificadas (el recuento es un límite inferior)",
+    "firstVerified_other": "Se muestran las primeras {{shown}} páginas verificadas (el recuento es un límite inferior)",
+    "allLoaded_one": "Se cargó el único resultado ({{shown}})",
+    "allLoaded_many": "Se cargaron los {{shown}} resultados",
+    "allLoaded_other": "Se cargaron los {{shown}} resultados"
+  },
+  "row": {
+    "bookFallbackTitle": "Libro {{id}}"
+  },
+  "citation": {
+    "unavailable": "No hay datos de cita disponibles para este texto.",
+    "style": "Estilo:",
+    "chicago": "Chicago",
+    "mla": "MLA",
+    "bibliography": "Bibliografía",
+    "footnote": "Nota al pie",
+    "worksCited": "Obras citadas",
+    "inText": "En el texto",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "pageRefOmitted": "Se han omitido de la cita el volumen y el número de página.",
+    "onWorkBy": "Sobre una obra de {{author}}."
+  },
+  "rateLimit": {
+    "waiting": "Esperando al servidor…"
+  }
+}

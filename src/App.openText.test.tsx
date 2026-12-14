@@ -132,7 +132,7 @@ async function openText(title: string) {
 const readerTitle = () => within(screen.getByTestId('reader-pane')).getByTitle('View book details');
 
 describe('Open Text', () => {
-  it('reads the text from its first page with the contents pane open and the results pane at its minimum, keeping the selection and results', async () => {
+  it('opens the text in a tab of its own, at its first page with the contents pane open and the results pane at its minimum, and leaves the search tab as it was', async () => {
     await boot();
     // A selection to keep: this text (no selection → set, no modal).
     fireEvent.click(screen.getByRole('button', { name: 'Search in Text' }));
@@ -149,25 +149,50 @@ describe('Open Text', () => {
     await waitFor(() => expect(readerTitle()).toHaveTextContent('كتاب ثمانية'));
     await waitFor(() => expect(api.getPage).toHaveBeenCalledWith(8, 0, 1));
     await layout.settle();
-    expect(document.querySelector('[data-page-index="0"]')).toBeTruthy();
+    const front = () => screen.getByTestId('tab-panes');
+    expect(front().querySelector('[data-page-index="0"]')).toBeTruthy();
+    // It is a second tab, named for the text, and it is the one in front.
+    const tabs = () => screen.getAllByTestId('search-tab');
+    expect(tabs().map((el) => el.getAttribute('title'))).toEqual(['نص', 'كتاب ثمانية']);
+    expect(tabs()[1].dataset.active).toBe('true');
     // The contents pane is open, whatever the session had.
-    expect(screen.getByTestId('toc-pane')).toBeInTheDocument();
+    expect(within(front()).getByTestId('toc-pane')).toBeInTheDocument();
     // The results pane is at its minimum height, the reader has the rest.
     expect(readerFlex()).toBe('0.8');
     // The browser closed; no search ran.
     expect(screen.queryByRole('button', { name: 'Open Text' })).not.toBeInTheDocument();
     expect(api.combinedSearch).toHaveBeenCalledTimes(1);
-    // The selection and the loaded results are as they were.
+    // The selection is as it was; the text's tab has no results of its own.
     expect(status()).toHaveTextContent('Searching: 1 Texts');
-    expect(resultRows().length).toBe(2);
+    expect(resultRows().length).toBe(0);
 
-    // Dragging the pane back up shows what was there.
-    const splitter = screen.getByTestId('splitter');
+    // Back on the search tab: its results, its own pane height, and nothing fetched again.
+    const fetched = (api.getPage as ReturnType<typeof vi.fn>).mock.calls.length;
+    const listed = (api.listBookPages as ReturnType<typeof vi.fn>).mock.calls.length;
+    fireEvent.click(tabs()[0]);
+    expect(resultRows().length).toBe(2);
+    expect(readerFlex()).toBe('0.6');
+    expect(readerTitle()).toHaveTextContent('كتاب سبعة');
+    await layout.settle();
+    expect(api.getPage).toHaveBeenCalledTimes(fetched);
+    expect(api.listBookPages).toHaveBeenCalledTimes(listed);
+
+    // Opening the same text again brings its tab forward; it does not add one.
+    // The browser reopens where it was left: on this text's details.
+    fireEvent.click(screen.getByRole('button', { name: 'Browse Texts' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Open Text' }));
+    await waitFor(() => expect(readerTitle()).toHaveTextContent('كتاب ثمانية'));
+    expect(tabs().length).toBe(2);
+
+    // The search tab's pane still drags.
+    fireEvent.click(tabs()[0]);
+    const splitter = within(front()).getByTestId('splitter');
     vi.spyOn(splitter.parentElement as HTMLElement, 'getBoundingClientRect').mockReturnValue({ top: 0, height: 1000, left: 0, width: 800, right: 800, bottom: 1000, x: 0, y: 0, toJSON() {} } as DOMRect);
     fireEvent.mouseDown(splitter, { clientY: 800 });
     fireEvent.mouseMove(document, { clientY: 500 });
     fireEvent.mouseUp(document);
-    expect(readerFlex()).toBe('0.5');
+    // From 0.6, dragged up by three tenths of the height.
+    expect(readerFlex()).toBe('0.3');
     expect(resultRows().length).toBe(2);
   });
 });

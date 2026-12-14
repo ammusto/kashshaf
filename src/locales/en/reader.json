@@ -1,0 +1,37 @@
+{
+  "panel": {
+    "bookFallbackTitle": "Book {{id}}",
+    "cite": "Cite",
+    "searchInText": "Search in Text",
+    "viewBookDetails": "View book details",
+    "position": "{{label}} of {{total}}",
+    "volume": "Volume",
+    "pageNumber": "Page number",
+    "go": "Go",
+    "contents": "Contents",
+    "contentsTitle": "Contents (Ctrl+T)",
+    "contentsHiddenTitle": "The contents pane is hidden while the window is too narrow (Ctrl+T)",
+    "noPageList": "This corpus does not serve a page list, so the reader shows one page at a time.",
+    "tocNeedsNewerServer": "Table of contents requires a newer server.",
+    "tocNotInCorpus": "This corpus has no table of contents; it ships with corpus 4.2.0.",
+    "backToResults": "Back to Search Results",
+    "citation": "Citation",
+    "close": "Close",
+    "enterVolumeAndPage": "Enter both volume and page number",
+    "enterPage": "Enter a page number",
+    "pageNotFound": "Page {{label}} not found in this text"
+  },
+  "continuous": {
+    "loadingPage": "Loading {{label}}…",
+    "part": "Part {{part}}"
+  },
+  "page": {
+    "continuesFromPrevious": "The highlighted match begins on the previous page",
+    "continuesOnNext": "The highlighted match continues on the next page"
+  },
+  "toc": {
+    "noToc": "This text has no table of contents.",
+    "collapse": "Collapse",
+    "resize": "Resize the contents"
+  }
+}

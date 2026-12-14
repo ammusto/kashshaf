@@ -40,7 +40,7 @@ describe('the selected result row', () => {
     );
     const row = container.querySelector('[data-selected="true"]') as HTMLElement;
     expect(row).not.toBeNull();
-    expect(row.className).toContain('bg-app-accent-light');
+    expect(row.className).toContain('bg-app-surface-variant');
     expect(row.getAttribute('aria-selected')).toBe('true');
 
     rerender(
@@ -49,7 +49,7 @@ describe('the selected result row', () => {
       </BooksProvider>
     );
     expect(container.querySelector('[data-selected]')).toBeNull();
-    expect((container.firstChild as HTMLElement).className).toContain('hover:bg-app-surface-variant');
+    expect((container.firstChild as HTMLElement).className).toContain('hover:bg-app-row-hover');
   });
 
   it('the list marks exactly the row whose page is open', () => {

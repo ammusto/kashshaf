@@ -2079,7 +2079,25 @@ impl SearchEngine {
     /// book's at once. One term query and one stored-field read per page:
     /// about 130 ms for the largest book in the corpus, against seconds for
     /// a `get_page` loop, which also decompresses each page's body.
+    ///
+    /// From corpus 6.0.0 the list is read from corpus.db's `pages` table, a
+    /// single range scan; an older corpus has no such table and the index is
+    /// asked, as before.
     pub fn book_page_labels(&self, id: u64) -> Result<Vec<(u64, u64, String, String)>> {
+        if let Some(cache) = self.token_cache() {
+            if let Some(rows) = cache.book_page_labels(id)? {
+                if !rows.is_empty() {
+                    return Ok(rows);
+                }
+            }
+        }
+        self.book_page_labels_from_index(id)
+    }
+
+    /// [`Self::book_page_labels`] from the index alone: every document of
+    /// the book, four fast-field columns each. What a corpus before 6.0.0
+    /// is served from, and what the `pages` table is checked against.
+    pub fn book_page_labels_from_index(&self, id: u64) -> Result<Vec<(u64, u64, String, String)>> {
         use std::collections::HashMap;
         let searcher = self.reader.searcher();
         let f = self.fields;
@@ -2162,7 +2180,17 @@ impl SearchEngine {
             .collect())
     }
 
+    /// The page of a book with this part label and page number. With the
+    /// `pages` table (corpus 6.0.0) it is the first such page in reading
+    /// order; from the index alone it is whichever document scores first,
+    /// which for a number that repeats inside a part is not always that one.
     pub fn get_page_by_label(&self, id: u64, part_label: &str, page_number: &str) -> Result<Option<SearchResult>> {
+        if let Some(found) = self.token_cache().map(|c| c.page_by_label(id, part_label, page_number)).transpose()?.flatten() {
+            return match found {
+                Some((part_index, page_id)) => self.get_page(id, part_index, page_id),
+                None => Ok(None),
+            };
+        }
         let searcher = self.reader.searcher();
         let f = self.fields;
         let query = BooleanQuery::new(vec![

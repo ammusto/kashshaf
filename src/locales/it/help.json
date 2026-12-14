@@ -1,0 +1,330 @@
+{
+  "overview": {
+    "about": {
+      "title": "Panoramica di al-Kashshāf",
+      "body": "al-Kashshāf è un ambiente di ricerca per l'esplorazione dei testi arabi. Offre potenti funzioni di ricerca su un ampio corpus di letteratura araba classica, con analisi morfologica e opzioni di interrogazione flessibili."
+    },
+    "gettingStarted": {
+      "title": "Per iniziare",
+      "items": {
+        "sidebar": "Usa la <strong>barra laterale</strong> a sinistra per inserire le ricerche",
+        "modes": "Passa dalla modalità <strong>Termini</strong> alla modalità <strong>Nomi</strong> con le schede",
+        "results": "I risultati compaiono nel pannello inferiore; fai clic su un risultato per vedere la pagina intera in alto",
+        "folding": "La barra laterale si ripiega quando avvii una ricerca; <strong>Ctrl+B</strong> la riapre con la ricerca intatta (il ripiegamento si può disattivare nelle Impostazioni)",
+        "browse": "<strong>Sfoglia testi</strong> nella barra superiore apre i metadati del corpus",
+        "select": "<strong>Seleziona testi</strong> nella barra superiore limita ogni ricerca ai testi scelti; «Ricerca in:» lì accanto indica quanti sono",
+        "bugAbout": "<strong>Bug?</strong>, accanto al titolo di questa guida, segnala un problema; <strong>Informazioni</strong>, nel menu, mostra la versione e il corpus"
+      }
+    },
+    "searchTabs": {
+      "title": "Schede di ricerca",
+      "body": "Ogni ricerca crea una nuova scheda, così puoi confrontare i risultati di ricerche diverse. Fai clic su una scheda per passare da una ricerca all'altra, oppure chiudi quelle che non ti servono più."
+    }
+  },
+  "termSearch": {
+    "about": {
+      "title": "Ricerca di termini",
+      "body": "La ricerca di termini trova le pagine che contengono i termini indicati. Ogni termine ha la propria modalità (superficie, lemma o radice) e la propria opzione «Ignora clitici», e i termini si possono combinare con E e O."
+    },
+    "phrases": {
+      "title": "Frasi",
+      "body": "Più parole nella stessa casella formano una frase: le parole devono essere adiacenti e in quell'ordine. Le frasi funzionano in ogni modalità, quindi la frase per lemma «ولي الله» trova anche «أولياء الله». Una frase spezzata da un cambio di pagina viene trovata comunque ed è evidenziata in entrambe le pagine."
+    },
+    "boolean": {
+      "title": "Ricerca booleana (E/O)",
+      "intro": "Le schede <strong>E</strong> e <strong>O</strong> contengono due elenchi di termini, fino a tre ciascuno:",
+      "items": {
+        "and": "<strong>Termini E:</strong> tutti i termini E devono comparire nella stessa pagina",
+        "or": "<strong>Termini O:</strong> almeno un termine O deve corrispondere (oltre a tutti i termini E)",
+        "add": "<strong>+ Aggiungi termine</strong> aggiunge una riga alla scheda corrente; <strong>Azzera ricerca</strong> svuota il modulo"
+      },
+      "example": {
+        "label": "Esempio:",
+        "and": "E: <code>الفقه</code>, <code>الشافعي</code>",
+        "or": "O: <code>المذهب</code>, <code>الاجتهاد</code>",
+        "logic": "Logica: (الفقه E الشافعي) E (المذهب O الاجتهاد)",
+        "explanation": "Trova le pagine che contengono sia «الفقه» sia «الشافعي», più almeno uno tra «المذهب» e «الاجتهاد»."
+      }
+    },
+    "proximity": {
+      "title": "Ricerca per prossimità",
+      "intro": "Trova due o tre termini vicini tra loro, ciascuno entro una certa distanza dal successivo:",
+      "items": {
+        "distance": "Inserisci due termini e la distanza massima in parole tra di essi (da 1 a 100); <strong>+ Aggiungi termine di prossimità</strong> ne concatena un terzo, con la propria distanza",
+        "tokens": "La distanza si misura in token (parole), non in caratteri",
+        "ordered": "<strong>In ordine</strong> richiede i termini nell'ordine in cui sono scritti; altrimenti vale qualsiasi ordine",
+        "andTerm": "<strong>+ Aggiungi termine E</strong> indica un termine (fino a due, sotto «Anche nella pagina») che la pagina deve inoltre contenere, in qualsiasi punto; il lettore lo mostra in un secondo colore",
+        "modes": "Ogni termine può usare una modalità di ricerca diversa (superficie, lemma, radice)",
+        "pageBreak": "Una catena spezzata da un cambio di pagina viene trovata e attribuita alla pagina che ne contiene la parte maggiore"
+      }
+    },
+    "clitics": {
+      "title": "Ignora clitici",
+      "body": "Quando l'opzione è attiva, la ricerca trova anche le parole a cui sono uniti i proclitici arabi più comuni (و، ف، ب، ل، ك). Per esempio, cercando «الكتاب» si trovano anche «والكتاب» e «بالكتاب»."
+    }
+  },
+  "nameSearch": {
+    "about": {
+      "title": "Ricerca di nomi",
+      "body": "La ricerca di nomi è pensata appositamente per trovare i nomi di persona arabi nelle loro diverse forme tradizionali. Genera più varianti di schema per coprire i modi in cui i nomi compaiono nei testi classici."
+    },
+    "components": {
+      "title": "Componenti del nome",
+      "items": {
+        "kunya": "<strong>Kunya / laqab (كنية/لقب):</strong> «أبو منصور», «شمس الدين»; <strong>+ Aggiungi laqab</strong> per inserirne più di uno",
+        "nasab": "<strong>Nasab (نسب):</strong> catena genealogica, come «معمر بن أحمد بن زياد»",
+        "nisba": "<strong>Nisba (نسبة):</strong> nomi di relazione come «الأصبهاني» o «الصوفي»; <strong>+ Aggiungi nisba</strong> per inserirne più di una",
+        "shuhra": "<strong>Shuhra (شهرة):</strong> il nome con cui una persona è nota, tramite <strong>+ Aggiungi shuhra</strong>"
+      }
+    },
+    "howItWorks": {
+      "title": "Come funziona",
+      "intro": "La ricerca di nomi genera automaticamente varianti, tra cui:",
+      "items": {
+        "cases": "I diversi casi grammaticali della kunya (أبو/أبا/أبي)",
+        "connectors": "Il nasab con e senza il connettivo «ابن», a uno e a due elementi",
+        "combinations": "Combinazioni di kunya, nasab e nisba, scelte con le opzioni «Includi» (kunya + nisba, kunya + 1º nasab, nasab a 1 elemento, nasab a 1 elemento + nisba, nasab a 2 elementi)",
+        "proclitics": "Varianti con proclitici (و، ف، ecc.) sulla prima parola"
+      },
+      "outro": "Gli schemi generati sono mostrati sotto il modulo, così puoi vedere esattamente che cosa verrà cercato. Si cerca un nome alla volta; il pannello dei risultati può elencare le varianti trovate e rilanciare la ricerca per ciascuna di esse."
+    }
+  },
+  "searchModes": {
+    "about": {
+      "title": "Modalità di ricerca",
+      "body": "Kashshaf offre tre modalità di ricerca, che determinano come la tua ricerca viene confrontata con il testo. Comprenderle è essenziale per cercare in modo efficace."
+    },
+    "surface": {
+      "title": "Forma di superficie",
+      "intro": "Trova la forma di superficie esatta delle parole, così come compaiono nel testo (senza segni diacritici).",
+      "items": {
+        "precise": "La corrispondenza più precisa",
+        "diacritics": "I segni diacritici (tashkil) vengono eliminati dalla normalizzazione",
+        "wildcards": "Ammette i caratteri jolly (*)",
+        "best": "Ideale per trovare forme specifiche di una parola"
+      }
+    },
+    "lemma": {
+      "title": "Lemma",
+      "intro": "Trova la forma di dizionario (lemma) delle parole, con tutte le forme flesse.",
+      "items": {
+        "example": "Cercando «كتب» (kataba) si trovano «يكتب», «كتاب», «مكتوب», ecc.",
+        "morphology": "Tiene conto della morfologia: riconosce gli schemi delle parole arabe",
+        "noWildcards": "NON ammette i caratteri jolly",
+        "best": "Ideale per le ricerche concettuali, in cui la forma non conta"
+      }
+    },
+    "root": {
+      "title": "Radice",
+      "intro": "Trova la radice trilittera (o quadrilittera) delle parole.",
+      "items": {
+        "broadest": "La corrispondenza più ampia: trova tutte le parole della stessa radice",
+        "example": "Cercando la radice «ك.ت.ب» si trovano «كتاب», «مكتبة», «كاتب», «استكتب», ecc.",
+        "noWildcards": "NON ammette i caratteri jolly",
+        "best": "Ideale per esplorare i campi semantici"
+      }
+    },
+    "otherReadings": {
+      "title": "Altre letture (Avanzate)",
+      "body": "Quando una parola ha più radici o lemmi possibili, l'analizzatore ne sceglie uno, talvolta in modo errato. <strong>Avanzate</strong>, sotto un termine in modalità lemma o radice, permette di includere nella ricerca anche gli altri: <strong>Prima lettura</strong> è quella scelta, <strong>Letture probabili</strong> aggiunge le alternative comuni e <strong>Tutte le letture</strong> aggiunge qualsiasi alternativa, con un maggior numero di risultati errati."
+    }
+  },
+  "wildcards": {
+    "about": {
+      "title": "Ricerca con caratteri jolly",
+      "body": "I caratteri jolly permettono di cercare le parole che corrispondono a uno schema. Usa l'asterisco (*) per indicare una qualsiasi sequenza di lettere, in qualunque punto della parola e tutte le volte che serve."
+    },
+    "rules": {
+      "title": "Regole dei caratteri jolly",
+      "items": {
+        "surfaceOnly": "<strong>Solo in modalità Superficie:</strong> i caratteri jolly funzionano solo nella modalità di ricerca Superficie",
+        "minLetters": "<strong>Almeno 2 lettere:</strong> ogni parola con un * deve contenere almeno due lettere ordinarie (ا* è troppo breve, اب* va bene)",
+        "anyPosition": "<strong>Qualsiasi posizione, qualsiasi numero:</strong> il * può trovarsi all'inizio, alla fine o all'interno di una parola, e una parola può contenerne diversi (مع*رف*)",
+        "phrases": "<strong>Frasi:</strong> qualsiasi parola di una frase può contenere caratteri jolly; ogni parola viene espansa separatamente"
+      }
+    },
+    "types": {
+      "title": "Tipi di caratteri jolly",
+      "prefix": {
+        "label": "Prefisso (inizio di parola)",
+        "example": "<code>كتا*</code> trova «كتاب», «كتابة», «كتابه», ecc."
+      },
+      "suffix": {
+        "label": "Suffisso (fine di parola)",
+        "example": "<code>*ية</code> trova «عربية», «إسلامية», «الشافعية», ecc."
+      },
+      "internal": {
+        "label": "Interno",
+        "example": "<code>أح*مد</code> trova «أحمد», «أحامد», ecc."
+      },
+      "contains": {
+        "label": "Contiene",
+        "example": "<code>*قول*</code> trova «قول», «يقول», «مقولة», «الأقوال», ecc."
+      },
+      "severalStars": {
+        "label": "Più asterischi",
+        "example": "<code>مع*رف*</code> trova «معرف», «معارف», «معرفة», «معترفون», ecc."
+      }
+    },
+    "counts": {
+      "title": "Conteggi e prestazioni",
+      "items": {
+        "singleWords": "<strong>Le parole singole</strong> restituiscono sempre un conteggio esatto, per quanto ampio sia lo schema (ال* da solo corrisponde a gran parte del corpus e richiede meno di un secondo)",
+        "phrases": "<strong>Le frasi</strong> con una parola dal carattere jolly molto ampio (ad es. «ابن ال*») vengono verificate pagina per pagina nell'ordine di lettura. La ricerca si ferma dopo 20.000 pagine verificate e mostra il conteggio con un «+» (un limite inferiore); lo scorrimento prosegue tra le pagine verificate senza rilanciare la ricerca",
+        "exactCounts": "<strong>Conteggi esatti:</strong> in modalità offline, Menu → Impostazioni → «Conteggi esatti» fa proseguire queste ricerche fino alla fine e riporta i totali esatti, al costo di qualche secondo in più per le parole molto frequenti",
+        "faster": "<strong>Schemi più veloci:</strong> un inizio letterale più lungo (استكت*) si espande più rapidamente di uno molto breve; gli schemi che iniziano con * scorrono l'intero vocabolario, ma terminano comunque in molto meno di un secondo"
+      }
+    }
+  },
+  "features": {
+    "metadata": {
+      "title": "Esplora metadati",
+      "intro": "Si apre da <strong>Sfoglia testi</strong> nella barra degli strumenti. Permette di:",
+      "items": {
+        "viewAll": "Vedere tutti i testi del corpus con i relativi metadati",
+        "filter": "Filtrare per autore, data di morte, genere e titolo",
+        "sort": "Ordinare per qualsiasi colonna",
+        "cite": "Copiare una citazione in stile Chicago o MLA",
+        "export": "Esportare i metadati filtrati o completi in CSV o Excel",
+        "counts": "Vedere il numero di parole e di pagine di ogni testo"
+      }
+    },
+    "textSelection": {
+      "title": "Selezione dei testi",
+      "body": "Fai clic su <strong>Seleziona testi</strong> nella barra superiore per limitare le ricerche a testi, autori, periodi o generi specifici. «Ricerca in:» lì accanto indica quanti testi sono selezionati. La selezione resta valida da una ricerca all'altra finché non la azzeri; Annulla ripristina quella precedente."
+    },
+    "collections": {
+      "title": "Raccolte",
+      "intro": "Le raccolte permettono di salvare gruppi di testi con un nome (mini-corpora) che si conservano da una sessione all'altra:",
+      "items": {
+        "create": "<strong>Creare una raccolta:</strong> seleziona i testi, poi fai clic sull'icona di salvataggio nella barra laterale o sul pulsante «Salva raccolta» nella finestra di selezione dei testi",
+        "name": "<strong>Nome e descrizione:</strong> assegna alla raccolta un nome (obbligatorio) e una descrizione facoltativa (fino a 150 caratteri)",
+        "manage": "<strong>Gestire le raccolte:</strong> fai clic su <strong>Raccolte</strong> nella barra degli strumenti per vedere, modificare o eliminare le raccolte salvate",
+        "editTexts": "<strong>Modificare i testi:</strong> fai clic su «Modifica testi» in una raccolta per aggiungervi o rimuoverne testi",
+        "filter": "<strong>Filtrare per raccolta:</strong> nella finestra di selezione dei testi, usa il filtro Raccolta per selezionare rapidamente i testi di una o più raccolte salvate"
+      },
+      "tipLabel": "Suggerimento:",
+      "tip": "Usa le raccolte per organizzare i progetti di ricerca: per esempio, crea raccolte per «Testi sufi», «Autori del IV secolo» o «Commenti di hadith», così da passare rapidamente da un contesto di ricerca all'altro."
+    },
+    "exporting": {
+      "title": "Esportazione dei risultati di ricerca",
+      "intro": "Esporta i risultati di ricerca per analizzarli con altri strumenti:",
+      "items": {
+        "button": "Fai clic sul pulsante di esportazione nell'intestazione del pannello dei risultati",
+        "limits": "Fino a 2.000 righe, in CSV o Excel, con metadati, volume e pagina, e il testo corrispondente"
+      }
+    },
+    "history": {
+      "title": "Cronologia e ricerche salvate",
+      "items": {
+        "history": "<strong>Cronologia</strong> nella barra superiore elenca le ricerche passate con la relativa selezione di testi; fai clic su una ricerca per rilanciarla",
+        "saved": "<strong>Salvate</strong> conserva le ricerche che hai contrassegnato",
+        "delete": "Elimina le voci che non ti servono più"
+      }
+    },
+    "settings": {
+      "title": "Impostazioni",
+      "intro": "Menu → Impostazioni:",
+      "items": {
+        "collapse": "<strong>Comprimi automaticamente la barra laterale di ricerca a ogni ricerca</strong> e <strong>Mostra automaticamente l'indice</strong>, entrambe attive per impostazione predefinita",
+        "exactCounts": "<strong>Conteggi esatti</strong> (solo dati locali): le ricerche che si fermerebbero a 20.000 risultati verificati proseguono fino alla fine",
+        "dataDir": "La posizione del corpus sul disco"
+      }
+    },
+    "reporting": {
+      "title": "Segnalazione di un problema",
+      "body": "<strong>Bug?</strong> nella barra superiore apre una issue su GitHub con i dettagli già compilati, oppure mostra l'indirizzo a cui scrivere e un blocco di dettagli da copiare. L'applicazione non invia nulla se non lo usi."
+    },
+    "tokenInfo": {
+      "title": "Informazioni sulla parola",
+      "body": "Fai clic su una parola nel pannello del lettore per vederne l'analisi morfologica: lemma, radice, parte del discorso e tratti grammaticali. L'analisi morfologica è fornita da CAMeL Tools."
+    },
+    "keyboard": {
+      "title": "Navigazione da tastiera",
+      "items": {
+        "reader": "Il lettore scorre: la rotellina, i tasti freccia e la barra di scorrimento permettono di muoversi nel libro; digita volume e pagina e premi <strong>Vai</strong> per raggiungere una pagina",
+        "shortcuts": "<strong>Ctrl+T</strong> mostra o nasconde l'indice accanto al testo; facendo clic su un titolo si raggiunge la relativa pagina. <strong>Ctrl+B</strong> mostra o nasconde la barra laterale di ricerca",
+        "results": "Il pannello dei risultati si può scorrere con la tastiera",
+        "enter": "Premi Invio nei campi di ricerca per avviare la ricerca"
+      }
+    }
+  },
+  "panel": {
+    "tabs": {
+      "overview": "Panoramica",
+      "termSearch": "Ricerca di termini",
+      "searchModes": "Superficie/Lemma/Radice",
+      "wildcards": "Caratteri jolly",
+      "nameSearch": "Ricerca di nomi",
+      "features": "Funzioni",
+      "mcp": "MCP"
+    },
+    "title": "Guida e documentazione",
+    "close": "Chiudi la guida"
+  },
+  "mcp": {
+    "os": {
+      "windows": {
+        "where": "kashshaf-mcp.exe, nella cartella in cui è installato Kashshaf, accanto a Kashshaf.exe.",
+        "notes": {
+          "noWindow": "Non ha una finestra. Mentre un client lo usa, Gestione attività lo elenca come kashshaf-mcp.exe.",
+          "console": "Un doppio clic su kashshaf-mcp.exe apre una console che indica se ha trovato il corpus e stampa il testo qui sotto."
+        }
+      },
+      "macos": {
+        "where": "kashshaf-mcp, all'interno dell'applicazione: Kashshaf.app/Contents/MacOS/.",
+        "notes": {
+          "applications": "Sposta prima Kashshaf nella cartella Applicazioni. Se viene eseguito dall'immagine disco o da Download, macOS lo avvia da una copia temporanea il cui percorso non è stabile.",
+          "noWindow": "Non ha una finestra né un'icona nel Dock. Monitoraggio Attività lo elenca come kashshaf-mcp."
+        }
+      },
+      "linux": {
+        "where": "kashshaf-mcp, in /usr/bin, se Kashshaf è stato installato dal pacchetto .deb.",
+        "notes": {
+          "appImage": "AppImage: il server è all'interno dell'immagine, quindi il client va puntato sull'AppImage stessa con --mcp. Avviato in questo modo, Kashshaf non apre alcuna finestra. Lascia l'AppImage dov'è, oppure collegala di nuovo dopo averla spostata.",
+          "noWindow": "Non ha una finestra. Compare tra i processi come kashshaf-mcp."
+        }
+      }
+    },
+    "copy": {
+      "ariaLabel": "Copia {{label}}",
+      "copied": "Copiato",
+      "copy": "Copia"
+    },
+    "about": {
+      "title": "Kashshāf MCP",
+      "body": "Kashshāf MCP permette a un assistente IA di cercare nel corpus presente su questo computer. Tu chiedi in una conversazione («trova dove al-Jāḥiẓ usa questa radice vicino a quella parola»), l'assistente esegue le ricerche, legge le pagine e risponde con le citazioni. È un piccolo programma installato insieme a Kashshaf e parla il Model Context Protocol (MCP), il modo standard con cui gli assistenti usano strumenti esterni.",
+      "items": {
+        "anyClient": "Funziona con qualsiasi <strong>client MCP</strong> in grado di avviare un programma sul tuo computer: assistenti desktop, agenti di programmazione ed editor. Non funziona con un sito di chat nel browser",
+        "startedByClient": "Il client lo avvia all'apertura di una conversazione e lo chiude al termine; non devi mai aprirlo tu",
+        "corpus": "Non è necessario che Kashshaf sia aperto, ma il corpus deve essere stato scaricato (corpus 5.0.0 o successivo)",
+        "readOnly": "Legge soltanto il corpus e non usa la rete. Le pagine lette dall'assistente entrano a far parte della tua conversazione con esso"
+      },
+      "webVersion": "È incluso nell'applicazione desktop e cerca nel corpus scaricato da quell'applicazione. Non funziona con questa versione web."
+    },
+    "connecting": {
+      "title": "Collegare un client",
+      "osTabsLabel": "Sistema operativo",
+      "whereItIs": "<strong>Dove si trova:</strong> {{where}}",
+      "translocated": "Kashshaf è in esecuzione da una copia temporanea. Chiudilo, spostalo nella cartella Applicazioni, aprilo da lì e torna a questa pagina per il testo esatto.",
+      "missing": "Kashshāf MCP non è stato trovato accanto a questa copia di Kashshaf. Reinstallando Kashshaf verrà ripristinato.",
+      "command": "<strong>Il comando:</strong> nelle impostazioni MCP del client, aggiungi un server di nome kashshaf che esegua questo comando.",
+      "commandLabel": "il comando",
+      "json": "<strong>Come configurazione JSON:</strong> la maggior parte dei client conserva i propri server in un file JSON e accetta una voce come questa (all'interno di <code>mcpServers</code>, se il file lo contiene già). Salva il file e riavvia il client. La documentazione del client indica dove si trova il suo file.",
+      "jsonLabel": "la configurazione JSON",
+      "exactPath": "Questo è il percorso su questo computer.",
+      "usualPath": "Questo è il percorso abituale. Modificalo se Kashshaf è installato altrove."
+    },
+    "capabilities": {
+      "title": "Che cosa può fare l'assistente",
+      "items": {
+        "findBooks": "Trovare libri per titolo o autore, in arabo o in forma romanizzata, per anno di morte e genere",
+        "search": "Cercare parole e frasi per forma di superficie, lemma o radice, con AND e OR",
+        "near": "Cercare termini vicini tra loro",
+        "read": "Leggere una pagina per intero e le pagine circostanti",
+        "headings": "Elencare i titoli di un libro e la sua edizione"
+      },
+      "caveat": "Ogni risultato è accompagnato da una citazione con volume e pagina. Verifica un passo nel lettore prima di citarlo: un assistente può fraintendere una pagina, come chiunque."
+    }
+  }
+}

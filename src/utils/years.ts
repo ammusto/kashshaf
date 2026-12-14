@@ -4,6 +4,7 @@
  * the desktop sends `null`, the sources wrote 0. Nothing here ever prints
  * "0 AH" or "null AH".
  */
+import i18n from '../i18n';
 
 export type Year = number | null | undefined;
 
@@ -19,7 +20,20 @@ export function knownYear(year: Year): number | undefined {
 export function formatYear(year: Year, uncertain = false, unknown = ''): string {
   const y = knownYear(year);
   if (y === undefined) return unknown;
-  return `${uncertain ? 'c. ' : ''}${Math.abs(y)} ${y < 0 ? 'BH' : 'AH'}`;
+  const dated = i18n.t(y < 0 ? 'years.bh' : 'years.ah', { ns: 'catalog', year: Math.abs(y) });
+  return uncertain ? i18n.t('years.approximate', { ns: 'catalog', year: dated }) : dated;
+}
+
+/**
+ * As `formatYear`, but a year after the Hijra without its era: "450",
+ * "c. 275"; a year before it keeps its "BH". For a place that already says
+ * the years are Hijri.
+ */
+export function formatYearShort(year: Year, uncertain = false): string {
+  const y = knownYear(year);
+  if (y === undefined) return '';
+  const dated = y < 0 ? i18n.t('years.bh', { ns: 'catalog', year: Math.abs(y) }) : String(y);
+  return uncertain ? i18n.t('years.approximate', { ns: 'catalog', year: dated }) : dated;
 }
 
 /** The same beside Arabic text: "450", "972 ق.هـ", "نحو 275". Empty when not known. */
@@ -32,7 +46,7 @@ export function formatYearArabic(year: Year, uncertain = false): string {
 /** "d. 450 AH", "d. c. 275 AH" for an estimate or a floruit. Empty when not known. */
 export function formatDeath(year: Year, uncertain = false): string {
   const text = formatYear(year, uncertain);
-  return text ? `d. ${text}` : '';
+  return text ? i18n.t('years.death', { ns: 'catalog', date: text }) : '';
 }
 
 /** Earliest first, years before the Hijra before year 1, the unknown last whichever way the column is sorted. */
@@ -59,9 +73,8 @@ export function formatCentury(century: Year): string {
   const c = knownYear(century);
   if (c === undefined) return '';
   const n = Math.abs(c);
-  const tens = n % 100;
-  const suffix = tens >= 11 && tens <= 13 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
-  return `${n}${suffix} c. ${c < 0 ? 'BH' : 'AH'}`;
+  const nth = i18n.t('years.ordinal', { ns: 'catalog', count: n, ordinal: true });
+  return i18n.t(c < 0 ? 'years.century.bh' : 'years.century.ah', { ns: 'catalog', nth });
 }
 
 /** A year typed into a filter box: a whole number, negative for before the Hijra; `undefined` for anything else. */

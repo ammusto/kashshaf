@@ -135,6 +135,12 @@ fn main() {
                         eprintln!("Failed to emit delete-local-data event: {}", e);
                     }
                 }
+                "about" => {
+                    // Emit event to frontend to open the About dialog
+                    if let Err(e) = app.emit("open-about", ()) {
+                        eprintln!("Failed to emit open-about event: {}", e);
+                    }
+                }
                 "settings" => {
                     // Emit event to frontend to open the settings modal
                     if let Err(e) = app.emit("open-settings", ()) {

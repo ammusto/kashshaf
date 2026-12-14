@@ -1,3 +1,5 @@
+import { useTranslation } from 'react-i18next';
+
 interface UpdateBannerProps {
   remoteVersion: string | null;
   onUpdate: () => void;
@@ -5,6 +7,7 @@ interface UpdateBannerProps {
 }
 
 export function UpdateBanner({ remoteVersion, onUpdate, onDismiss }: UpdateBannerProps) {
+  const { t } = useTranslation('system');
   return (
     <div className="bg-app-accent-light px-4 py-2 flex items-center justify-between gap-4">
       <div className="flex items-center gap-2">
@@ -17,20 +20,20 @@ export function UpdateBanner({ remoteVersion, onUpdate, onDismiss }: UpdateBanne
           />
         </svg>
         <span className="text-sm text-app-text-primary">
-          New corpus version available{remoteVersion ? ` (${remoteVersion})` : ''}
+          {remoteVersion ? t('updateBanner.availableVersion', { version: remoteVersion }) : t('updateBanner.available')}
         </span>
       </div>
       <div className="flex items-center gap-2">
         <button
           onClick={onUpdate}
-          className="px-3 py-1 text-sm rounded-md bg-app-accent text-white hover:bg-app-accent-dark transition-colors"
+          className="px-3 py-1 text-sm rounded bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
         >
-          Update
+          {t('common.update')}
         </button>
         <button
           onClick={onDismiss}
-          className="p-1 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors"
-          title="Dismiss"
+          className="p-1 rounded text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+          title={t('updateBanner.dismiss')}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

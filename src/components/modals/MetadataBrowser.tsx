@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { useTranslation } from 'react-i18next';
 import type { BookMetadata } from '../../types';
 import { useBooks, useFullBook } from '../../contexts/BooksContext';
 import { exportBooks, exportAuthors, type ExportFormat } from '../../utils/exportData';
@@ -37,23 +38,51 @@ interface AuthorInfo {
 
 const ROW_HEIGHT = 64;
 
+type TextSortKey = 'title' | 'author' | 'death' | 'genre';
+
+/**
+ * What the browser looked like when it was last closed. It is unmounted on
+ * close, so this lives outside it: reopening it while the app is running
+ * shows the same tab, view, filters, sort and scroll position. Not saved
+ * across restarts.
+ */
+const session = {
+  activeTab: 'texts' as BrowserTab,
+  view: 'list' as ViewState,
+  selectedBook: null as BookMetadata | null,
+  selectedAuthor: null as AuthorInfo | null,
+  detailSource: 'list' as DetailSource,
+  deathAhMin: '',
+  deathAhMax: '',
+  selectedGenreIds: new Set<number>(),
+  searchQuery: '',
+  colWidths: { title: 40, author: 30, death: 12, genre: 18 },
+  sortKey: 'death' as TextSortKey,
+  sortDir: 'asc' as 'asc' | 'desc',
+  authorColWidths: { name: 40, death: 12, books: 13, genres: 35 },
+  authorSortKey: 'death' as AuthorSortKey,
+  authorSortDir: 'asc' as 'asc' | 'desc',
+  scroll: 0,
+};
+
 export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
+  const { t } = useTranslation('catalog');
   const { books: allBooks, genres, authorsMap, authorEntries, genresMap, loading, api } = useBooks();
 
   // Tab state
-  const [activeTab, setActiveTab] = useState<BrowserTab>('texts');
+  const [activeTab, setActiveTab] = useState<BrowserTab>(session.activeTab);
 
   // View state: 'list', 'detail' (for books), or 'authorBooks' (for author's books modal)
-  const [view, setView] = useState<ViewState>('list');
-  const [selectedBook, setSelectedBook] = useState<BookMetadata | null>(null);
-  const [selectedAuthor, setSelectedAuthor] = useState<AuthorInfo | null>(null);
-  const [detailSource, setDetailSource] = useState<DetailSource>('list'); // Track where we came from
+  const [view, setView] = useState<ViewState>(session.view);
+  const [selectedBook, setSelectedBook] = useState<BookMetadata | null>(session.selectedBook);
+  const [selectedAuthor, setSelectedAuthor] = useState<AuthorInfo | null>(session.selectedAuthor);
+  const [detailSource, setDetailSource] = useState<DetailSource>(session.detailSource); // Track where we came from
 
   // Filters (shared between tabs)
-  const [deathAhMin, setDeathAhMin] = useState<string>('');
-  const [deathAhMax, setDeathAhMax] = useState<string>('');
-  const [selectedGenreIds, setSelectedGenreIds] = useState<Set<number>>(new Set());
-  const [searchQuery, setSearchQuery] = useState('');
+  const [deathAhMin, setDeathAhMin] = useState<string>(session.deathAhMin);
+  const [deathAhMax, setDeathAhMax] = useState<string>(session.deathAhMax);
+  const [selectedGenreIds, setSelectedGenreIds] = useState<Set<number>>(session.selectedGenreIds);
+  const [searchQuery, setSearchQuery] = useState(session.searchQuery);
 
   // Genre dropdown
   const [genreDropdownOpen, setGenreDropdownOpen] = useState(false);
@@ -64,25 +93,20 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
   const exportDropdownRef = useRef<HTMLDivElement>(null);
 
   // Scroll position preservation
-  const scrollPositionRef = useRef<number>(0);
+  const scrollPositionRef = useRef<number>(session.scroll);
   const listParentRef = useRef<HTMLDivElement>(null);
 
   // Texts table column widths (percentages summing to 100). User can drag the
   // dividers between header cells to redistribute width between adjacent cols.
-  const [colWidths, setColWidths] = useState({
-    title: 40,
-    author: 30,
-    death: 12,
-    genre: 18,
-  });
+  const [colWidths, setColWidths] = useState(session.colWidths);
   const tableRef = useRef<HTMLDivElement>(null);
 
   // Sort state for the texts table. Default matches the existing on-load
   // ordering (death asc, NULLs last) so behavior is unchanged until a header
   // is clicked.
-  type SortKey = 'title' | 'author' | 'death' | 'genre';
-  const [sortKey, setSortKey] = useState<SortKey>('death');
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>('asc');
+  type SortKey = TextSortKey;
+  const [sortKey, setSortKey] = useState<SortKey>(session.sortKey);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>(session.sortDir);
 
   const handleSortClick = useCallback((key: SortKey) => {
     setSortKey((prevKey) => {
@@ -98,16 +122,11 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
   }, []);
 
   // Authors table column widths (percentages) and resize / sort state.
-  const [authorColWidths, setAuthorColWidths] = useState({
-    name: 40,
-    death: 12,
-    books: 13,
-    genres: 35,
-  });
+  const [authorColWidths, setAuthorColWidths] = useState(session.authorColWidths);
   const authorTableRef = useRef<HTMLDivElement>(null);
 
-  const [authorSortKey, setAuthorSortKey] = useState<AuthorSortKey>('death');
-  const [authorSortDir, setAuthorSortDir] = useState<'asc' | 'desc'>('asc');
+  const [authorSortKey, setAuthorSortKey] = useState<AuthorSortKey>(session.authorSortKey);
+  const [authorSortDir, setAuthorSortDir] = useState<'asc' | 'desc'>(session.authorSortDir);
 
   const startAuthorResize = useCallback(
     (
@@ -217,9 +236,14 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
     }
   }, [view]);
 
-  // Reset scroll position when switching tabs
+  // Reset scroll position when switching tabs. Only on a change: the first
+  // run is the browser reopening, which keeps the position it was left at.
+  const lastTab = useRef(activeTab);
   useEffect(() => {
+    if (lastTab.current === activeTab) return;
+    lastTab.current = activeTab;
     scrollPositionRef.current = 0;
+    session.scroll = 0;
     if (listParentRef.current) {
       listParentRef.current.scrollTop = 0;
     }
@@ -227,21 +251,33 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
 
   // Reset scroll to top whenever filters or sort change. Without this, the
   // virtualizer's window can land beyond the new (smaller) array length and
-  // briefly render stale rows from the previous render.
+  // briefly render stale rows from the previous render. Again only on a
+  // change, not on reopening.
+  const filterDeps = [searchQuery, deathAhMin, deathAhMax, selectedGenreIds, sortKey, sortDir, authorSortKey, authorSortDir];
+  const lastFilters = useRef(filterDeps);
   useEffect(() => {
+    if (lastFilters.current.every((v, i) => v === filterDeps[i])) return;
+    lastFilters.current = filterDeps;
+    scrollPositionRef.current = 0;
+    session.scroll = 0;
     if (listParentRef.current) {
       listParentRef.current.scrollTop = 0;
     }
-  }, [
-    searchQuery,
-    deathAhMin,
-    deathAhMax,
-    selectedGenreIds,
-    sortKey,
-    sortDir,
-    authorSortKey,
-    authorSortDir,
-  ]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, filterDeps);
+
+  // Keep the session copy current, so closing the browser loses nothing.
+  useEffect(() => {
+    Object.assign(session, {
+      activeTab, view, selectedBook, selectedAuthor, detailSource,
+      deathAhMin, deathAhMax, selectedGenreIds, searchQuery,
+      colWidths, sortKey, sortDir, authorColWidths, authorSortKey, authorSortDir,
+    });
+  });
+  const handleListScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
+    scrollPositionRef.current = e.currentTarget.scrollTop;
+    session.scroll = e.currentTarget.scrollTop;
+  }, []);
 
   const toggleGenre = useCallback((genreId: number) => {
     setSelectedGenreIds(prev => {
@@ -292,7 +328,7 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
 
     for (const book of filteredBooks) {
       const authorId = book.author_id ?? -1; // -1 for unknown
-      const authorName = authorId >= 0 ? authorsMap.get(authorId) ?? 'Unknown' : 'Unknown';
+      const authorName = authorId >= 0 ? authorsMap.get(authorId) ?? t('common.unknown') : t('common.unknown');
 
       if (!authorIdMap.has(authorId)) {
         // The author's own year where the corpus has persons; their book's otherwise.
@@ -328,7 +364,7 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
 
     // Convert to array and sort by death date ascending (unknown dates at end)
     return Array.from(authorIdMap.values()).sort((a, b) => compareYears(a.death_ah, b.death_ah));
-  }, [filteredBooks, authorsMap, authorEntries, genresMap]);
+  }, [filteredBooks, authorsMap, authorEntries, genresMap, t]);
 
   // Get books for a specific author
   const getAuthorBooks = useCallback((authorId: number | undefined) => {
@@ -471,11 +507,11 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
     <div className="fixed inset-0 bg-app-bg z-50 flex flex-col">
       {/* Header */}
       <div className="px-8 py-5 border-b border-app-border-light bg-white flex items-center gap-5 shadow-sm">
-        <h1 className="text-2xl font-semibold text-app-text-primary">Metadata Browser</h1>
+        <h1 className="text-2xl font-semibold text-app-text-primary">{t('browser.title')}</h1>
         <span className="text-app-text-tertiary">
           {activeTab === 'texts'
-            ? `${filteredBooks.length.toLocaleString()} texts`
-            : `${filteredAuthors.length.toLocaleString()} authors`
+            ? t('browser.textCount', { count: filteredBooks.length, formatted: filteredBooks.length.toLocaleString() })
+            : t('browser.authorCount', { count: filteredAuthors.length, formatted: filteredAuthors.length.toLocaleString() })
           }
         </span>
         <div className="flex-1" />
@@ -484,36 +520,36 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
         <div className="relative" ref={exportDropdownRef}>
           <button
             onClick={() => setExportDropdownOpen(!exportDropdownOpen)}
-            className="h-10 px-4 text-sm font-medium rounded-lg bg-app-accent text-white
-                     hover:bg-app-accent/90 transition-colors flex items-center gap-2"
+            className="h-10 px-4 text-sm font-medium rounded-md bg-white border border-app-border-strong text-app-text-primary
+                     hover:bg-app-surface-variant transition-colors flex items-center gap-2"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
             </svg>
-            Export Metadata
+            {t('browser.export.button')}
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
           {exportDropdownOpen && (
-            <div className="absolute right-0 top-full mt-1 bg-white border border-app-border-medium rounded-lg shadow-lg z-20 min-w-[160px] overflow-hidden">
+            <div className="absolute end-0 top-full mt-1 bg-white border border-app-border-medium rounded-lg shadow-lg z-20 min-w-[160px] overflow-hidden">
               <button
                 onClick={() => handleExportMetadata('csv')}
-                className="w-full px-4 py-2.5 text-left text-sm text-app-text-primary hover:bg-app-surface-variant flex items-center gap-2"
+                className="w-full px-4 py-2.5 text-start text-sm text-app-text-primary hover:bg-app-surface-variant flex items-center gap-2"
               >
                 <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Export as CSV
+                {t('browser.export.csv')}
               </button>
               <button
                 onClick={() => handleExportMetadata('xlsx')}
-                className="w-full px-4 py-2.5 text-left text-sm text-app-text-primary hover:bg-app-surface-variant flex items-center gap-2"
+                className="w-full px-4 py-2.5 text-start text-sm text-app-text-primary hover:bg-app-surface-variant flex items-center gap-2"
               >
                 <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2" />
                 </svg>
-                Export as Excel
+                {t('browser.export.excel')}
               </button>
             </div>
           )}
@@ -521,7 +557,7 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
 
         <button
           onClick={onClose}
-          className="w-10 h-10 bg-app-surface-variant rounded-lg hover:bg-red-50 hover:text-red-600
+          className="w-10 h-10 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
                    flex items-center justify-center text-app-text-secondary text-xl transition-colors"
         >
           ×
@@ -532,23 +568,23 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
       <div className="px-8 py-3 border-b border-app-border-light bg-white flex gap-2">
         <button
           onClick={() => setActiveTab('texts')}
-          className={`px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
             activeTab === 'texts'
-              ? 'bg-app-accent text-white shadow-sm'
-              : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-accent-light hover:text-app-accent'
+              ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+              : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-row-hover'
           }`}
         >
-          Text Browser
+          {t('browser.tabs.texts')}
         </button>
         <button
           onClick={() => setActiveTab('authors')}
-          className={`px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
+          className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
             activeTab === 'authors'
-              ? 'bg-app-accent text-white shadow-sm'
-              : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-accent-light hover:text-app-accent'
+              ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+              : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-row-hover'
           }`}
         >
-          Author Browser
+          {t('browser.tabs.authors')}
         </button>
       </div>
 
@@ -556,10 +592,10 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
       <div className="px-8 py-4 border-b border-app-border-light bg-white flex items-center gap-4">
         {/* Date Range */}
         <div className="flex items-center gap-2">
-          <label className="text-sm text-app-text-secondary font-medium">Death:</label>
+          <label className="text-sm text-app-text-secondary font-medium">{t('common.filters.death')}</label>
           <input
             type="number"
-            placeholder="From"
+            placeholder={t('common.filters.from')}
             value={deathAhMin}
             onChange={(e) => setDeathAhMin(e.target.value)}
             className="w-24 h-9 px-3 text-sm rounded-lg border border-app-border-medium
@@ -568,7 +604,7 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
           <span className="text-app-text-tertiary">-</span>
           <input
             type="number"
-            placeholder="To"
+            placeholder={t('common.filters.to')}
             value={deathAhMax}
             onChange={(e) => setDeathAhMax(e.target.value)}
             className="w-24 h-9 px-3 text-sm rounded-lg border border-app-border-medium
@@ -578,25 +614,25 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
 
         {/* Genre Multi-Select */}
         <div className="flex items-center gap-2 relative" ref={genreDropdownRef}>
-          <label className="text-sm text-app-text-secondary font-medium">Genre:</label>
+          <label className="text-sm text-app-text-secondary font-medium">{t('common.filters.genre')}</label>
           <button
             onClick={() => setGenreDropdownOpen(!genreDropdownOpen)}
-            className="h-9 px-3 text-sm rounded-lg border border-app-border-medium
+            className="h-9 px-3 text-sm rounded-md border border-app-border-medium
                      bg-white cursor-pointer flex items-center gap-2 min-w-[140px]"
           >
             <span className="truncate">
               {selectedGenreIds.size === 0
-                ? 'All Genres'
+                ? t('browser.filters.allGenres')
                 : selectedGenreIds.size === 1
-                  ? genresMap.get(Array.from(selectedGenreIds)[0]) ?? 'Unknown'
-                  : `${selectedGenreIds.size} selected`}
+                  ? genresMap.get(Array.from(selectedGenreIds)[0]) ?? t('common.unknown')
+                  : t('common.filters.selectedCount', { n: selectedGenreIds.size })}
             </span>
             <svg className="w-4 h-4 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </button>
           {genreDropdownOpen && (
-            <div className="absolute top-full left-0 mt-1 bg-white border border-app-border-medium rounded-lg shadow-lg z-20 min-w-[220px] max-h-[350px] overflow-auto">
+            <div className="absolute top-full start-0 mt-1 bg-white border border-app-border-medium rounded-lg shadow-lg z-20 min-w-[220px] max-h-[350px] overflow-auto">
               {genres.map(([genreId, genreName]) => (
                 <label
                   key={genreId}
@@ -618,11 +654,11 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
 
         {/* Search */}
         <div className="flex-1 flex items-center gap-2">
-          <label className="text-sm text-app-text-secondary font-medium">Search:</label>
+          <label className="text-sm text-app-text-secondary font-medium">{t('common.filters.search')}</label>
           <input
             type="text"
             dir="rtl"
-            placeholder={activeTab === 'texts' ? 'Title or author' : 'Author name'}
+            placeholder={activeTab === 'texts' ? t('common.filters.titleOrAuthor') : t('browser.filters.authorName')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="flex-1 h-10 px-4 text-xl rounded-lg border border-app-border-medium
@@ -635,17 +671,17 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
         {hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="h-9 px-4 text-sm font-medium rounded-lg bg-gray-100 text-gray-600
+            className="h-9 px-4 text-sm font-medium rounded-md bg-gray-100 text-gray-600
                      hover:bg-gray-200 transition-colors"
           >
-            Clear Filters
+            {t('common.filters.clear')}
           </button>
         )}
       </div>
 
       {/* List View — keying on activeTab forces a clean remount when switching
           tabs so the previous tab's virtualized rows can't linger. */}
-      <div ref={listParentRef} key={`tab-${activeTab}`} className="flex-1 overflow-auto bg-white">
+      <div ref={listParentRef} key={`tab-${activeTab}`} onScroll={handleListScroll} className="flex-1 overflow-auto bg-white">
         {loading ? (
           <div className="flex items-center justify-center h-40">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-app-accent"></div>
@@ -654,7 +690,7 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
           // Text Browser List
           sortedFilteredBooks.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-40 text-app-text-tertiary text-lg">
-              No books match your filters
+              {t('browser.empty.texts')}
             </div>
           ) : (
             <div ref={tableRef} className="relative">
@@ -708,7 +744,7 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
           // Author Browser List
           sortedFilteredAuthors.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-40 text-app-text-tertiary text-lg">
-              No authors match your filters
+              {t('browser.empty.authors')}
             </div>
           ) : (
             <div ref={authorTableRef} className="relative">
@@ -791,6 +827,7 @@ function TextsTableHeader({
 }) {
   // RTL: cumulative widths from the right edge map to "left:" offsets from the
   // container's left edge as (100 - cumulative)%.
+  const { t } = useTranslation('catalog');
   const handleAuthorPos = 100 - colWidths.title;
   const handleDeathPos = 100 - colWidths.title - colWidths.author;
   const handleGenrePos = 100 - colWidths.title - colWidths.author - colWidths.death;
@@ -803,7 +840,7 @@ function TextsTableHeader({
       >
         <HeaderCell
           width={colWidths.title}
-          label="Title"
+          label={t('common.columns.title')}
           sortKey="title"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -811,7 +848,7 @@ function TextsTableHeader({
         />
         <HeaderCell
           width={colWidths.author}
-          label="Author"
+          label={t('common.columns.author')}
           sortKey="author"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -819,7 +856,7 @@ function TextsTableHeader({
         />
         <HeaderCell
           width={colWidths.death}
-          label="Death"
+          label={t('common.columns.death')}
           sortKey="death"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -827,7 +864,7 @@ function TextsTableHeader({
         />
         <HeaderCell
           width={colWidths.genre}
-          label="Genre"
+          label={t('common.columns.genre')}
           sortKey="genre"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -969,6 +1006,7 @@ function BookListRow({
   genresMap: Map<number, string>;
   colWidths: TextsColWidths;
 }) {
+  const { t } = useTranslation('catalog');
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
   const genreName = book.genre_id !== undefined ? genresMap.get(book.genre_id) : undefined;
   const death = formatYear(book.death_ah, book.death_uncertain);
@@ -984,7 +1022,7 @@ function BookListRow({
         {book.title}
       </BookCell>
       <BookCell width={colWidths.author} arabic muted>
-        {authorName || 'Unknown'}
+        {authorName || t('common.unknown')}
       </BookCell>
       <BookCell width={colWidths.death}>{death || '—'}</BookCell>
       <BookCell width={colWidths.genre} capitalize>
@@ -1040,6 +1078,7 @@ function AuthorTableHeader({
   onSort: (key: AuthorSortKey) => void;
 }) {
   // RTL: positions are computed as 100 - cumulative-from-right.
+  const { t } = useTranslation('catalog');
   const handleDeathPos = 100 - colWidths.name;
   const handleBooksPos = 100 - colWidths.name - colWidths.death;
   const handleGenresPos = 100 - colWidths.name - colWidths.death - colWidths.books;
@@ -1052,7 +1091,7 @@ function AuthorTableHeader({
       >
         <HeaderCell
           width={colWidths.name}
-          label="Name"
+          label={t('browser.authorColumns.name')}
           sortKey="name"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -1060,7 +1099,7 @@ function AuthorTableHeader({
         />
         <HeaderCell
           width={colWidths.death}
-          label="Death"
+          label={t('common.columns.death')}
           sortKey="death"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -1068,7 +1107,7 @@ function AuthorTableHeader({
         />
         <HeaderCell
           width={colWidths.books}
-          label="# of Books"
+          label={t('browser.authorColumns.books')}
           sortKey="books"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -1076,7 +1115,7 @@ function AuthorTableHeader({
         />
         <HeaderCell
           width={colWidths.genres}
-          label="Genres"
+          label={t('browser.authorColumns.genres')}
           sortKey="genres"
           activeSort={sortKey}
           sortDir={sortDir}
@@ -1178,6 +1217,7 @@ function AuthorBooksView({
   sortDir: TextsSortDir;
   onSort: (key: TextsSortKey) => void;
 }) {
+  const { t } = useTranslation('catalog');
   const listParentRef = useRef<HTMLDivElement>(null);
 
   // Apply the same sort that's used by the main texts list, so the per-author
@@ -1202,17 +1242,17 @@ function AuthorBooksView({
         <button
           onClick={onBack}
           className="flex items-center gap-2 px-4 py-2 text-app-text-secondary hover:text-app-accent
-                   hover:bg-app-accent-light rounded-lg transition-colors"
+                   hover:bg-app-accent-light rounded-md transition-colors"
         >
-          <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          <span className="font-medium">Back to Authors</span>
+          <span className="font-medium">{t('browser.authorBooks.back')}</span>
         </button>
         <div className="flex-1" />
         <button
           onClick={onClose}
-          className="w-10 h-10 bg-app-surface-variant rounded-lg hover:bg-red-50 hover:text-red-600
+          className="w-10 h-10 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
                    flex items-center justify-center text-app-text-secondary text-xl transition-colors"
         >
           ×
@@ -1239,7 +1279,7 @@ function AuthorBooksView({
             <span>{formatDeath(author.death_ah, author.death_uncertain)}</span>
           )}
           <span className="text-app-accent font-medium">
-            {author.bookCount} {author.bookCount === 1 ? 'book' : 'books'}
+            {t('browser.authorBooks.bookCount', { count: author.bookCount })}
           </span>
         </div>
         {author.genres.size > 0 && (
@@ -1317,7 +1357,7 @@ function parseJsonArray(jsonStr?: string): string[] {
 export function BookDetailView({
   book: bookProp,
   onBack,
-  backLabel = 'Back to List',
+  backLabel,
   onClose,
   onOpenText,
   authorsMap,
@@ -1337,6 +1377,7 @@ export function BookDetailView({
 }) {
   // The light row is shown at once; the full row (tags, metadata,
   // citation) fills in when it arrives.
+  const { t } = useTranslation('catalog');
   const book = useFullBook(bookProp) ?? bookProp;
   const { authorEntries, authorsByPerson } = useBooks();
   const tags = parseJsonArray(book.tags);
@@ -1356,29 +1397,29 @@ export function BookDetailView({
           <button
             onClick={onBack}
             className="flex items-center gap-2 px-4 py-2 text-app-text-secondary hover:text-app-accent
-                     hover:bg-app-accent-light rounded-lg transition-colors"
+                     hover:bg-app-accent-light rounded-md transition-colors"
           >
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
-            <span className="font-medium">{backLabel}</span>
+            <span className="font-medium">{backLabel ?? t('detail.backToList')}</span>
           </button>
         )}
         {onOpenText && (
           <button
             type="button"
             onClick={() => onOpenText(book)}
-            className="px-4 py-2 bg-app-accent text-white rounded-lg font-medium text-sm
-                     hover:bg-app-accent-hover transition-colors shadow-sm"
+            className="px-4 py-2 bg-white border border-app-border-strong text-app-text-primary rounded-md font-medium text-sm
+                     hover:bg-app-surface-variant transition-colors shadow-sm"
           >
-            Open Text
+            {t('detail.openText')}
           </button>
         )}
         <div className="flex-1" />
         {onClose && (
           <button
             onClick={onClose}
-            className="w-10 h-10 bg-app-surface-variant rounded-lg hover:bg-red-50 hover:text-red-600
+            className="w-10 h-10 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
                      flex items-center justify-center text-app-text-secondary text-xl transition-colors"
           >
             ×
@@ -1396,7 +1437,7 @@ export function BookDetailView({
 
           {/* Author */}
           <div className="text-2xl text-app-text-secondary font-arabic" dir="rtl">
-            {[authorName || 'Unknown Author', ...coAuthors].join('، ')}
+            {[authorName || t('detail.unknownAuthor'), ...coAuthors].join('، ')}
             {deathArabic && (
               <span className="text-app-text-tertiary"> (ت {deathArabic})</span>
             )}
@@ -1408,7 +1449,7 @@ export function BookDetailView({
           )}
           {originalAuthors.length > 0 && (
             <div className="text-lg text-app-text-secondary font-arabic" dir="rtl">
-              <span className="text-app-text-tertiary font-sans text-sm" dir="ltr">On a work by </span>
+              <span className="text-app-text-tertiary font-sans text-sm" dir="auto">{t('detail.onAWorkBy')}</span>
               {originalAuthors.join('، ')}
             </div>
           )}
@@ -1418,47 +1459,47 @@ export function BookDetailView({
 
           {/* Basic Metadata Grid */}
           <div className="bg-white rounded-xl p-6 shadow-app-md">
-            <h2 className="text-lg font-semibold text-app-text-primary mb-4">Kashshāf Data</h2>
+            <h2 className="text-lg font-semibold text-app-text-primary mb-4">{t('detail.kashshafData')}</h2>
             <div className="grid grid-cols-2 md:grid-cols-3 gap-6">
               {/* Row 1 */}
               <MetadataField
-                label="Kashshāf ID"
+                label={t('detail.fields.kashshafId')}
                 value={book.id.toString()}
-                tooltip="Unique book ID within the Kashshāf corpus"
+                tooltip={t('detail.fields.kashshafIdTooltip')}
               />
-              <MetadataField label="Genre" value={genreName || '—'} capitalize />
-              <MetadataField label="Token Count" value={book.token_count?.toLocaleString() || '—'} />
+              <MetadataField label={t('detail.fields.genre')} value={genreName || '—'} capitalize />
+              <MetadataField label={t('detail.fields.tokenCount')} value={book.token_count?.toLocaleString() || '—'} />
               {/* Row 2 */}
               <MetadataField
-              label="Author ID" 
+              label={t('detail.fields.authorId')}
               value={book.author_id?.toString() || '—'}
               tooltip={authorsByPerson
-                ? 'Unique person ID within the Kashshāf corpus: one ID a person, whatever IDs the sources gave them'
-                : 'Unique author ID within the Kashshāf corpus'} />
+                ? t('detail.fields.authorIdTooltipPerson')
+                : t('detail.fields.authorIdTooltip')} />
               <MetadataField
-                label="Death"
+                label={t('detail.fields.death')}
                 value={formatYear(book.death_ah, book.death_uncertain, '—')}
-                tooltip={book.death_uncertain ? 'An estimate, or the period in which the author was active' : undefined}
+                tooltip={book.death_uncertain ? t('detail.fields.deathTooltip') : undefined}
               />
-              <MetadataField label="Page Count" value={book.page_count?.toLocaleString() || '—'} />
+              <MetadataField label={t('detail.fields.pageCount')} value={book.page_count?.toLocaleString() || '—'} />
               {/* Row 3 (Source ID spans the remaining 2 columns) */}
               <MetadataField
-                label="Source Corpus"
+                label={t('detail.fields.sourceCorpus')}
                 value={book.corpus || '—'}
-                tooltip="The source corpus from which this text was taken"
+                tooltip={t('detail.fields.sourceCorpusTooltip')}
               />
               <MetadataField
-                label="Source ID"
+                label={t('detail.fields.sourceId')}
                 value={book.original_id || '—'}
                 className="md:col-span-2"
-                tooltip="The unique ID of this text within the source corpus"
+                tooltip={t('detail.fields.sourceIdTooltip')}
               />
               {paginationBasisLabel(book.pagination_basis) && (
                 <MetadataField
-                  label="Page Numbers"
+                  label={t('detail.fields.pageNumbers')}
                   value={paginationBasisLabel(book.pagination_basis)!}
                   className="md:col-span-3"
-                  tooltip="Whether the page numbers shown are those of the printed edition"
+                  tooltip={t('detail.fields.pageNumbersTooltip')}
                 />
               )}
             </div>
@@ -1469,7 +1510,7 @@ export function BookDetailView({
 
           {/* Citation */}
           <div className="bg-white rounded-xl p-6 shadow-app-md">
-            <h2 className="text-lg font-semibold text-app-text-primary mb-4">Citation</h2>
+            <h2 className="text-lg font-semibold text-app-text-primary mb-4">{t('detail.citation')}</h2>
             <CitationBlock book={book} />
           </div>
         </div>
@@ -1540,31 +1581,32 @@ function parseMetadataJson(jsonStr?: string | null): ParsedMetadata | null {
 
 // Subsections of responsible_persons that belong under "Edition Information".
 // Authors live under "Book Metadata" instead, so they're excluded here.
-const EDITION_PERSON_FIELDS: Array<[string, string]> = [
-  ['editors', 'Editors'],
-  ['translators', 'Translators'],
-  ['commentators', 'Commentators'],
-  ['arrangers', 'Arrangers'],
-  ['reviewers', 'Reviewers'],
-  ['transmitters', 'Transmitters'],
-  ['preface_by', 'Preface By'],
-  ['transcribers', 'Transcribers'],
-  ['digital_encoders', 'Digital Encoders'],
-  ['digital_preparers', 'Digital Preparers'],
-  ['contributors', 'Contributors'],
-];
+// Each pairs the metadata_json field with its label's translation key.
+const EDITION_PERSON_FIELDS = [
+  ['editors', 'detail.metadata.persons.editors'],
+  ['translators', 'detail.metadata.persons.translators'],
+  ['commentators', 'detail.metadata.persons.commentators'],
+  ['arrangers', 'detail.metadata.persons.arrangers'],
+  ['reviewers', 'detail.metadata.persons.reviewers'],
+  ['transmitters', 'detail.metadata.persons.transmitters'],
+  ['preface_by', 'detail.metadata.persons.prefaceBy'],
+  ['transcribers', 'detail.metadata.persons.transcribers'],
+  ['digital_encoders', 'detail.metadata.persons.digitalEncoders'],
+  ['digital_preparers', 'detail.metadata.persons.digitalPreparers'],
+  ['contributors', 'detail.metadata.persons.contributors'],
+] as const;
 
-const PUBLICATION_FIELDS: Array<[string, string]> = [
-  ['publishers', 'Publisher'],
-  ['places', 'Place'],
-  ['dates', 'Date'],
-  ['edition', 'Edition'],
-  ['series', 'Series'],
-  ['volumes', 'Volumes'],
-  ['page_range', 'Page Range'],
-  ['page_count_meta', 'Page Count'],
-  ['container_titles', 'Container Title'],
-];
+const PUBLICATION_FIELDS = [
+  ['publishers', 'detail.metadata.publication.publishers'],
+  ['places', 'detail.metadata.publication.places'],
+  ['dates', 'detail.metadata.publication.dates'],
+  ['edition', 'detail.metadata.publication.edition'],
+  ['series', 'detail.metadata.publication.series'],
+  ['volumes', 'detail.metadata.publication.volumes'],
+  ['page_range', 'detail.metadata.publication.pageRange'],
+  ['page_count_meta', 'detail.metadata.publication.pageCount'],
+  ['container_titles', 'detail.metadata.publication.containerTitles'],
+] as const;
 
 function MetadataJsonView({
   jsonStr,
@@ -1595,21 +1637,22 @@ function BookAndEditionMetadataBlock({
   paginated?: boolean;
   basis?: string | null;
 }) {
+  const { t } = useTranslation('catalog');
   const rows: MetadataRowSpec[] = [];
 
   if (meta) {
     // Title (only `titles.main`)
-    pushRow(rows, 'Title', cleanValues(meta.titles?.main));
+    pushRow(rows, t('detail.metadata.title'), cleanValues(meta.titles?.main));
 
     // Author (only `responsible_persons.authors`, name_raw only)
-    pushRow(rows, 'Author', cleanNames(meta.responsible_persons?.authors));
+    pushRow(rows, t('detail.metadata.author'), cleanNames(meta.responsible_persons?.authors));
 
     // Publication fields. Each is dropped if every value_raw is blank
     // (handles the "if Date is blank do not show it" case generically).
     // Volumes is also pruned: if the only value is "1" (a single-volume work),
     // there's nothing useful to display, so suppress the row entirely.
     if (meta.publication) {
-      for (const [key, label] of PUBLICATION_FIELDS) {
+      for (const [key, labelKey] of PUBLICATION_FIELDS) {
         let values = cleanValues(meta.publication[key]);
         if (key === 'volumes') {
           values = values.filter((v) => {
@@ -1617,14 +1660,14 @@ function BookAndEditionMetadataBlock({
             return trimmed !== '1' && trimmed !== '١';
           });
         }
-        pushRow(rows, label, values);
+        pushRow(rows, t(labelKey), values);
       }
     }
 
     // Non-author responsible persons (name_raw only, no role)
     if (meta.responsible_persons) {
-      for (const [key, label] of EDITION_PERSON_FIELDS) {
-        pushRow(rows, label, cleanNames(meta.responsible_persons[key]));
+      for (const [key, labelKey] of EDITION_PERSON_FIELDS) {
+        pushRow(rows, t(labelKey), cleanNames(meta.responsible_persons[key]));
       }
     }
   }
@@ -1639,7 +1682,7 @@ function BookAndEditionMetadataBlock({
   return (
     <div className="bg-white rounded-xl p-6 shadow-app-md">
       <h2 className="text-lg font-semibold text-app-text-primary mb-4">
-        Book and Edition Metadata
+        {t('detail.metadata.heading')}
       </h2>
       {rows.length > 0 && (
         <div className="space-y-3">
@@ -1725,6 +1768,7 @@ const TAGS_PREVIEW = 3;
 // Tag list with collapse/expand. The first TAGS_PREVIEW tags are always visible;
 // when there are more, an ellipsis chip plus an "Expand" button reveal the rest.
 function TagsRow({ tags }: { tags: string[] }) {
+  const { t } = useTranslation('catalog');
   const [expanded, setExpanded] = useState(false);
   if (tags.length === 0) return null;
 
@@ -1750,9 +1794,9 @@ function TagsRow({ tags }: { tags: string[] }) {
         <button
           onClick={() => setExpanded((e) => !e)}
           className="px-3 py-1 text-sm font-medium text-app-accent border border-app-accent
-                     rounded-full hover:bg-app-accent hover:text-white transition-colors"
+                     rounded-full hover:bg-app-surface-variant transition-colors"
         >
-          {expanded ? 'Collapse' : 'Expand'}
+          {expanded ? t('detail.tags.collapse') : t('detail.tags.expand')}
         </button>
       )}
     </div>

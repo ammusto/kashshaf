@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Token } from '../../types';
 import { readBody, buildCharToTokenMap, getHighlightRanges, type HeadingRange } from '@kashshaf/shared';
 
@@ -151,6 +152,7 @@ export function PageView({
   onMeasure,
   onMount,
 }: PageViewProps) {
+  const { t } = useTranslation('reader');
   const ref = useRef<HTMLDivElement>(null);
 
   // The highlight lists are compared by content, not identity: a caller
@@ -217,15 +219,15 @@ export function PageView({
           <span className="h-0.5 flex-1 bg-app-border-medium rounded-full" />
         </div>
       )}
-      <article className="bg-app-surface border border-app-border-light rounded-2xl shadow-app-sm overflow-hidden pt-5">
+      <article className="bg-app-surface border border-app-border-light rounded-xl shadow-app-sm overflow-hidden pt-5">
         {/* A match that began on the page before: a mark at the top edge,
             where the text starts. Colour only, like the highlight itself. */}
         {continues?.prev && (
           <div
             className="mx-10 h-0.5 rounded-full bg-red-300"
             data-testid="continues-prev"
-            title="The highlighted match begins on the previous page"
-            aria-label="The highlighted match begins on the previous page"
+            title={t('page.continuesFromPrevious')}
+            aria-label={t('page.continuesFromPrevious')}
           />
         )}
         <div className="px-10 pt-3 pb-8">
@@ -250,8 +252,8 @@ export function PageView({
           <div
             className="mx-10 mb-3 h-0.5 rounded-full bg-red-300"
             data-testid="continues-next"
-            title="The highlighted match continues on the next page"
-            aria-label="The highlighted match continues on the next page"
+            title={t('page.continuesOnNext')}
+            aria-label={t('page.continuesOnNext')}
           />
         )}
         {/* The printed volume and page, as a folio at the foot of the page:

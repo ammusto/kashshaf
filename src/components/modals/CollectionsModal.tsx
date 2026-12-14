@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Collection } from '../../types/collections';
 import {
   getCollections,
@@ -28,6 +29,7 @@ export function CollectionsModal({
   onEditCollection,
   onCreateCollection,
 }: CollectionsModalProps) {
+  const { t } = useTranslation('catalog');
   const [collections, setCollections] = useState<Collection[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -48,7 +50,7 @@ export function CollectionsModal({
       const results = await getCollections();
       setCollections(results);
     } catch (err) {
-      setError(`Failed to load collections: ${err}`);
+      setError(t('collections.loadError', { error: String(err) }));
       console.error('Failed to load collections:', err);
     } finally {
       setLoading(false);
@@ -57,7 +59,7 @@ export function CollectionsModal({
 
   async function handleDelete(id: number, e: React.MouseEvent) {
     e.stopPropagation();
-    if (!confirm('Delete this collection?')) return;
+    if (!confirm(t('collections.confirmDelete'))) return;
     try {
       await deleteCollection(id);
       setCollections(prev => prev.filter(c => c.id !== id));
@@ -110,10 +112,10 @@ export function CollectionsModal({
       <div className="bg-white rounded-xl shadow-2xl w-[600px] max-h-[80vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
-          <h2 className="text-lg font-semibold text-app-text-primary">Collections</h2>
+          <h2 className="text-lg font-semibold text-app-text-primary">{t('collections.title')}</h2>
           <button
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-app-surface-variant transition-colors"
+            className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
           >
             <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -135,15 +137,15 @@ export function CollectionsModal({
 
           {!loading && !error && collections.length === 0 && (
             <div className="text-center py-8">
-              <p className="text-app-text-secondary mb-4">No collections yet</p>
+              <p className="text-app-text-secondary mb-4">{t('collections.empty')}</p>
               <button
                 onClick={() => {
                   onCreateCollection();
                   onClose();
                 }}
-                className="px-4 py-2 bg-app-accent text-white rounded-lg hover:bg-app-accent-dark transition-colors"
+                className="px-4 py-2 bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors"
               >
-                Create Collection
+                {t('collections.create')}
               </button>
             </div>
           )}
@@ -175,20 +177,20 @@ export function CollectionsModal({
                           {collection.name}
                         </div>
                         <div className="text-xs text-app-text-tertiary">
-                          Created {formatDate(collection.created_at)}
+                          {t('collections.created', { date: formatDate(collection.created_at) })}
                         </div>
                       </div>
 
                       {/* Text count badge */}
                       <span className="text-sm text-app-text-secondary px-2 py-0.5 bg-white/50 rounded">
-                        {collection.book_ids.length} texts
+                        {t('collections.textCount', { count: collection.book_ids.length })}
                       </span>
 
                       {/* Delete button */}
                       <button
                         onClick={(e) => handleDelete(collection.id, e)}
-                        className="p-1.5 rounded-md hover:bg-red-100 text-app-text-tertiary hover:text-red-500 transition-colors"
-                        title="Delete collection"
+                        className="p-1.5 rounded hover:bg-red-100 text-app-text-tertiary hover:text-red-500 transition-colors"
+                        title={t('collections.delete')}
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -199,8 +201,8 @@ export function CollectionsModal({
                       {/* Expand/collapse button */}
                       <button
                         onClick={(e) => handleToggleExpand(collection.id, e)}
-                        className="p-1.5 rounded-md hover:bg-white/50 text-app-text-tertiary transition-colors"
-                        title={isExpanded ? 'Collapse' : 'Expand'}
+                        className="p-1.5 rounded hover:bg-white/50 text-app-text-tertiary transition-colors"
+                        title={isExpanded ? t('collections.collapse') : t('collections.expand')}
                       >
                         <svg
                           className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
@@ -227,7 +229,7 @@ export function CollectionsModal({
                                 onChange={(e) => setDescriptionDraft(e.target.value.slice(0, 150))}
                                 className="w-full p-2 text-sm border border-app-border-light rounded resize-none focus:outline-none focus:ring-1 focus:ring-app-accent"
                                 rows={2}
-                                placeholder="Add a description"
+                                placeholder={t('collections.descriptionPlaceholder')}
                                 autoFocus
                               />
                               <div className="flex items-center justify-between">
@@ -239,13 +241,13 @@ export function CollectionsModal({
                                     onClick={handleCancelEdit}
                                     className="text-xs px-2 py-1 text-app-text-secondary hover:bg-app-surface-variant rounded"
                                   >
-                                    Cancel
+                                    {t('common.cancel')}
                                   </button>
                                   <button
                                     onClick={(e) => handleSaveDescription(collection.id, e)}
-                                    className="text-xs px-2 py-1 bg-app-accent text-white rounded hover:bg-app-accent-dark"
+                                    className="text-xs px-2 py-1 bg-white border border-app-border-strong text-app-text-primary rounded hover:bg-app-surface-variant"
                                   >
-                                    Save
+                                    {t('collections.save')}
                                   </button>
                                 </div>
                               </div>
@@ -253,12 +255,12 @@ export function CollectionsModal({
                           ) : (
                             <div className="flex items-start gap-2">
                               <p className="flex-1 text-sm text-app-text-secondary italic">
-                                {collection.description || 'No description'}
+                                {collection.description || t('collections.noDescription')}
                               </p>
                               <button
                                 onClick={(e) => handleEditDescription(collection, e)}
                                 className="p-1 rounded hover:bg-app-surface-variant text-app-text-tertiary"
-                                title="Edit description"
+                                title={t('collections.editDescription')}
                               >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -280,7 +282,7 @@ export function CollectionsModal({
         {/* Footer */}
         <div className="px-6 py-4 border-t border-app-border-light flex items-center justify-between">
           <p className="text-xs text-app-text-tertiary">
-            Click a collection to edit its texts.
+            {t('collections.hint')}
           </p>
           {collections.length > 0 && (
             <button
@@ -288,12 +290,12 @@ export function CollectionsModal({
                 onCreateCollection();
                 onClose();
               }}
-              className="px-3 py-1.5 bg-app-accent text-white text-sm rounded-lg hover:bg-app-accent-dark transition-colors flex items-center gap-1"
+              className="px-3 py-1.5 bg-white border border-app-border-strong text-app-text-primary text-sm rounded-md hover:bg-app-surface-variant transition-colors flex items-center gap-1"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
               </svg>
-              Create Collection
+              {t('collections.create')}
             </button>
           )}
         </div>

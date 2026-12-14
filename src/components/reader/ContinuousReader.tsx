@@ -1,8 +1,9 @@
-import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState } from 'react';
+import { forwardRef, useCallback, useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { perfMark, perfMeasure } from '../../utils/perf';
 import type { PageEntry, Token } from '../../types';
 import { PageView } from './PageView';
-import { estimateHeight, indexAtOffset, spacerAfter, spacerBefore, type ScrollDirection } from '../../utils/pageWindow';
+import { columnLayout, estimateHeight, indexAtScroll, type ScrollDirection } from '../../utils/pageWindow';
 import type { PageStack } from '../../hooks/usePageStack';
 
 /**
@@ -10,7 +11,9 @@ import type { PageStack } from '../../hooks/usePageStack';
  *
  * Only the pages near the one in view are mounted; everything above and below
  * is a spacer as tall as those pages were measured to be, so the scrollbar
- * stands for the whole book.
+ * stands for the whole book. In a book too tall for a browser to lay out
+ * (tens of thousands of pages) the spacers are shrunk by one factor and the
+ * mounted pages keep their height: see `columnLayout`.
  *
  * There is one way the view moves: `goTo(index)`. Opening at a page, Go, a
  * clicked result and a contents entry all call it and nothing else, so there
@@ -42,6 +45,13 @@ import type { PageStack } from '../../hooks/usePageStack';
  *
  * Scrolls the reader makes itself are not read back: an instant placement is
  * recognised by where it landed, a glide is flagged until it has landed.
+ *
+ * A held scrollbar is the exception to following. While the thumb is held
+ * the window does not move, nothing is fetched and nothing is re-pinned: a
+ * window that remounted under the pointer changed the height of the column,
+ * the thumb no longer stood for the same place, and the correction and the
+ * pointer fought each other. Instead a label shows the page the pane is
+ * over, and on release that page is placed, once.
  */
 
 interface ContinuousReaderProps {
@@ -60,11 +70,34 @@ interface ContinuousReaderProps {
   onBackgroundClick?: () => void;
 }
 
+/**
+ * Each page's place in its part, from 1, by spine index. A page with no
+ * printed number is called by this, and Go finds it by this.
+ */
+export function positionsInPart(spine: readonly PageEntry[]): number[] {
+  const out = new Array<number>(spine.length);
+  let n = 0;
+  for (let i = 0; i < spine.length; i++) {
+    n = i > 0 && spine[i - 1].part_index === spine[i].part_index ? n + 1 : 1;
+    out[i] = n;
+  }
+  return out;
+}
+
+/** The part as it is shown and typed: its printed label, or its number in the book where it has none. */
+export function shownPart(entry: PageEntry): string {
+  return entry.part_label || String(entry.part_index + 1);
+}
+
+/** The page as it is shown and typed: its printed number, or its place in the part where it has none. */
+export function shownPage(entry: PageEntry, position?: number): string {
+  return entry.page_number || String(position ?? entry.page_id);
+}
+
 /** The page label as the book prints it: `1:24` in a multi-part book, `24` in one part. */
-export function pageLabel(entry: PageEntry, multiPart: boolean): string {
-  if (!multiPart) return entry.page_number || String(entry.page_id);
-  const part = entry.part_label || String(entry.part_index + 1);
-  return `${part}:${entry.page_number || entry.page_id}`;
+export function pageLabel(entry: PageEntry, multiPart: boolean, position?: number): string {
+  if (!multiPart) return shownPage(entry, position);
+  return `${shownPart(entry)}:${shownPage(entry, position)}`;
 }
 
 /** What the header and the app drive. */
@@ -101,6 +134,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
   }: ContinuousReaderProps,
   ref
 ) {
+  const { t } = useTranslation('reader');
   const { spine, mounted, pages, offsets, heights, measure, setAnchorIndex, setVisible, anchorIndex, request } = stack;
   const containerRef = useRef<HTMLDivElement>(null);
   const elements = useRef<Map<number, HTMLElement>>(new Map());
@@ -121,6 +155,10 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
   const lastReported = useRef<{ indices: number[]; direction: ScrollDirection } | null>(null);
   /** Which way the user last scrolled; forward until they have. */
   const lastDirection = useRef<ScrollDirection>(1);
+  /** The scrollbar is held: nothing is followed until it is let go. */
+  const dragging = useRef(false);
+  /** The page under the top of the pane while the scrollbar is held. */
+  const [dragIndex, setDragIndex] = useState<number | null>(null);
 
   const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
   const isSelfScroll = (top: number) =>
@@ -167,7 +205,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
    */
   const reportVisible = useCallback(() => {
     const c = containerRef.current;
-    if (!c) return;
+    if (!c || dragging.current) return;
     const top = c.getBoundingClientRect().top;
     const bottom = top + c.clientHeight;
     const seen: number[] = [];
@@ -213,7 +251,8 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
   const repin = useCallback(() => {
     const c = containerRef.current;
     const keep = pinned.current;
-    if (!c || !keep) return;
+    // A held scrollbar owns the scroll position; a correction would fight it.
+    if (!c || !keep || dragging.current) return;
     const el = elements.current.get(keep.index);
     if (!el) return;
     const delta = el.getBoundingClientRect().top - c.getBoundingClientRect().top - keep.top;
@@ -236,6 +275,13 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     [measure, repin]
   );
 
+  // The spacers, and the scroll position read back through them. In a book
+  // too tall for the browser to lay out they are shrunk, so a position over
+  // a spacer is not a real offset: it goes through the same layout.
+  const positions = useMemo(() => positionsInPart(spine), [spine]);
+  const layout = useMemo(() => columnLayout(mounted, offsets), [mounted, offsets]);
+  const pageAtScroll = useCallback((y: number) => indexAtScroll(mounted, offsets, layout, y), [mounted, offsets, layout]);
+
   // ---------------------------------------------------------------- following
 
   const handleScroll = useCallback(() => {
@@ -249,19 +295,81 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
       // only scrolls are the reader's own.
       if (placingRef.current || gliding.current) return;
       if (isSelfScroll(c.scrollTop)) return;
+      // A held scrollbar: say which page the pane is over, and nothing else.
+      if (dragging.current) {
+        setDragIndex(pageAtTop() ?? pageAtScroll(c.scrollTop + CARD_GAP + 1));
+        return;
+      }
       // A scroll of the user's: the one place the direction of travel is read.
       if (c.scrollTop !== lastTop.current) lastDirection.current = c.scrollTop < lastTop.current ? -1 : 1;
       lastTop.current = c.scrollTop;
       // Geometry first; the estimated offsets only answer for a fling that
       // has outrun the mounted window, where there is nothing to measure.
-      const index = pageAtTop() ?? indexAtOffset(offsets, c.scrollTop + CARD_GAP + 1);
+      const index = pageAtTop() ?? pageAtScroll(c.scrollTop + CARD_GAP + 1);
       setAnchorIndex(index);
       pin(index);
       reportVisible();
     });
     // `isSelfScroll` closes over refs only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [offsets, setAnchorIndex, spine.length, pageAtTop, pin, reportVisible]);
+  }, [pageAtScroll, setAnchorIndex, spine.length, pageAtTop, pin, reportVisible]);
+
+  // ---------------------------------------------------------------- scrollbar
+
+  /** The scrollbar was let go: settle on the page the pane is over, once. */
+  const endDrag = useCallback(() => {
+    if (!dragging.current) return;
+    dragging.current = false;
+    setDragIndex(null);
+    const c = containerRef.current;
+    if (!c || spine.length === 0) return;
+    if (c.scrollTop !== lastTop.current) lastDirection.current = c.scrollTop < lastTop.current ? -1 : 1;
+    lastTop.current = c.scrollTop;
+    const over = pageAtTop();
+    if (over !== null) {
+      // Still inside the mounted window: follow as an ordinary scroll does.
+      setAnchorIndex(over);
+      pin(over);
+      reportVisible();
+      return;
+    }
+    // Over a spacer: mount the window around that page and place it.
+    const index = pageAtScroll(c.scrollTop + CARD_GAP + 1);
+    pinned.current = null;
+    setAnchorIndex(index);
+    setPlacing({ index });
+  }, [pageAtScroll, spine.length, pageAtTop, pin, reportVisible, setAnchorIndex]);
+
+  /** A press on the scrollbar itself: outside the pane's content box. */
+  const handleMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const c = containerRef.current;
+    if (!c || e.target !== c || e.button !== 0) return;
+    const x = e.clientX - c.getBoundingClientRect().left - c.clientLeft;
+    if (x >= 0 && x < c.clientWidth) return;
+    if (placingRef.current || gliding.current) return;
+    dragging.current = true;
+  }, []);
+
+  // The release is listened for on the window: it can land anywhere, and a
+  // browser that swallows it over the scrollbar still reports the next
+  // pointer move with no button down.
+  useEffect(() => {
+    const onMove = (e: MouseEvent) => {
+      if (dragging.current && e.buttons === 0) endDrag();
+    };
+    window.addEventListener('mouseup', endDrag, true);
+    window.addEventListener('pointerup', endDrag, true);
+    window.addEventListener('pointercancel', endDrag, true);
+    window.addEventListener('blur', endDrag);
+    window.addEventListener('mousemove', onMove, true);
+    return () => {
+      window.removeEventListener('mouseup', endDrag, true);
+      window.removeEventListener('pointerup', endDrag, true);
+      window.removeEventListener('pointercancel', endDrag, true);
+      window.removeEventListener('blur', endDrag);
+      window.removeEventListener('mousemove', onMove, true);
+    };
+  }, [endDrag]);
 
   // ---------------------------------------------------------------- goTo
 
@@ -425,8 +533,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     onActivePage(activeEntry, anchorIndex);
   }, [activeEntry, anchorIndex, onActivePage, placing]);
 
-  const before = spacerBefore(mounted, offsets);
-  const after = spacerAfter(mounted, offsets);
+  const { before, after } = layout;
   // A page not yet fetched stands at the height the offsets assume for it,
   // so what is below it does not move when it arrives.
   const placeholderHeight = Math.max(200, estimateHeight(heights) - CARD_GAP);
@@ -441,11 +548,11 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
       items.push(
         <div key={`${entry.part_index}:${entry.page_id}`} data-page-index={i} ref={(el) => registerPage(i, el)} className="pb-6">
           <div
-            className="bg-app-surface border border-app-border-light rounded-2xl shadow-app-sm
+            className="bg-app-surface border border-app-border-light rounded-xl shadow-app-sm
                        px-10 py-12 text-sm text-app-text-tertiary"
             style={{ minHeight: placeholderHeight }}
           >
-            Loading {pageLabel(entry, multiPart)}…
+            {t('continuous.loadingPage', { label: pageLabel(entry, multiPart, positions[i]) })}
           </div>
         </div>
       );
@@ -460,9 +567,9 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
         matched={matchesFor(i)}
         pageTerms={pageTermsFor?.(i)}
         continues={continuesFor?.(i)}
-        label={pageLabel(entry, multiPart)}
+        label={pageLabel(entry, multiPart, positions[i])}
         startsPart={startsPart}
-        partLabel={entry.part_label ? `Part ${entry.part_label}` : `Part ${entry.part_index + 1}`}
+        partLabel={t('continuous.part', { part: entry.part_label ? entry.part_label : entry.part_index + 1 })}
         onWordClick={onWordClick}
         onMeasure={onMeasure}
         onMount={registerPage}
@@ -474,12 +581,26 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     <div
       ref={containerRef}
       onScroll={handleScroll}
+      onMouseDown={handleMouseDown}
       onClick={onBackgroundClick}
-      className="flex-1 overflow-y-auto bg-app-bg"
+      className="flex-1 overflow-y-auto bg-app-bg scrollbar-wide"
       data-testid="reader-scroll"
     >
       {/* Each card carries its own gap below it (PageView's `pb-6`), so a
           spacer is exactly as tall as the pages it stands in for. */}
+      {/* The page the pane is over while the scrollbar is held. Zero height,
+          so showing it moves nothing. */}
+      {dragIndex !== null && spine[dragIndex] && (
+        <div className="sticky top-0 h-0 z-10 pointer-events-none" aria-hidden>
+          <div
+            data-testid="scroll-page-label"
+            dir="ltr"
+            className="absolute top-3 end-3 px-3 py-1.5 rounded bg-app-text-primary/85 text-white text-sm tabular-nums shadow-app-md"
+          >
+            {pageLabel(spine[dragIndex], multiPart, positions[dragIndex])}
+          </div>
+        </div>
+      )}
       <div className="max-w-4xl mx-auto px-6 pt-6">
         <div style={{ height: before }} aria-hidden data-testid="spacer-before" />
         {items}

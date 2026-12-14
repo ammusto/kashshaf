@@ -1,0 +1,37 @@
+{
+  "panel": {
+    "bookFallbackTitle": "Buch {{id}}",
+    "cite": "Zitieren",
+    "searchInText": "Im Text suchen",
+    "viewBookDetails": "Buchdetails anzeigen",
+    "position": "{{label}} von {{total}}",
+    "volume": "Band",
+    "pageNumber": "Seitenzahl",
+    "go": "Los",
+    "contents": "Inhalt",
+    "contentsTitle": "Inhalt (Strg+T)",
+    "contentsHiddenTitle": "Der Inhaltsbereich ist ausgeblendet, solange das Fenster zu schmal ist (Strg+T)",
+    "noPageList": "Dieses Korpus stellt keine Seitenliste bereit, daher zeigt die Leseansicht jeweils nur eine Seite.",
+    "tocNeedsNewerServer": "Das Inhaltsverzeichnis erfordert einen neueren Server.",
+    "tocNotInCorpus": "Dieses Korpus enthält kein Inhaltsverzeichnis; es ist ab Korpus 4.2.0 enthalten.",
+    "backToResults": "Zurück zu den Suchergebnissen",
+    "citation": "Literaturangabe",
+    "close": "Schließen",
+    "enterVolumeAndPage": "Band und Seitenzahl eingeben",
+    "enterPage": "Seitenzahl eingeben",
+    "pageNotFound": "Seite {{label}} wurde in diesem Text nicht gefunden"
+  },
+  "continuous": {
+    "loadingPage": "{{label}} wird geladen …",
+    "part": "Teil {{part}}"
+  },
+  "page": {
+    "continuesFromPrevious": "Der hervorgehobene Treffer beginnt auf der vorherigen Seite",
+    "continuesOnNext": "Der hervorgehobene Treffer setzt sich auf der nächsten Seite fort"
+  },
+  "toc": {
+    "noToc": "Dieser Text hat kein Inhaltsverzeichnis.",
+    "collapse": "Einklappen",
+    "resize": "Größe des Inhaltsbereichs ändern"
+  }
+}

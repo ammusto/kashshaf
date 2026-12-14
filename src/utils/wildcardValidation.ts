@@ -19,16 +19,15 @@
  */
 
 import type { SearchMode, WildcardGrammar } from '../types';
+import i18n from '../i18n';
 
 export interface WildcardValidationResult {
   valid: boolean;
   error?: string;
 }
 
-export const WILDCARD_ERR_MODE = 'Wildcards only supported in Surface mode';
-export const WILDCARD_ERR_LETTERS = 'A wildcard word needs at least 2 letters besides *';
-export const WILDCARD_ERR_ONE = 'Only one wildcard (*) allowed per search term';
-export const WILDCARD_ERR_START = 'Wildcard cannot be at start of word';
+// The messages are the interface's (`search:wildcard.*`), read when a check
+// fails; their English is the engine's error strings.
 
 /**
  * Validates a search query for wildcard usage under the given grammar.
@@ -47,7 +46,7 @@ export function validateWildcard(
 
   // Wildcard only in Surface mode
   if (mode !== 'surface') {
-    return { valid: false, error: WILDCARD_ERR_MODE };
+    return { valid: false, error: i18n.t('search:wildcard.surfaceOnly') };
   }
 
   const words = trimmedQuery.split(/\s+/);
@@ -55,11 +54,11 @@ export function validateWildcard(
   if (grammar === 'legacy') {
     const wildcardCount = (trimmedQuery.match(/\*/g) || []).length;
     if (wildcardCount > 1) {
-      return { valid: false, error: WILDCARD_ERR_ONE };
+      return { valid: false, error: i18n.t('search:wildcard.onlyOne') };
     }
     for (const word of words) {
       if (word.startsWith('*')) {
-        return { valid: false, error: WILDCARD_ERR_START };
+        return { valid: false, error: i18n.t('search:wildcard.notAtStart') };
       }
     }
     return { valid: true };
@@ -69,7 +68,7 @@ export function validateWildcard(
     if (!word.includes('*')) continue;
     const literal = word.replace(/\*/g, '');
     if (countArabicLetters(literal) < 2) {
-      return { valid: false, error: WILDCARD_ERR_LETTERS };
+      return { valid: false, error: i18n.t('search:wildcard.needsLetters') };
     }
   }
   return { valid: true };

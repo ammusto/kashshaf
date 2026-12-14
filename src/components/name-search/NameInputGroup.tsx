@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { InfoTooltip } from '../ui/InfoTooltip';
 
 interface KunyaGroupProps {
@@ -21,6 +22,7 @@ export function KunyaGroup({
   onAllowRareKunyaNisbaChange,
   onAllowKunyaNasabChange,
 }: KunyaGroupProps) {
+  const { t } = useTranslation('search');
   return (
     <div className="flex-[2.5] min-w-[180px] space-y-2">
       <div className="space-y-1.5">
@@ -31,7 +33,7 @@ export function KunyaGroup({
               dir="rtl"
               value={kunya}
               onChange={(e) => onKunyaChange(index, e.target.value)}
-              placeholder="كنية/لقب"
+              placeholder={t('names.kunyaPlaceholder')}
               className="flex-1 min-w-0 h-10 px-3 rounded-md border border-app-border-medium
                        focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
                        text-right font-arabic bg-white text-lg"
@@ -39,9 +41,9 @@ export function KunyaGroup({
             {index > 0 && (
               <button
                 onClick={() => onRemoveKunya(index)}
-                className="w-7 h-7 flex items-center justify-center rounded-md
+                className="w-7 h-7 flex items-center justify-center rounded
                          bg-red-50 text-red-500 hover:bg-red-100 transition-colors flex-shrink-0"
-                title="Remove"
+                title={t('form.remove')}
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -58,7 +60,7 @@ export function KunyaGroup({
           className="px-2.5 py-1 text-xs font-medium rounded bg-app-surface-variant
                    hover:bg-app-accent-light text-app-text-secondary transition-colors"
         >
-          + Add Laqab
+          {t('names.addLaqab')}
         </button>
       )}
 
@@ -70,8 +72,8 @@ export function KunyaGroup({
             onChange={(e) => onAllowRareKunyaNisbaChange(e.target.checked)}
             className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
           />
-          <span className="text-xs text-app-text-primary">Include kunya + nisba</span>
-          <InfoTooltip content="This will include a search for just the kunya and nisba, e.g. أبو منصور الأصبهاني" />
+          <span className="text-xs text-app-text-primary">{t('names.includeKunyaNisba')}</span>
+          <InfoTooltip content={t('names.includeKunyaNisbaHelp')} />
         </label>
 
         <label className="flex items-center gap-1.5 cursor-pointer">
@@ -81,8 +83,8 @@ export function KunyaGroup({
             onChange={(e) => onAllowKunyaNasabChange(e.target.checked)}
             className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
           />
-          <span className="text-xs text-app-text-primary">Include kunya + 1st nasab</span>
-          <InfoTooltip content="This will include a search for just the kunya and first name in the nasab, e.g. أبو محمد أحمد" />
+          <span className="text-xs text-app-text-primary">{t('names.includeKunyaNasab')}</span>
+          <InfoTooltip content={t('names.includeKunyaNasabHelp')} />
         </label>
       </div>
     </div>
@@ -110,6 +112,7 @@ export function NasabGroup({
   onAllowOneNasabNisbaChange,
   onAllowTwoNasabChange,
 }: NasabGroupProps) {
+  const { t } = useTranslation('search');
   return (
     <div className="flex-[4] min-w-[200px] space-y-2">
       <div className="flex gap-1.5 items-center">
@@ -118,12 +121,12 @@ export function NasabGroup({
           dir="rtl"
           value={nasab}
           onChange={(e) => onNasabChange(e.target.value)}
-          placeholder="نَسَب"
+          placeholder={t('names.nasabPlaceholder')}
           className="flex-1 min-w-0 h-10 px-3 rounded-md border border-app-border-medium
                    focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
                    text-right font-arabic bg-white text-lg"
         />
-        <InfoTooltip content="Enter nasab with at least two names, e.g. معمر بن أحمد" />
+        <InfoTooltip content={t('names.nasabHelp')} />
       </div>
 
       <div className="space-y-1.5 pt-1">
@@ -134,8 +137,8 @@ export function NasabGroup({
             onChange={(e) => onAllowOneNasabChange(e.target.checked)}
             className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
           />
-          <span className="text-xs text-app-text-primary">Include 1-part nasab</span>
-          <InfoTooltip content="This will include a search for just the first name in the nasab, e.g. محمد" />
+          <span className="text-xs text-app-text-primary">{t('names.includeOneNasab')}</span>
+          <InfoTooltip content={t('names.includeOneNasabHelp')} />
         </label>
 
         <label className="flex items-center gap-1.5 cursor-pointer">
@@ -145,8 +148,8 @@ export function NasabGroup({
             onChange={(e) => onAllowOneNasabNisbaChange(e.target.checked)}
             className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
           />
-          <span className="text-xs text-app-text-primary">Include 1-part nasab + nisba</span>
-          <InfoTooltip content="This will include a search for just the first name in the nasab and the nisba, e.g. محمد الدمشقي" />
+          <span className="text-xs text-app-text-primary">{t('names.includeOneNasabNisba')}</span>
+          <InfoTooltip content={t('names.includeOneNasabNisbaHelp')} />
         </label>
 
         <label className="flex items-center gap-1.5 cursor-pointer">
@@ -156,8 +159,8 @@ export function NasabGroup({
             onChange={(e) => onAllowTwoNasabChange(e.target.checked)}
             className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
           />
-          <span className="text-xs text-app-text-primary">Include 2-part nasab</span>
-          <InfoTooltip content="This will include a search for just the two first names in the nasab, e.g. محمد بن أحمد" />
+          <span className="text-xs text-app-text-primary">{t('names.includeTwoNasab')}</span>
+          <InfoTooltip content={t('names.includeTwoNasabHelp')} />
         </label>
       </div>
     </div>
@@ -185,6 +188,7 @@ export function NisbaGroup({
   onShuhraChange,
   onToggleShuhra,
 }: NisbaGroupProps) {
+  const { t } = useTranslation('search');
   return (
     <div className="flex-[2.5] min-w-[180px] space-y-2">
       <div className="space-y-1.5">
@@ -195,20 +199,20 @@ export function NisbaGroup({
               dir="rtl"
               value={nisba}
               onChange={(e) => onNisbaChange(index, e.target.value)}
-              placeholder="نسبة"
+              placeholder={t('names.nisbaPlaceholder')}
               className="flex-1 min-w-0 h-10 px-3 rounded-md border border-app-border-medium
                        focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
                        text-right font-arabic bg-white text-lg"
             />
             {index === 0 && (
-              <InfoTooltip content="Enter a nisba, e.g. الأصبهاني" />
+              <InfoTooltip content={t('names.nisbaHelp')} />
             )}
             {index > 0 && (
               <button
                 onClick={() => onRemoveNisba(index)}
-                className="w-7 h-7 flex items-center justify-center rounded-md
+                className="w-7 h-7 flex items-center justify-center rounded
                          bg-red-50 text-red-500 hover:bg-red-100 transition-colors flex-shrink-0"
-                title="Remove"
+                title={t('form.remove')}
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -225,7 +229,7 @@ export function NisbaGroup({
           className="px-2.5 py-1 text-xs font-medium rounded bg-app-surface-variant
                    hover:bg-app-accent-light text-app-text-secondary transition-colors"
         >
-          + Add Nisba
+          {t('names.addNisba')}
         </button>
 
         {!showShuhra && (
@@ -234,7 +238,7 @@ export function NisbaGroup({
             className="px-2.5 py-1 text-xs font-medium rounded bg-app-surface-variant
                      hover:bg-app-accent-light text-app-text-secondary transition-colors"
           >
-            + Add Shuhra
+            {t('names.addShuhra')}
           </button>
         )}
       </div>
@@ -246,17 +250,17 @@ export function NisbaGroup({
             dir="rtl"
             value={shuhra}
             onChange={(e) => onShuhraChange(e.target.value)}
-            placeholder="شهرة"
+            placeholder={t('names.shuhraPlaceholder')}
             className="flex-1 min-w-0 h-10 px-3 rounded-md border border-app-border-medium
                      focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
                      text-right font-arabic bg-white text-sm"
           />
-          <InfoTooltip content="Enter a shuhra, e.g. أبو زرعة" />
+          <InfoTooltip content={t('names.shuhraHelp')} />
           <button
             onClick={onToggleShuhra}
-            className="w-7 h-7 flex items-center justify-center rounded-md
+            className="w-7 h-7 flex items-center justify-center rounded
                      bg-red-50 text-red-500 hover:bg-red-100 transition-colors flex-shrink-0"
-            title="Remove shuhra"
+            title={t('names.removeShuhra')}
           >
             <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

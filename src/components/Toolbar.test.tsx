@@ -18,7 +18,6 @@ function renderToolbar(selectedTextsCount: number) {
       onSavedSearches={() => {}}
       onCollections={() => {}}
       onHelp={() => {}}
-      onBugReport={() => {}}
       onAbout={() => {}}
       onSelectTexts={onSelectTexts}
       selectedTextsCount={selectedTextsCount}

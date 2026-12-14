@@ -1,0 +1,161 @@
+{
+  "common": {
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "update": "Aggiorna",
+    "doNotShowAgain": "Non mostrare più",
+    "errorWith": "<strong>Errore:</strong> {{error}}"
+  },
+  "dataDir": {
+    "resolving": "Individuazione…",
+    "openFolder": "Apri cartella",
+    "source": {
+      "portable": "Portatile: accanto all'applicazione",
+      "user": "Cartella dati dell'utente",
+      "dev": "Cartella dati di sviluppo"
+    },
+    "freeOfTotal": "{{free}} liberi su {{total}}"
+  },
+  "download": {
+    "appTooOld": {
+      "title": "Aggiornamento dell'app necessario",
+      "message": "La versione dell'app è troppo vecchia per il corpus pubblicato. Aggiorna l'app per continuare.",
+      "primary": "Scarica aggiornamento"
+    },
+    "updateRequired": {
+      "title": "Aggiornamento del corpus necessario",
+      "message": "Il formato del corpus è cambiato, quindi questa versione dell'app non può leggere {{local}}. {{remote}} ({{size}}) usa il nuovo formato. Aggiorna il corpus per continuare a lavorare offline, oppure usa nel frattempo la modalità online.",
+      "localKnown": "il corpus {{version}}",
+      "localUnknown": "il corpus installato",
+      "remoteKnown": "La versione {{version}}",
+      "remoteUnknown": "La versione corrente",
+      "primary": "Aggiorna ora"
+    },
+    "updateAvailable": {
+      "title": "Aggiornamento del corpus disponibile",
+      "message": "Hai il corpus {{local}}. È disponibile la versione {{remote}} ({{size}}). Il corpus attuale continua a funzionare finché non lo aggiorni.",
+      "localUnknown": "(versione sconosciuta)",
+      "remoteUnknown": "(sconosciuta)",
+      "primary": "Aggiorna ora"
+    },
+    "noCorpus": {
+      "title": "Scarica il corpus",
+      "message": "Per l'uso offline il corpus deve trovarsi su questo computer ({{size}}). Scaricalo ora, oppure usa la modalità online e scaricalo più tardi dalla barra degli strumenti.",
+      "primary": "Scarica {{size}}"
+    },
+    "whatChanged": "Novità",
+    "destination": {
+      "label": "Destinazione",
+      "space": "Download di {{size}} · {{free}} liberi su {{total}}",
+      "fits": " · spazio sufficiente",
+      "checking": "Verifica della destinazione…"
+    },
+    "preflight": {
+      "notWritable": "{{path}} non è scrivibile. Sposta Kashshaf in una cartella in cui puoi scrivere, oppure correggi i permessi della cartella, quindi riavvia.",
+      "notEnoughSpace": "Spazio libero insufficiente: il download richiede {{needed}} più un margine di {{margin}}, ma sul volume di {{path}} sono liberi solo {{free}}. Libera spazio oppure sposta Kashshaf su un'unità più capiente."
+    },
+    "verifyFiles": "Verifica i file scaricati (più lento)",
+    "errors": {
+      "failed": "Download non riuscito. Riprova.",
+      "failedWith": "Download non riuscito: {{error}}"
+    },
+    "progress": {
+      "preparing": "Preparazione...",
+      "overall": "Avanzamento complessivo",
+      "verifying": "Verifica...",
+      "complete": "Completato!",
+      "cancelled": "Annullato",
+      "failed": "Non riuscito",
+      "starting": "Avvio...",
+      "timeRemaining": "Tempo rimanente stimato: {{time}}",
+      "elapsed": "{{time}} trascorsi"
+    },
+    "actions": {
+      "useOnline": "Usa la modalità online",
+      "useOnlineAfterFailure": "Usa la modalità online",
+      "later": "Più tardi",
+      "continue": "Continua",
+      "retry": "Riprova"
+    }
+  },
+  "settings": {
+    "title": "Impostazioni",
+    "autoCollapseSidebar": {
+      "label": "Comprimi automaticamente la barra laterale di ricerca a ogni ricerca",
+      "description": "A ogni ricerca la barra laterale si ripiega, lasciando tutta la larghezza ai risultati e al lettore; Ctrl+B la riapre."
+    },
+    "autoShowToc": {
+      "label": "Mostra automaticamente l'indice",
+      "description": "Aprendo un libro da un risultato compare il riquadro dell'indice, la prima volta in ogni sessione; Ctrl+T lo mostra o lo nasconde."
+    },
+    "language": {
+      "label": "Lingua"
+    },
+    "dataLocation": {
+      "label": "Posizione dei dati",
+      "notWritable": " · non scrivibile",
+      "holds": "Contiene il database e l'indice di ricerca del corpus, e settings.db (cronologia, ricerche salvate, raccolte)."
+    },
+    "onlineOnly": "Le impostazioni di ricerca valgono solo per i dati locali. Scarica il corpus per usare la modalità offline e attivarle.",
+    "exactCounts": {
+      "label": "Conteggi esatti (più lento, solo dati locali)",
+      "description_one": "Le ricerche per prossimità, di frasi e con caratteri jolly ampi di norma si fermano dopo aver verificato {{cap}} pagina corrispondente e mostrano il conteggio con un «+». Con i conteggi esatti attivi proseguono fino alla fine e riportano il totale esatto; i termini molto frequenti possono richiedere diversi secondi e più memoria.",
+      "description_many": "Le ricerche per prossimità, di frasi e con caratteri jolly ampi di norma si fermano dopo aver verificato {{cap}} pagine corrispondenti e mostrano il conteggio con un «+». Con i conteggi esatti attivi proseguono fino alla fine e riportano il totale esatto; i termini molto frequenti possono richiedere diversi secondi e più memoria.",
+      "description_other": "Le ricerche per prossimità, di frasi e con caratteri jolly ampi di norma si fermano dopo aver verificato {{cap}} pagine corrispondenti e mostrano il conteggio con un «+». Con i conteggi esatti attivi proseguono fino alla fine e riportano il totale esatto; i termini molto frequenti possono richiedere diversi secondi e più memoria."
+    },
+    "done": "Fine"
+  },
+  "deleteData": {
+    "title": "Elimina dati locali",
+    "confirm": "Eliminare i dati locali?",
+    "explanation": "Verranno eliminati il database del corpus e i file dell'indice di ricerca. Per usare di nuovo l'app offline sarà necessario riscaricare i file del database.",
+    "note": "<strong>Nota:</strong> la cronologia delle ricerche, le ricerche salvate e le impostazioni verranno conservate.",
+    "deleting": "Eliminazione...",
+    "delete": "Elimina"
+  },
+  "about": {
+    "title": "Informazioni",
+    "productName": "Kashshāf",
+    "versionDesktop": "Versione {{version}}, app desktop",
+    "versionWeb": "Versione {{version}}, app web",
+    "corpus": "Corpus {{version}}",
+    "corpusNotInstalled": "Corpus non installato"
+  },
+  "bugReport": {
+    "title": "Segnala un problema",
+    "openIssue": "Apri una issue su GitHub",
+    "accountRequired": "GitHub richiede un account.",
+    "orEmail": "Oppure scrivi a <email>{{email}}</email> con l'oggetto <subject>{{subject}}</subject>, descrivendo che cosa è successo e che cosa ti aspettavi.",
+    "includeDetails": "Includi questi dettagli",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "selectAndCopy": "Seleziona e copia",
+    "truncated": "Il link a GitHub contiene una copia abbreviata; incolla da qui il blocco completo."
+  },
+  "announcements": {
+    "title": "Annunci",
+    "type": {
+      "critical": "Critico",
+      "warning": "Avviso",
+      "info": "Informazione"
+    },
+    "required": "Obbligatorio",
+    "dontShowOnStartup": "Non mostrare all'avvio",
+    "dismiss": "Ignora"
+  },
+  "appUpdate": {
+    "titleRequired": "Aggiornamento necessario",
+    "titleAvailable": "Aggiornamento disponibile",
+    "requiredUnsupported": "È disponibile un aggiornamento obbligatorio. La versione in uso (<strong>v{{version}}</strong>) non è più supportata.",
+    "requiredPleaseUpdate": "Aggiorna alla <strong>v{{version}}</strong> per continuare a usare Kashshaf.",
+    "availableRecommended": "È disponibile una nuova versione di Kashshaf, di cui si consiglia l'installazione.",
+    "versions": "Versione in uso: <strong>v{{current}}</strong><br/>Ultima versione: <strong>v{{latest}}</strong>",
+    "whatsNew": "Novità",
+    "skip": "Salta"
+  },
+  "updateBanner": {
+    "available": "È disponibile una nuova versione del corpus",
+    "availableVersion": "È disponibile una nuova versione del corpus ({{version}})",
+    "dismiss": "Ignora"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "common": {
+    "time": {
+      "justNow": "Just now",
+      "minutesAgo_one": "{{count}}m ago",
+      "minutesAgo_other": "{{count}}m ago",
+      "hoursAgo_one": "{{count}}h ago",
+      "hoursAgo_other": "{{count}}h ago",
+      "daysAgo_one": "{{count}}d ago",
+      "daysAgo_other": "{{count}}d ago"
+    },
+    "badges": {
+      "boolean": "Boolean",
+      "proximity": "Proximity",
+      "name": "Name",
+      "wildcard": "Wildcard"
+    },
+    "textCount_one": "{{count}} text",
+    "textCount_other": "{{count}} texts",
+    "allTexts": "All texts",
+    "removeFromSaved": "Remove from saved"
+  },
+  "saved": {
+    "title": "Saved Searches",
+    "loadError": "Failed to load saved searches: {{error}}",
+    "empty": "No saved searches yet. Star searches from the history to save them here.",
+    "savedAt": "Saved {{time}}",
+    "footer": "Click to load a saved search. Saved searches are never auto-deleted."
+  },
+  "history": {
+    "title": "Search History",
+    "clearAll": "Clear All",
+    "confirmClear": "Are you sure you want to clear all search history? Saved searches will not be affected.",
+    "loadError": "Failed to load search history: {{error}}",
+    "empty": "No search history yet. Your searches will appear here automatically.",
+    "saveThis": "Save this search",
+    "footer": "Click to load a search. Star to save it permanently. History keeps the last 100 searches."
+  }
+}

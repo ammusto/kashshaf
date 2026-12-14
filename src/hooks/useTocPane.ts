@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 /**
  * Whether the contents pane is open, and how wide.
@@ -9,12 +9,27 @@ import { useCallback, useEffect, useState } from 'react';
  * app is closed. Width is kept across sessions, like the search sidebar's.
  */
 
-/** Session memory, deliberately module-level: it must outlive the reader. */
+/**
+ * Session memory, deliberately module-level: it must outlive the reader. It
+ * is also shared: every tab keeps its own reader mounted, and all of them
+ * show the one pane state, so the readers subscribe to it here.
+ */
 let openMemory: boolean | null = null;
+let widthMemory: number | null = null;
+const listeners = new Set<() => void>();
+const emit = () => listeners.forEach((l) => l());
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
 
 /** Tests need a fresh session. */
 export function resetTocPaneMemory() {
   openMemory = null;
+  widthMemory = null;
+  emit();
 }
 
 /** The contents pane: dragged between these, and this wide until it is. */
@@ -56,45 +71,53 @@ export function isTocShortcut(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKe
   return (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 't';
 }
 
+function setOpen(next: boolean) {
+  if (openMemory === next) return;
+  openMemory = next;
+  emit();
+}
+
+const toggle = () => setOpen(!(openMemory ?? false));
+const close = () => setOpen(false);
+const openedFromResult = () => {
+  // Only the session's first: after that the user's own state stands.
+  if (openMemory === null) setOpen(true);
+};
+const openExplicitly = () => setOpen(true);
+/** Open the pane from outside a reader: Open Text does, whichever tab's reader is in front. */
+export const openTocPane = openExplicitly;
+const setWidth = (w: number) => {
+  const clamped = clampTocWidth(w);
+  widthMemory = clamped;
+  try {
+    localStorage.setItem(WIDTH_KEY, String(clamped));
+  } catch {
+    /* no storage: the width lasts the session */
+  }
+  emit();
+};
+const getOpen = () => openMemory ?? false;
+const getWidth = () => (widthMemory ??= readWidth());
+
+// One shortcut listener however many readers are mounted: one each would
+// toggle the pane once per tab.
+let mountedReaders = 0;
+const onKey = (e: KeyboardEvent) => {
+  if (!isTocShortcut(e)) return;
+  e.preventDefault();
+  toggle();
+};
+
 export function useTocPane(): TocPane {
-  const [open, setOpen] = useState<boolean>(openMemory ?? false);
-  const [width, setWidthState] = useState<number>(readWidth);
-
-  const setOpenRemembered = useCallback((v: boolean | ((was: boolean) => boolean)) => {
-    setOpen((was) => {
-      const next = typeof v === 'function' ? v(was) : v;
-      openMemory = next;
-      return next;
-    });
-  }, []);
-
-  const toggle = useCallback(() => setOpenRemembered((was) => !was), [setOpenRemembered]);
-  const close = useCallback(() => setOpenRemembered(false), [setOpenRemembered]);
-  const openedFromResult = useCallback(() => {
-    // Only the session's first: after that the user's own state stands.
-    if (openMemory === null) setOpenRemembered(true);
-  }, [setOpenRemembered]);
-  const openExplicitly = useCallback(() => setOpenRemembered(true), [setOpenRemembered]);
-
-  const setWidth = useCallback((w: number) => {
-    const clamped = clampTocWidth(w);
-    setWidthState(clamped);
-    try {
-      localStorage.setItem(WIDTH_KEY, String(clamped));
-    } catch {
-      /* no storage: the width lasts the session */
-    }
-  }, []);
+  const open = useSyncExternalStore(subscribe, getOpen);
+  const width = useSyncExternalStore(subscribe, getWidth);
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (!isTocShortcut(e)) return;
-      e.preventDefault();
-      toggle();
+    if (mountedReaders++ === 0) window.addEventListener('keydown', onKey);
+    return () => {
+      if (--mountedReaders === 0) window.removeEventListener('keydown', onKey);
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [toggle]);
+  }, []);
 
   return { open, toggle, close, openedFromResult, openExplicitly, width, setWidth };
 }

@@ -26,6 +26,7 @@ import { stripPunctuation } from '@kashshaf/shared';
 import { buildCombinedRequest } from '../utils/combinedRequest';
 import { getApiBaseUrl } from '../utils/platform';
 import { noteRateLimited, retryAfterMs, waitIfThrottled } from './rateLimit';
+import i18n from '../i18n';
 import { expandDisplayPatterns } from '../utils/namePatterns';
 import type { PageBundle, PageBundleRequest, PersonsData } from './index';
 import type { Person } from '@kashshaf/shared';
@@ -85,8 +86,8 @@ async function fetchAPI<T>(
       continue;
     }
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
-      throw new Error(errorData.error || `HTTP ${response.status}`);
+      const errorData = await response.json().catch(() => ({ error: i18n.t('app:online.unknownError') }));
+      throw new Error(errorData.error || i18n.t('app:online.http', { status: response.status }));
     }
     return response.json();
   }
@@ -365,7 +366,7 @@ export class OnlineAPI implements SearchAPI {
   async getBookToc(id: number): Promise<TocNode[] | null> {
     const res = await fetch(`${API_BASE_URL}/book/${id}/toc`);
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`Table of contents: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(i18n.t('app:online.tocHttp', { status: res.status }));
     return (await res.json()) as TocNode[];
   }
 
@@ -494,7 +495,7 @@ export class OnlineAPI implements SearchAPI {
   async getBook(id: number): Promise<BookMetadata | null> {
     const res = await fetch(`${API_BASE_URL}/book/${id}`);
     if (res.status === 404) return null;
-    if (!res.ok) throw new Error(`Book ${id}: HTTP ${res.status}`);
+    if (!res.ok) throw new Error(i18n.t('app:online.bookHttp', { id, status: res.status }));
     return (await res.json()) as BookMetadata;
   }
 

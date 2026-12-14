@@ -1,12 +1,15 @@
 import { useState, useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { BookMetadata } from '../../types';
 import {
   parseCitation,
   formatCitation,
+  formatArabicCitation,
   stripCitationMarkup,
   citationWarningLabels,
   originalAuthorOf,
   type CitationStyle,
+  type CitationForm,
 } from '@kashshaf/shared';
 import { paginationNotice } from '../../utils/pagination';
 
@@ -34,7 +37,10 @@ export function CitationBlock({
   withPageRef = false,
   defaultStyle = 'chicago',
 }: CitationBlockProps) {
+  const { t } = useTranslation('results');
   const [style, setStyle] = useState<CitationStyle>(defaultStyle);
+  // From a page of the reader, the reference to that page; from a book alone, its entry in a bibliography.
+  const [form, setForm] = useState<CitationForm>(withPageRef ? 'note' : 'bibliography');
   const [copied, setCopied] = useState(false);
 
   const citation = useMemo(() => parseCitation(book.citation_json), [book.citation_json]);
@@ -47,25 +53,30 @@ export function CitationBlock({
   // just without vol/page.
   const isPaginated = book.paginated === true;
   const effectiveIncludePageRef = withPageRef && isPaginated;
-  const showPaginationWarning = withPageRef && !isPaginated;
+  const showPaginationWarning = withPageRef && !isPaginated && form === 'note';
 
   const formattedHtml = useMemo(() => {
     if (!citation) return '';
     return formatCitation(citation, style, {
+      form,
       volume,
       page,
       includePageRef: effectiveIncludePageRef,
     });
-  }, [citation, style, volume, page, effectiveIncludePageRef]);
+  }, [citation, style, form, volume, page, effectiveIncludePageRef]);
 
-  const arabicHtml = useMemo(() => (arabic ? formatCitation(arabic, style) : ''), [arabic, style]);
+  // The Arabic record follows Arabic practice whatever the English style; it has the same two forms.
+  const arabicHtml = useMemo(
+    () => (arabic ? formatArabicCitation(arabic, { form, volume, page, includePageRef: effectiveIncludePageRef }) : ''),
+    [arabic, form, volume, page, effectiveIncludePageRef]
+  );
   const warnings = useMemo(() => (citation ? citationWarningLabels(citation.warnings) : []), [citation]);
   const originalAuthor = citation ? originalAuthorOf(citation) : null;
 
   if (!citation) {
     return (
       <div className="text-sm text-app-text-tertiary italic">
-        No citation data is available for this text.
+        {t('citation.unavailable')}
       </div>
     );
   }
@@ -84,35 +95,48 @@ export function CitationBlock({
   return (
     <div className="space-y-3">
       {/* Style selector */}
-      <div className="flex items-center gap-2">
-        <span className="text-sm text-app-text-tertiary font-medium">Style:</span>
+      <div className="flex items-center gap-2 flex-wrap">
+        <span className="text-sm text-app-text-tertiary font-medium">{t('citation.style')}</span>
         <div className="flex gap-1">
           <StyleButton
-            label="Chicago"
+            label={t('citation.chicago')}
             active={style === 'chicago'}
             onClick={() => setStyle('chicago')}
           />
           <StyleButton
-            label="MLA"
+            label={t('citation.mla')}
             active={style === 'mla'}
             onClick={() => setStyle('mla')}
           />
         </div>
+        {/* Which form: the entry for the list at the end, or the reference at the point of use.
+            MLA cites in the text, not in footnotes, so its two are named differently. */}
+        <div className="flex gap-1 ms-2">
+          <StyleButton
+            label={style === 'mla' ? t('citation.worksCited') : t('citation.bibliography')}
+            active={form === 'bibliography'}
+            onClick={() => setForm('bibliography')}
+          />
+          <StyleButton
+            label={style === 'mla' ? t('citation.inText') : t('citation.footnote')}
+            active={form === 'note'}
+            onClick={() => setForm('note')}
+          />
+        </div>
         <button
           onClick={handleCopy}
-          className="ml-auto px-3 py-1 text-xs font-medium rounded
+          className="ms-auto px-3 py-1 text-xs font-medium rounded
                      border border-app-border-light text-app-text-secondary
                      hover:bg-app-surface-variant transition-colors"
         >
-          {copied ? 'Copied' : 'Copy'}
+          {copied ? t('citation.copied') : t('citation.copy')}
         </button>
       </div>
 
       {/* Pagination warning when relevant */}
       {showPaginationWarning && (
         <div className="px-3 py-2 rounded-lg bg-yellow-50 border border-yellow-200 text-sm text-yellow-800">
-          {paginationNotice(false, book.pagination_basis)} Volume and page number have
-          been omitted from the citation.
+          {paginationNotice(false, book.pagination_basis)} {t('citation.pageRefOmitted')}
         </div>
       )}
 
@@ -127,7 +151,7 @@ export function CitationBlock({
       {/* A commentary, an abridgement or a translation: whose work it is built on */}
       {originalAuthor && (
         <div className="text-sm text-app-text-secondary" dir="auto">
-          On a work by {originalAuthor}.
+          {t('citation.onWorkBy', { author: originalAuthor })}
         </div>
       )}
 
@@ -143,7 +167,7 @@ export function CitationBlock({
 
       {/* The corpus's notes on this record: a sentence for each term, never the term */}
       {warnings.length > 0 && (
-        <ul className="text-xs text-app-text-tertiary list-disc pl-5 space-y-0.5">
+        <ul className="text-xs text-app-text-tertiary list-disc ps-5 space-y-0.5">
           {warnings.map((w) => (
             <li key={w}>{w}</li>
           ))}
@@ -167,8 +191,8 @@ function StyleButton({
       onClick={onClick}
       className={`px-3 py-1 text-xs font-medium rounded border transition-colors
         ${active
-          ? 'bg-app-accent text-white border-app-accent'
-          : 'border-app-border-light text-app-text-secondary hover:bg-app-surface-variant'
+          ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+          : 'border-app-border-light text-app-text-secondary hover:bg-app-row-hover'
         }`}
     >
       {label}

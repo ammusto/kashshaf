@@ -1,0 +1,106 @@
+{
+  "startup": {
+    "loading": "Cargando...",
+    "checkingCorpus": "Comprobando los datos del corpus...",
+    "statusCheckFailed": "No se pudo comprobar el estado: {{error}}"
+  },
+  "reader": {
+    "boundaryName": "El lector"
+  },
+  "variants": {
+    "unavailable": "Las variantes solo están disponibles en búsquedas de un único lema o raíz."
+  },
+  "notices": {
+    "noPagesToOpen": "Este texto no tiene páginas que abrir.",
+    "alreadyInSelection": "Este texto ya está en la selección. Se busca en {{total}} textos.",
+    "addedToSelection": "Añadido a la selección. Se busca en {{total}} textos.",
+    "selectionCleared": "Selección borrada. Se busca solo en este texto."
+  },
+  "toolbar": {
+    "menu": "Menú",
+    "browseTexts": "Explorar textos",
+    "history": "Historial",
+    "saved": "Guardadas",
+    "collections": "Colecciones",
+    "help": "Ayuda",
+    "bugReport": "¿Error?",
+    "bugReportTitle": "Informar de un problema",
+    "about": "Acerca de",
+    "settings": "Configuración",
+    "selectTexts": "Seleccionar textos",
+    "searching": "Buscando en:",
+    "textsCount": "{{total}} textos",
+    "allTexts": "Todos los textos",
+    "saveAsCollection": "Guardar como colección",
+    "onlineMode": "Modo en línea",
+    "onlineModeTitle": "Se está usando el modo en línea. Clic para descargar el corpus y trabajar sin conexión.",
+    "webBadge": "Web v{{version}}",
+    "upToDate": {
+      "title": "Actualizado",
+      "message": "Esta es la última versión de Kashshaf.",
+      "messageWithVersion": "Esta es la última versión de Kashshaf (v{{version}}).",
+      "ok": "Aceptar"
+    },
+    "language": "Idioma",
+    "nativeMenu": {
+      "settings": "Configuración",
+      "checkForUpdates": "Buscar actualizaciones",
+      "deleteLocalData": "Eliminar los datos locales",
+      "about": "Acerca de",
+      "quit": "Salir"
+    }
+  },
+  "sidebar": {
+    "open": "Abrir la barra lateral (Ctrl+B)",
+    "collapse": "Contraer la barra lateral (Ctrl+B)",
+    "terms": "Términos",
+    "names": "Nombres",
+    "boolean": "Booleana",
+    "proximity": "Proximidad"
+  },
+  "metadataTooltip": {
+    "title": "Título",
+    "author": "Autor",
+    "death": "Muerte",
+    "corpus": "Corpus"
+  },
+  "books": {
+    "loadFailed": "No se pudieron cargar los libros: {{error}}"
+  },
+  "tabs": {
+    "defaultLabel": "Búsqueda",
+    "nameSearch": "Búsqueda de nombres"
+  },
+  "searchErrors": {
+    "searchFailed": "La búsqueda falló: {{error}}",
+    "proximityFailed": "La búsqueda por proximidad falló: {{error}}",
+    "nameFailed": "La búsqueda de nombres falló: {{error}}",
+    "loadMoreFailed": "No se pudieron cargar más resultados: {{error}}"
+  },
+  "online": {
+    "unknownError": "Error desconocido",
+    "http": "HTTP {{status}}",
+    "tocHttp": "Índice de contenidos: HTTP {{status}}",
+    "bookHttp": "Libro {{id}}: HTTP {{status}}"
+  },
+  "pagination": {
+    "notPrintPages": "Los números de página no son los de una edición impresa",
+    "notice": "Los números de página no son los de una edición impresa.",
+    "noticeWithReason": "Los números de página no son los de una edición impresa: {{reason}}.",
+    "reasons": {
+      "notPrintMatched": "la fuente indica que su numeración no sigue la del impreso",
+      "machineCut": "Kashshāf dividió el texto en páginas",
+      "autoNumbered": "la fuente numeró las páginas automáticamente"
+    },
+    "basis": {
+      "printMatched": "Sigue la edición impresa",
+      "notPrintMatched": "No sigue la edición impresa",
+      "machineCut": "Dividido en páginas por Kashshāf",
+      "autoNumbered": "Numerado automáticamente por la fuente",
+      "unknown": "Sin datos"
+    }
+  },
+  "export": {
+    "excelWorkbook": "Libro de Excel"
+  }
+}

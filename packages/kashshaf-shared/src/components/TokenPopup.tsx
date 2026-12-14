@@ -1,22 +1,11 @@
 import { useRef, useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Token } from '../types/corpus';
-
-/** The share below which a tied reading is not counted likely (the engine's `LIKELY_SHARE`). */
-export const LIKELY_SHARE = 0.05;
-
-/** A tied reading's share in words. */
-export function readingLikelihood(share: number): string {
-  if (share >= 1) return 'as common';
-  if (share >= LIKELY_SHARE) return 'likely';
-  return 'rare';
-}
 
 export interface TokenPopupProps {
   token: Token;
   position: { x: number; y: number };
   onClose: () => void;
-  /** List the tagger's other readings ("Also read as"). Default true. */
-  showAlts?: boolean;
 }
 
 function InfoRow({
@@ -55,7 +44,8 @@ function InfoRow({
   );
 }
 
-export function TokenPopup({ token, position, onClose, showAlts = true }: TokenPopupProps) {
+export function TokenPopup({ token, position, onClose }: TokenPopupProps) {
+  const { t } = useTranslation('shared');
   const popupRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -111,7 +101,7 @@ export function TokenPopup({ token, position, onClose, showAlts = true }: TokenP
       <div className="p-4">
         <div className="flex items-center justify-between mb-2">
           <h3 className="text-sm font-semibold text-app-text-primary">
-            Token Information
+            {t('tokenPopup.title')}
           </h3>
           <button
             onClick={onClose}
@@ -124,32 +114,12 @@ export function TokenPopup({ token, position, onClose, showAlts = true }: TokenP
 
         <div className="h-px bg-app-border-light" />
 
-        <InfoRow label="Surface" value={token.surface} rtl tall />
-        <InfoRow label="Lemma" value={token.lemma} rtl tall />
-        <InfoRow label="Root" value={token.root} rtl tall />
-        <InfoRow label="POS" value={token.pos} rtl />
-        <InfoRow label="Features" value={token.features.join(', ')} small rtl />
-        <InfoRow label="Clitics" value={token.clitics.map(c => c.display).join(', ')} rtl />
-
-        {showAlts && token.alts && token.alts.length > 0 && (
-          <div className="mt-2 pt-2 border-t border-app-border-light" data-testid="token-alts">
-            <div
-              className="text-xs text-app-text-secondary mb-1"
-              title="Readings the tagger could not tell from the one stored above. Likely: the corpus has that lemma at least one time for every twenty of the stored one."
-            >
-              Also read as:
-            </div>
-            <ul className="space-y-0.5 max-h-32 overflow-y-auto">
-              {token.alts.map((alt, i) => (
-                <li key={i} className="flex items-baseline gap-2 text-sm">
-                  <span dir="rtl" className="font-arabic text-app-text-primary">{alt.lemma}</span>
-                  {alt.root && <span dir="rtl" className="font-arabic text-app-text-secondary">{alt.root}</span>}
-                  <span className="ml-auto text-[11px] text-app-text-tertiary">{readingLikelihood(alt.share)}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <InfoRow label={t('tokenPopup.surface')} value={token.surface} rtl tall />
+        <InfoRow label={t('tokenPopup.lemma')} value={token.lemma} rtl tall />
+        <InfoRow label={t('tokenPopup.root')} value={token.root} rtl tall />
+        <InfoRow label={t('tokenPopup.pos')} value={token.pos} rtl />
+        <InfoRow label={t('tokenPopup.features')} value={token.features.join(', ')} small rtl />
+        <InfoRow label={t('tokenPopup.clitics')} value={token.clitics.map(c => c.display).join(', ')} rtl />
       </div>
     </div>
   );

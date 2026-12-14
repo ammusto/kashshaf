@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
+import { useTranslation } from 'react-i18next';
 import type { BookMetadata } from '../../types';
 import type { Collection } from '../../types/collections';
 import { useBooks } from '../../contexts/BooksContext';
@@ -62,6 +63,7 @@ export function TextSelectionModal({
   onSaveCollection,
   onUpdateCollection,
 }: TextSelectionModalProps) {
+  const { t } = useTranslation('catalog');
   // Get cached books from context - no loading needed!
   const { books: allBooks, genres, authorsMap, authorEntries, genresMap, loading } = useBooks();
 
@@ -281,13 +283,15 @@ export function TextSelectionModal({
   const headerTitle = useMemo(() => {
     switch (mode) {
       case 'create-collection':
-        return 'Create Collection';
+        return t('textSelection.header.createCollection');
       case 'edit-collection':
-        return editingCollection ? `Edit: ${editingCollection.name}` : 'Edit Collection';
+        return editingCollection
+          ? t('textSelection.header.editNamed', { name: editingCollection.name })
+          : t('textSelection.header.editCollection');
       default:
-        return 'Select Texts';
+        return t('textSelection.header.select');
     }
-  }, [mode, editingCollection]);
+  }, [mode, editingCollection, t]);
 
   // Filter selected books by search term
   const selectedBooks = useMemo(() => {
@@ -346,25 +350,25 @@ export function TextSelectionModal({
           <div className="flex gap-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'all'
-                ? 'bg-app-accent text-white shadow-sm'
-                : 'text-app-text-secondary hover:bg-app-accent-light'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+                : 'text-app-text-secondary hover:bg-app-row-hover'
             }`}
           >
-            All Texts ({filteredBooks.length.toLocaleString()})
+            {t('textSelection.tabs.all', { formatted: filteredBooks.length.toLocaleString() })}
           </button>
           {/* Only once something is selected: an empty tab has nothing to show. */}
           {selectedBookIds.size > 0 && (
           <button
             onClick={() => setActiveTab('selected')}
-            className={`px-5 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'selected'
-                ? 'bg-app-accent text-white shadow-sm'
-                : 'text-app-text-secondary hover:bg-app-accent-light'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+                : 'text-app-text-secondary hover:bg-app-row-hover'
             }`}
           >
-            Selected Texts ({selectedBookIds.size})
+            {t('textSelection.tabs.selected', { n: selectedBookIds.size })}
           </button>
           )}
           </div>
@@ -376,21 +380,21 @@ export function TextSelectionModal({
             <>
               <button
                 onClick={onSaveCollection}
-                className="px-4 py-2 rounded-lg text-sm font-medium bg-green-600 text-white hover:bg-green-700 transition-colors flex items-center gap-2"
+                className="px-4 py-2 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors flex items-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                     d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                 </svg>
-                Save Collection
+                {t('textSelection.saveCollection')}
               </button>
             </>
           )}
 
           <button
             onClick={cancel}
-            aria-label="Close"
-            className="w-9 h-9 bg-app-surface-variant rounded-lg hover:bg-red-50 hover:text-red-600
+            aria-label={t('common.close')}
+            className="w-9 h-9 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
                      flex items-center justify-center text-app-text-secondary text-lg transition-colors"
           >
             ×
@@ -405,11 +409,11 @@ export function TextSelectionModal({
               {/* Date Range */}
               <div className="flex items-center gap-1.5">
                 <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
-                  Death:
+                  {t('common.filters.death')}
                 </label>
                 <input
                   type="number"
-                  placeholder="From"
+                  placeholder={t('common.filters.from')}
                   value={deathAhMin}
                   onChange={(e) => setDeathAhMin(e.target.value)}
                   className="w-20 h-8 px-2 text-xs rounded border border-app-border-medium
@@ -418,7 +422,7 @@ export function TextSelectionModal({
                 <span className="text-app-text-tertiary text-xs">-</span>
                 <input
                   type="number"
-                  placeholder="To"
+                  placeholder={t('common.filters.to')}
                   value={deathAhMax}
                   onChange={(e) => setDeathAhMax(e.target.value)}
                   className="w-20 h-8 px-2 text-xs rounded border border-app-border-medium
@@ -429,7 +433,7 @@ export function TextSelectionModal({
               {/* Genre Multi-Select Dropdown */}
               <div className="flex items-center gap-1.5 relative" ref={genreDropdownRef}>
                 <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
-                  Genre:
+                  {t('common.filters.genre')}
                 </label>
                 <button
                   onClick={() => setGenreDropdownOpen(!genreDropdownOpen)}
@@ -438,17 +442,17 @@ export function TextSelectionModal({
                 >
                   <span className="truncate">
                     {selectedGenreIds.size === 0
-                      ? 'All'
+                      ? t('textSelection.filters.all')
                       : selectedGenreIds.size === 1
-                        ? genresMap.get(Array.from(selectedGenreIds)[0]) ?? 'Unknown'
-                        : `${selectedGenreIds.size} selected`}
+                        ? genresMap.get(Array.from(selectedGenreIds)[0]) ?? t('common.unknown')
+                        : t('common.filters.selectedCount', { n: selectedGenreIds.size })}
                   </span>
                   <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                   </svg>
                 </button>
                 {genreDropdownOpen && (
-                  <div className="absolute top-full left-0 mt-1 bg-white border border-app-border-medium rounded shadow-lg z-20 min-w-[180px] max-h-[300px] overflow-auto">
+                  <div className="absolute top-full start-0 mt-1 bg-white border border-app-border-medium rounded shadow-lg z-20 min-w-[180px] max-h-[300px] overflow-auto">
                     {genres.map(([genreId, genreName]) => (
                       <label
                         key={genreId}
@@ -472,7 +476,7 @@ export function TextSelectionModal({
               {collections.length > 0 && (
                 <div className="flex items-center gap-1.5 relative" ref={collectionDropdownRef}>
                   <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
-                    Collection:
+                    {t('textSelection.filters.collection')}
                   </label>
                   <button
                     onClick={() => setCollectionDropdownOpen(!collectionDropdownOpen)}
@@ -481,17 +485,17 @@ export function TextSelectionModal({
                   >
                     <span className="truncate">
                       {selectedCollectionIds.size === 0
-                        ? 'All'
+                        ? t('textSelection.filters.all')
                         : selectedCollectionIds.size === 1
-                          ? collections.find(c => c.id === Array.from(selectedCollectionIds)[0])?.name ?? 'Unknown'
-                          : `${selectedCollectionIds.size} selected`}
+                          ? collections.find(c => c.id === Array.from(selectedCollectionIds)[0])?.name ?? t('common.unknown')
+                          : t('common.filters.selectedCount', { n: selectedCollectionIds.size })}
                     </span>
                     <svg className="w-3 h-3 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                     </svg>
                   </button>
                   {collectionDropdownOpen && (
-                    <div className="absolute top-full left-0 mt-1 bg-white border border-app-border-medium rounded shadow-lg z-20 min-w-[200px] max-h-[300px] overflow-auto">
+                    <div className="absolute top-full start-0 mt-1 bg-white border border-app-border-medium rounded shadow-lg z-20 min-w-[200px] max-h-[300px] overflow-auto">
                       {collections.map((collection) => (
                         <label
                           key={collection.id}
@@ -517,12 +521,12 @@ export function TextSelectionModal({
               {/* Search (Title/Author) */}
               <div className="flex-1 flex items-center gap-1.5">
                 <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
-                  Search:
+                  {t('common.filters.search')}
                 </label>
                 <input
                   type="text"
                   dir="rtl"
-                  placeholder="Title or author"
+                  placeholder={t('common.filters.titleOrAuthor')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="flex-1 h-8 px-3 text-lg rounded border border-app-border-medium
@@ -537,7 +541,7 @@ export function TextSelectionModal({
                   className="h-8 px-3 text-xs font-medium rounded bg-gray-100 text-gray-600
                            hover:bg-gray-200 transition-colors whitespace-nowrap"
                 >
-                  Clear Filters
+                  {t('common.filters.clear')}
                 </button>
               )}
             </div>
@@ -547,9 +551,9 @@ export function TextSelectionModal({
               <button
                 onClick={selectAllShowing}
                 className="px-3 py-1.5 text-xs font-medium rounded bg-app-accent-light text-app-accent
-                         hover:bg-app-accent hover:text-white transition-colors"
+                         hover:bg-app-surface-variant transition-colors"
               >
-                Select Showing ({filteredBooks.length})
+                {t('textSelection.actions.selectShowing', { n: filteredBooks.length })}
               </button>
               {selectedBookIds.size > 0 && (
                 <button
@@ -557,12 +561,12 @@ export function TextSelectionModal({
                   className="px-3 py-1.5 text-xs font-medium rounded bg-red-50 text-red-600
                            hover:bg-red-100 transition-colors"
                 >
-                  Clear All Selected
+                  {t('textSelection.actions.clearAllSelected')}
                 </button>
               )}
               <div className="flex-1" />
               <span className="text-xs text-app-text-tertiary">
-                {selectedBookIds.size} selected
+                {t('common.filters.selectedCount', { n: selectedBookIds.size })}
               </span>
             </div>
 
@@ -577,7 +581,7 @@ export function TextSelectionModal({
                 </div>
               ) : filteredBooks.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 text-app-text-tertiary">
-                  No books match filters
+                  {t('textSelection.empty.noFilterMatches')}
                 </div>
               ) : (
                 <>
@@ -625,12 +629,12 @@ export function TextSelectionModal({
             <div className="px-8 py-3 border-b border-app-border-light flex gap-3 items-center">
               <div className="flex-1 flex items-center gap-1.5">
                 <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
-                  Search:
+                  {t('common.filters.search')}
                 </label>
                 <input
                   type="text"
                   dir="rtl"
-                  placeholder="Filter selected texts"
+                  placeholder={t('textSelection.filterSelectedPlaceholder')}
                   value={selectedSearch}
                   onChange={(e) => setSelectedSearch(e.target.value)}
                   className="flex-1 h-8 px-3 text-lg rounded border border-app-border-medium
@@ -643,7 +647,7 @@ export function TextSelectionModal({
                   className="px-3 py-1.5 text-xs font-medium rounded bg-red-50 text-red-600
                            hover:bg-red-100 transition-colors"
                 >
-                  Clear All
+                  {t('textSelection.actions.clearAll')}
                 </button>
               )}
             </div>
@@ -656,8 +660,8 @@ export function TextSelectionModal({
               {filteredSelectedBooks.length === 0 ? (
                 <div className="flex flex-col items-center justify-center h-40 text-app-text-tertiary">
                   {selectedBookIds.size === 0
-                    ? 'No texts selected'
-                    : 'No matches found'}
+                    ? t('textSelection.empty.noneSelected')
+                    : t('textSelection.empty.noMatches')}
                 </div>
               ) : (
                 <>
@@ -707,20 +711,23 @@ export function TextSelectionModal({
             data-testid="selection-bar"
           >
             <span className="text-sm font-medium text-app-text-primary tabular-nums" aria-live="polite">
-              {selectedBookIds.size === 1 ? '1 text selected' : `${selectedBookIds.size.toLocaleString()} texts selected`}
+              {t('textSelection.footer.selected', {
+                count: selectedBookIds.size,
+                formatted: selectedBookIds.size.toLocaleString(),
+              })}
             </span>
             <div className="flex-1" />
             <button
               onClick={cancel}
-              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-app-surface-variant rounded-lg transition-colors"
+              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-app-surface-variant rounded-md transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             <button
               onClick={onClose}
-              className="px-4 py-2 text-sm font-medium bg-app-accent text-white rounded-lg hover:bg-app-accent-dark transition-colors"
+              className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors"
             >
-              Confirm
+              {t('textSelection.footer.confirm')}
             </button>
           </div>
         )}
@@ -730,29 +737,29 @@ export function TextSelectionModal({
           <div className="px-8 py-4 border-t border-app-border-light flex items-center justify-end gap-3 bg-app-surface-variant">
             <button
               onClick={cancel}
-              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-white rounded-lg transition-colors"
+              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-white rounded-md transition-colors"
             >
-              Cancel
+              {t('common.cancel')}
             </button>
             {mode === 'create-collection' && onSaveCollection && (
               <button
                 onClick={onSaveCollection}
                 disabled={selectedBookIds.size === 0}
-                className="px-4 py-2 text-sm font-medium bg-app-accent text-white rounded-lg hover:bg-app-accent-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
               >
-                Save Collection
+                {t('textSelection.saveCollection')}
               </button>
             )}
             {mode === 'edit-collection' && (
               <button
                 onClick={handleUpdateCollection}
                 disabled={!hasChanges || updating}
-                className="px-4 py-2 text-sm font-medium bg-app-accent text-white rounded-lg hover:bg-app-accent-dark transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {updating && (
-                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-app-text-primary"></div>
                 )}
-                Update Collection
+                {t('textSelection.footer.updateCollection')}
               </button>
             )}
           </div>
@@ -774,6 +781,7 @@ function SelectTableHeader({
   sortDir: SortDir;
   onSort: (key: SortKey) => void;
 }) {
+  const { t } = useTranslation('catalog');
   return (
     <div
       className="sticky top-0 z-10 bg-app-surface border-b border-app-border-light
@@ -784,13 +792,13 @@ function SelectTableHeader({
       <div className="w-4 flex-shrink-0" />
       <div className="flex-1 flex items-center" dir="rtl">
         <SelectHeaderCell width={50} sortKey="title" activeSort={sortKey} sortDir={sortDir} onSort={onSort}>
-          Title
+          {t('common.columns.title')}
         </SelectHeaderCell>
         <SelectHeaderCell width={35} sortKey="author" activeSort={sortKey} sortDir={sortDir} onSort={onSort}>
-          Author
+          {t('common.columns.author')}
         </SelectHeaderCell>
         <SelectHeaderCell width={15} sortKey="death" activeSort={sortKey} sortDir={sortDir} onSort={onSort}>
-          Death
+          {t('common.columns.death')}
         </SelectHeaderCell>
       </div>
     </div>
@@ -843,6 +851,7 @@ function BookRow({
   onToggle: () => void;
   authorsMap: Map<number, string>;
 }) {
+  const { t } = useTranslation('catalog');
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
   const death = formatYear(book.death_ah, book.death_uncertain, '—');
 
@@ -850,9 +859,9 @@ function BookRow({
     <div
       onClick={onToggle}
       className={`h-[48px] px-6 flex items-center gap-3 cursor-pointer border-b border-app-border-light
-               transition-colors ${isSelected ? 'bg-app-accent-light' : 'hover:bg-app-surface-variant'}`}
+               transition-colors ${isSelected ? 'bg-app-surface-variant' : 'hover:bg-app-row-hover'}`}
     >
-      {/* Checkbox stays on the left (parent is LTR) */}
+      {/* Checkbox at the start of the row: left, or right in an RTL interface */}
       <div
         className={`w-4 h-4 rounded border-2 flex items-center justify-center flex-shrink-0 transition-colors ${
           isSelected
@@ -873,7 +882,7 @@ function BookRow({
           {book.title}
         </SelectCell>
         <SelectCell width={35} arabic muted>
-          {authorName || 'Unknown'}
+          {authorName || t('common.unknown')}
         </SelectCell>
         <SelectCell width={15}>{death}</SelectCell>
       </div>

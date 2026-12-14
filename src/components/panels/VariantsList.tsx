@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import type { VariantsResponse } from '../../api';
 
 interface VariantsListProps {
@@ -11,12 +12,12 @@ interface VariantsListProps {
  * Clicking re-runs the search as a surface phrase for that exact tuple.
  */
 export function VariantsList({ data, onVariantClick }: VariantsListProps) {
+  const { t } = useTranslation('results');
   if (data.variants.length === 0) {
     return (
       <div className="flex-1 flex flex-col items-center justify-center">
         <span className="text-xs text-app-text-tertiary">
-          No variants matched. The query may not produce a phrase that exists in
-          the corpus.
+          {t('variants.none')}
         </span>
       </div>
     );
@@ -26,11 +27,14 @@ export function VariantsList({ data, onVariantClick }: VariantsListProps) {
     <div className="flex-1 flex flex-col overflow-hidden">
       {data.was_sampled && (
         <div className="px-6 py-2 bg-yellow-50 border-b border-yellow-200 text-xs text-yellow-800">
-          Sampled {data.scanned_hits.toLocaleString()} of{' '}
-          {data.total_hits.toLocaleString()} matching pages. Counts are estimates.
+          {t('variants.sampled', {
+            count: data.total_hits,
+            scanned: data.scanned_hits.toLocaleString(),
+            total: data.total_hits.toLocaleString(),
+          })}
         </div>
       )}
-      <ul className="flex-1 overflow-auto divide-y divide-app-border-light">
+      <ul className="flex-1 overflow-auto scrollbar-wide divide-y divide-app-border-light">
         {data.variants.map((v, i) => (
           <li key={i}>
             <button

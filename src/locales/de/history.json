@@ -1,0 +1,39 @@
+{
+  "common": {
+    "time": {
+      "justNow": "Gerade eben",
+      "minutesAgo_one": "vor {{count}} Min.",
+      "minutesAgo_other": "vor {{count}} Min.",
+      "hoursAgo_one": "vor {{count}} Std.",
+      "hoursAgo_other": "vor {{count}} Std.",
+      "daysAgo_one": "vor {{count}} Tag",
+      "daysAgo_other": "vor {{count}} Tagen"
+    },
+    "badges": {
+      "boolean": "Boolesch",
+      "proximity": "Abstand",
+      "name": "Name",
+      "wildcard": "Platzhalter"
+    },
+    "textCount_one": "{{count}} Text",
+    "textCount_other": "{{count}} Texte",
+    "allTexts": "Alle Texte",
+    "removeFromSaved": "Aus den gespeicherten Suchen entfernen"
+  },
+  "saved": {
+    "title": "Gespeicherte Suchen",
+    "loadError": "Gespeicherte Suchen konnten nicht geladen werden: {{error}}",
+    "empty": "Noch keine gespeicherten Suchen. Suchen im Verlauf mit dem Stern markieren, um sie hier zu speichern.",
+    "savedAt": "Gespeichert {{time}}",
+    "footer": "Klicken, um eine gespeicherte Suche zu laden. Gespeicherte Suchen werden nie automatisch gelöscht."
+  },
+  "history": {
+    "title": "Suchverlauf",
+    "clearAll": "Alle löschen",
+    "confirmClear": "Soll der gesamte Suchverlauf wirklich gelöscht werden? Gespeicherte Suchen bleiben erhalten.",
+    "loadError": "Suchverlauf konnte nicht geladen werden: {{error}}",
+    "empty": "Noch kein Suchverlauf. Ihre Suchen erscheinen hier automatisch.",
+    "saveThis": "Diese Suche speichern",
+    "footer": "Klicken, um eine Suche zu laden. Mit dem Stern dauerhaft speichern. Der Verlauf enthält die letzten 100 Suchen."
+  }
+}

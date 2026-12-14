@@ -1,4 +1,5 @@
 import { useCallback } from 'react';
+import i18n from '../i18n';
 import type { SearchFilters, SearchResults, SearchResult } from '../types';
 import type { SearchContext, AppSearchMode, CombinedSearchQuery, ProximitySearchQuery } from '../types/search';
 import { describeProximityQuery, proximityChainLabel } from '../utils/proximityQuery';
@@ -31,7 +32,7 @@ export interface UseSearchReturn {
 function generateQueryLabel(query: CombinedSearchQuery): string {
   const andTerm = query.andInputs?.[0]?.query;
   const orTerm = query.orInputs?.[0]?.query;
-  return andTerm || orTerm || 'Search';
+  return andTerm || orTerm || i18n.t('app:tabs.defaultLabel');
 }
 
 function generateFullQuery(query: CombinedSearchQuery): string {
@@ -63,9 +64,14 @@ function generateBooleanDisplayLabel(query: CombinedSearchQuery): string {
   return 'Search';
 }
 
-function generateNameDisplayLabel(forms: NameFormData[]): string {
+/**
+ * The label of a name search. `fallback` is what an empty form is called: the
+ * tab's label is shown in the interface language, but the history entry is
+ * stored, so it keeps the English one.
+ */
+function generateNameDisplayLabel(forms: NameFormData[], fallback = 'Name Search'): string {
   const firstForm = forms[0];
-  if (!firstForm) return 'Name Search';
+  if (!firstForm) return fallback;
 
   const parts: string[] = [];
 
@@ -83,7 +89,7 @@ function generateNameDisplayLabel(forms: NameFormData[]): string {
     parts.push(firstNisba.trim());
   }
 
-  const fullLabel = parts.join(' ') || 'Name Search';
+  const fullLabel = parts.join(' ') || fallback;
 
   if (fullLabel.length > 40) {
     return fullLabel.slice(0, 37) + '...';
@@ -192,7 +198,7 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
       const displayLabel = generateBooleanDisplayLabel(combined);
       addSearchToHistory('boolean', { type: 'boolean', andInputs: combined.andInputs, orInputs: combined.orInputs }, displayLabel);
     } catch (err) {
-      updateTab(tabId, { errorMessage: `Search failed: ${err}`, loading: false });
+      updateTab(tabId, { errorMessage: i18n.t('app:searchErrors.searchFailed', { error: String(err) }), loading: false });
       console.error('Search failed:', err);
     }
   }, [createTab, updateTab, getFilters, addSearchToHistory, loadResultIntoTab, api, scheduleStatusPolls]);
@@ -227,7 +233,7 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
         pageTerms: query.pageTerms,
       }, fullQuery);
     } catch (err) {
-      updateTab(tabId, { errorMessage: `Proximity search failed: ${err}`, loading: false });
+      updateTab(tabId, { errorMessage: i18n.t('app:searchErrors.proximityFailed', { error: String(err) }), loading: false });
       console.error('Proximity search failed:', err);
     }
   }, [createTab, updateTab, getFilters, addSearchToHistory, loadResultIntoTab, api, scheduleStatusPolls]);
@@ -239,7 +245,7 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
     // highlights on a page, and a request for a page's highlights stays short.
     const displayPatterns = nameFormData.map(form => generateDisplayPatterns(form));
 
-    const label = generateNameDisplayLabel(nameFormData);
+    const label = generateNameDisplayLabel(nameFormData, i18n.t('app:tabs.nameSearch'));
     const fullQuery = displayPatterns.map(patterns => patterns.join(' | ')).join(' ; ');
 
     const searchContext: SearchContext = {
@@ -267,7 +273,7 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
         forms: nameFormData
       }, displayLabel);
     } catch (err) {
-      updateTab(tabId, { errorMessage: `Name search failed: ${err}`, loading: false });
+      updateTab(tabId, { errorMessage: i18n.t('app:searchErrors.nameFailed', { error: String(err) }), loading: false });
       console.error('Name search failed:', err);
     }
 
@@ -321,7 +327,7 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
       scheduleStatusPolls(activeTab.id, moreResults);
     } catch (err) {
       updateTab(activeTab.id, {
-        errorMessage: `Failed to load more results: ${err}`,
+        errorMessage: i18n.t('app:searchErrors.loadMoreFailed', { error: String(err) }),
         loadingMore: false,
       });
       console.error('Failed to load more:', err);

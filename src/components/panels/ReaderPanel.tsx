@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { perfMark, perfMeasure } from '../../utils/perf';
 import type { HighlightRequest } from '../../utils/highlightRequest';
 import type { PageEntry, Token, TocNode } from '../../types';
@@ -10,7 +11,7 @@ import { CitationBlock } from '../shared/CitationBlock';
 import { BookDetailView } from '../modals/MetadataBrowser';
 import { usePageStack, type PageAnchor } from '../../hooks/usePageStack';
 import type { ClickedMatches } from '../../types/search';
-import { ContinuousReader, pageLabel, type ContinuousReaderHandle } from '../reader/ContinuousReader';
+import { ContinuousReader, pageLabel, positionsInPart, shownPage, shownPart, type ContinuousReaderHandle } from '../reader/ContinuousReader';
 import { ReaderTocPane } from '../reader/ReaderTocPane';
 import { useBookToc } from '../../hooks/useBookToc';
 import { useTocPane, READER_MIN_WIDTH } from '../../hooks/useTocPane';
@@ -67,6 +68,7 @@ export function ReaderPanel({
   onNavigateToLabel,
   remote = false,
 }: ReaderPanelProps) {
+  const { t } = useTranslation('reader');
   const { booksMap, authorsMap, genresMap } = useBooks();
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
   const [popupPosition, setPopupPosition] = useState({ x: 0, y: 0 });
@@ -100,7 +102,12 @@ export function ReaderPanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bookId, clickedMatches?.part_index, clickedMatches?.page_id]);
   // Open Text asked for the pane: it opens regardless of the preference.
+  // Only a new request: a reader mounted later (every tab has its own) must
+  // not act on one made before it existed.
+  const seenTocRequest = useRef(tocOpenRequest);
   useEffect(() => {
+    if (tocOpenRequest === seenTocRequest.current) return;
+    seenTocRequest.current = tocOpenRequest;
     if (tocOpenRequest > 0) tocPane.openExplicitly();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tocOpenRequest]);
@@ -124,7 +131,7 @@ export function ReaderPanel({
   const book = bookId !== null ? booksMap.get(bookId) : null;
   // The citation needs the full row; fetched when the Cite modal is open.
   const bookForCite = useFullBook(showCite ? book : null);
-  const title = book?.title ?? (bookId !== null ? `Book ${bookId}` : '');
+  const title = book?.title ?? (bookId !== null ? t('panel.bookFallbackTitle', { id: bookId }) : '');
   const author = book?.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
   // Prefer the spine, which knows how many parts the book really has; fall
   // back to the metadata before it arrives. Unknown/legacy counts as
@@ -134,16 +141,25 @@ export function ReaderPanel({
     return book?.parts == null || book.parts > 1;
   }, [stack.spine, book?.parts]);
 
+  // Each page's place in its part: what a page with no printed number is
+  // called, and what Go finds it by.
+  const positions = useMemo(() => positionsInPart(stack.spine), [stack.spine]);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const activePosition = activeIndex !== null ? positions[activeIndex] : undefined;
+
   // Keep the vol:page boxes on the page in view, unless the user is typing.
+  // They show what Go takes: the printed label and number, or the part's
+  // number in the book and the page's place in the part where there is none.
   useEffect(() => {
     if (!active || navigating) return;
-    setPartLabelInput(active.part_label ?? '');
-    setPageNumberInput(active.page_number ?? '');
-  }, [active, navigating]);
+    setPartLabelInput(shownPart(active));
+    setPageNumberInput(shownPage(active, activePosition));
+  }, [active, activePosition, navigating]);
 
   const handleActivePage = useCallback(
-    (entry: PageEntry) => {
+    (entry: PageEntry, index?: number) => {
       setActive(entry);
+      setActiveIndex(index ?? null);
       onActivePage?.(entry);
     },
     [onActivePage]
@@ -160,7 +176,7 @@ export function ReaderPanel({
   // spine for each was most of what made a long book's contents slow.
   const labelByPage = useMemo(() => {
     const m = new Map<string, string>();
-    for (const e of stack.spine) m.set(`${e.part_index}:${e.page_id}`, pageLabel(e, multiPart));
+    stack.spine.forEach((e, i) => m.set(`${e.part_index}:${e.page_id}`, pageLabel(e, multiPart, positions[i])));
     return m;
   }, [stack.spine, multiPart]);
   const tocLabel = useCallback(
@@ -225,20 +241,27 @@ export function ReaderPanel({
     const partLabel = partLabelInput.trim();
     const pageNumber = pageNumberInput.trim();
     if (!pageNumber || (multiPart && !partLabel)) {
-      setToastMessage(multiPart ? 'Enter both volume and page number' : 'Enter a page number');
+      setToastMessage(multiPart ? t('panel.enterVolumeAndPage') : t('panel.enterPage'));
       return;
     }
     // With a spine the page is already known: no round trip, and it works
     // the same offline and online.
-    const index = stack.spine.findIndex(
-      (e) => e.page_number === pageNumber && (!multiPart || e.part_label === partLabel)
-    );
+    // The printed number first, and the first page that carries it. A part
+    // with no printed label is typed as its number in the book.
+    const inPart = (e: PageEntry) => !multiPart || shownPart(e) === partLabel;
+    let index = stack.spine.findIndex((e) => e.page_number === pageNumber && inPart(e));
+    // Then a page with no printed number, by its place in the part: that is
+    // what its label and these boxes show for it.
+    if (index < 0 && /^\d+$/.test(pageNumber)) {
+      const nth = Number(pageNumber);
+      index = stack.spine.findIndex((e, i) => !e.page_number && positions[i] === nth && inPart(e));
+    }
     if (index >= 0) {
       readerRef.current?.goTo(index);
       return;
     }
     if (stack.spine.length > 0) {
-      setToastMessage(`Page ${multiPart ? `${partLabel}:${pageNumber}` : pageNumber} not found in this text`);
+      setToastMessage(t('panel.pageNotFound', { label: multiPart ? `${partLabel}:${pageNumber}` : pageNumber }));
       return;
     }
     if (!onNavigateToLabel) return;
@@ -246,7 +269,7 @@ export function ReaderPanel({
     try {
       const ok = await onNavigateToLabel(partLabel, pageNumber);
       if (!ok) {
-        setToastMessage(`Page ${multiPart ? `${partLabel}:${pageNumber}` : pageNumber} not found in this text`);
+        setToastMessage(t('panel.pageNotFound', { label: multiPart ? `${partLabel}:${pageNumber}` : pageNumber }));
       }
     } finally {
       setNavigating(false);
@@ -275,31 +298,31 @@ export function ReaderPanel({
         <button
           onClick={() => setShowCite(true)}
           disabled={!book}
-          className="px-3 py-2 bg-app-surface-variant rounded-md text-xs font-medium
+          className="px-3 py-2 bg-app-surface-variant rounded text-xs font-medium
                      hover:bg-app-accent-light hover:text-app-accent transition-colors
                      border border-app-border-light flex-shrink-0
                      disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Cite
+          {t('panel.cite')}
         </button>
         {onSearchInText && (
           <button
             type="button"
             onClick={() => book && onSearchInText(book.id, book.title)}
             disabled={!book}
-            className="px-3 py-2 bg-app-surface-variant rounded-md text-xs font-medium
+            className="px-3 py-2 bg-app-surface-variant rounded text-xs font-medium
                        hover:bg-app-accent-light hover:text-app-accent transition-colors
                        border border-app-border-light flex-shrink-0
                        disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Search in Text
+            {t('panel.searchInText')}
           </button>
         )}
         <button
           type="button"
           onClick={() => book && setShowBookDetail(true)}
           disabled={!book}
-          title="View book details"
+          title={t('panel.viewBookDetails')}
           className="font-semibold text-app-text-primary flex-1 truncate font-arabic text-lg
                      text-right hover:text-app-accent transition-colors cursor-pointer
                      disabled:cursor-default disabled:hover:text-app-text-primary"
@@ -311,7 +334,7 @@ export function ReaderPanel({
             boxes already show it. */}
         {stack.spine.length > 0 && active && (
           <span className="sr-only">
-            {pageLabel(active, multiPart)} of {stack.spine.length.toLocaleString()}
+            {t('panel.position', { label: pageLabel(active, multiPart, activePosition), total: stack.spine.length.toLocaleString() })}
           </span>
         )}
         <div className="flex items-center gap-1 flex-shrink-0">
@@ -328,7 +351,7 @@ export function ReaderPanel({
                   }
                 }}
                 disabled={navigating}
-                aria-label="Volume"
+                aria-label={t('panel.volume')}
                 className="w-12 h-7 text-sm text-app-text-primary bg-white text-center
                            border border-app-text-primary rounded focus:outline-none
                            disabled:cursor-not-allowed"
@@ -347,7 +370,7 @@ export function ReaderPanel({
               }
             }}
             disabled={navigating}
-            aria-label="Page number"
+            aria-label={t('panel.pageNumber')}
             className="w-14 h-7 text-sm text-app-text-primary bg-white text-center
                        border border-app-text-primary rounded focus:outline-none
                        disabled:cursor-not-allowed"
@@ -360,7 +383,7 @@ export function ReaderPanel({
                      border border-app-border-medium rounded
                      hover:bg-app-accent-light hover:text-app-accent transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          Go
+          {t('panel.go')}
         </button>
         {/* No Prev/Next: the column scrolls, the arrow keys and the wheel
             move it, and the page box with Go places a page. */}
@@ -368,19 +391,19 @@ export function ReaderPanel({
           type="button"
           onClick={tocPane.toggle}
           aria-pressed={tocPane.open}
-          title={tocYields && tocPane.open ? 'The contents pane is hidden while the window is too narrow (Ctrl+T)' : 'Contents (Ctrl+T)'}
-          className={`px-3 py-2 rounded-md text-xs font-medium transition-colors border flex-shrink-0
+          title={tocYields && tocPane.open ? t('panel.contentsHiddenTitle') : t('panel.contentsTitle')}
+          className={`px-3 py-2 rounded text-xs font-medium transition-colors border flex-shrink-0
                      ${tocPane.open
-                       ? 'bg-app-accent-light text-app-accent border-app-accent'
-                       : 'bg-app-surface-variant text-app-text-primary border-app-border-light hover:bg-app-accent-light hover:text-app-accent'}`}
+                       ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+                       : 'bg-app-surface-variant text-app-text-primary border-app-border-light hover:bg-app-row-hover'}`}
         >
-          Contents
+          {t('panel.contents')}
         </button>
       </div>
 
       {stack.spineError && (
         <div className="px-8 py-2 text-xs text-app-text-tertiary bg-app-surface-variant border-b border-app-border-light">
-          This corpus does not serve a page list, so the reader shows one page at a time.
+          {t('panel.noPageList')}
         </div>
       )}
 
@@ -407,22 +430,22 @@ export function ReaderPanel({
             onWidth={tocPane.setWidth}
             unavailableMessage={
               remote
-                ? 'Table of contents requires a newer server.'
-                : 'This corpus has no table of contents; it ships with corpus 4.2.0.'
+                ? t('panel.tocNeedsNewerServer')
+                : t('panel.tocNotInCorpus')
             }
           />
         )}
       </div>
 
       {selectedToken && (
-        <TokenPopup token={selectedToken} position={popupPosition} onClose={handleClosePopup} showAlts={false} />
+        <TokenPopup token={selectedToken} position={popupPosition} onClose={handleClosePopup} />
       )}
 
       {showBookDetail && book && (
         <BookDetailView
           book={book}
           onBack={() => setShowBookDetail(false)}
-          backLabel="Back to Search Results"
+          backLabel={t('panel.backToResults')}
           authorsMap={authorsMap}
           genresMap={genresMap}
         />
@@ -438,11 +461,11 @@ export function ReaderPanel({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
-              <h2 className="text-lg font-semibold text-app-text-primary">Citation</h2>
+              <h2 className="text-lg font-semibold text-app-text-primary">{t('panel.citation')}</h2>
               <button
                 onClick={() => setShowCite(false)}
-                aria-label="Close"
-                className="p-2 rounded-lg hover:bg-app-surface-variant transition-colors"
+                aria-label={t('panel.close')}
+                className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
               >
                 <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

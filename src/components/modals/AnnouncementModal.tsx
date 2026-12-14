@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Announcement } from '../../types';
 
 interface AnnouncementModalProps {
@@ -102,6 +103,7 @@ function renderBody(body: string, format: Announcement['body_format']): React.Re
 }
 
 export function AnnouncementModal({ announcement, onDismiss }: AnnouncementModalProps) {
+  const { t } = useTranslation('system');
   const [doNotShowAgain, setDoNotShowAgain] = useState(false);
 
   const typeStyles = getTypeStyles(announcement.type);
@@ -138,7 +140,7 @@ export function AnnouncementModal({ announcement, onDismiss }: AnnouncementModal
           {canDismiss && (
             <button
               onClick={handleClose}
-              className="p-2 rounded-lg hover:bg-white/50 transition-colors"
+              className="p-2 rounded-md hover:bg-white/50 transition-colors"
             >
               <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -163,7 +165,7 @@ export function AnnouncementModal({ announcement, onDismiss }: AnnouncementModal
                 onChange={(e) => setDoNotShowAgain(e.target.checked)}
                 className="w-4 h-4 rounded border-app-border-light"
               />
-              <span>Do not show again</span>
+              <span>{t('common.doNotShowAgain')}</span>
             </label>
           )}
 
@@ -172,9 +174,9 @@ export function AnnouncementModal({ announcement, onDismiss }: AnnouncementModal
             {canDismiss && (
               <button
                 onClick={handleClose}
-                className="px-4 py-2 rounded-lg text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+                className="px-4 py-2 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors"
               >
-                Close
+                {t('common.close')}
               </button>
             )}
 
@@ -182,7 +184,7 @@ export function AnnouncementModal({ announcement, onDismiss }: AnnouncementModal
             {announcement.action && (
               <button
                 onClick={handleAction}
-                className="px-4 py-2 rounded-lg bg-app-accent text-white hover:bg-app-accent-dark transition-colors"
+                className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
               >
                 {announcement.action.label}
               </button>
