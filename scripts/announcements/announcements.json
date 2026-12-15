@@ -2,6 +2,24 @@
   "schema_version": 1,
   "announcements": [
     {
+      "id": "20261214-closed-testing",
+      "title": "Kashshāf is in closed testing · كشّاف في مرحلة الاختبار",
+      "body": "Thank you for using Kashshāf.\n\nThe app is in a closed testing phase, so please expect some issues. Updates are frequent, so please keep the app up to date.\n\nIf you come across a problem or a bug, please report it with the **Bug?** button in the Help panel.\n\nTo learn more about the app, open **Help** or visit [kashshaf.com](https://www.kashshaf.com).\n\nIf you have any further comments, suggestions or questions, please let me know at [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nThis message appears each time you open Kashshāf during the testing phase.\n\n———\n\n⁧شكرًا لاستخدامكم كشّاف.⁩\n\n⁧التطبيق حاليًّا في مرحلة اختبار مغلقة، فقد تظهر بعض المشكلات. التحديثات متكرّرة، فيُرجى إبقاء التطبيق محدَّثًا.⁩\n\n⁧إذا واجهتم مشكلة أو خللًا، فيُرجى الإبلاغ عنه بزر **خلل؟** في لوحة المساعدة.⁩\n\n⁧لمعرفة المزيد عن التطبيق، افتحوا **المساعدة** أو زوروا الموقع [kashshaf.com](https://www.kashshaf.com).⁩\n\n⁧نرحّب بملاحظاتكم واقتراحاتكم وأسئلتكم على البريد [antonio@kashshaf.com](mailto:antonio@kashshaf.com).⁩\n\n⁧تظهر هذه الرسالة عند كل تشغيل لكشّاف خلال مرحلة الاختبار.⁩",
+      "body_format": "markdown",
+      "type": "info",
+      "priority": "forced",
+      "target": "all",
+      "min_app_version": null,
+      "max_app_version": null,
+      "starts_at": "2026-12-14T00:00:00Z",
+      "expires_at": null,
+      "dismissible": true,
+      "show_once": false,
+      "action": null
+    }
+  ],
+  "archived": [
+    {
       "id": "20260110-introducing-the-kashshāf-beta",
       "title": "Introducing the Kashshāf Beta!",
       "body": "I'm excited to share this resource, and I look forward to working with you and others to make it as useful as possible for researchers of the Arabic textual tradition.\n\nKashshaf provides linguistically precise search across a corpus of Arabic texts (≤1348/1930 AH/CE), with features including:\n\n• **Lemma and Root search** - Find all morphological variants of a word\n• **Proximity search** - Locate terms appearing near each other\n• **Name search** - Search for Arabic personal names with pattern generation\n• **Token overlay** - Click any word to see its morphological analysis\n\nThis is an ongoing project. If you encounter issues or have suggestions, please reach out via [GitHub](https://github.com/ammusto/kashshaf) or the feedback form.\n\nThank you for being an early user!",
@@ -17,6 +35,5 @@
       "show_once": true,
       "action": null
     }
-  ],
-  "archived": []
+  ]
 }

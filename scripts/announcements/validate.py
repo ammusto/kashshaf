@@ -6,7 +6,7 @@
 Checks: top-level schema_version (1), `announcements` and `archived` are
 lists, every entry has a unique non-empty id, title, body, body_format in
 {markdown, plain}, type in {info, warning, update, maintenance}, priority in
-{low, normal, high}, target in {all, desktop, web}, ISO-8601 starts_at,
+{normal, important, forced}, target in {all, desktop, web}, ISO-8601 starts_at,
 expires_at null or ISO-8601 and >= starts_at, min/max_app_version X.Y.Z or
 null, dismissible / show_once booleans. Exit 1 on the first problem list.
 """
@@ -20,7 +20,7 @@ VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
 ENUMS = {
     "body_format": {"markdown", "plain"},
     "type": {"info", "warning", "update", "maintenance"},
-    "priority": {"low", "normal", "high"},
+    "priority": {"normal", "important", "forced"},
     "target": {"all", "desktop", "web"},
 }
 
