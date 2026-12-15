@@ -2180,7 +2180,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2208,7 +2208,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf-api"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
  "anyhow",
  "axum",
@@ -2230,7 +2230,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf-common"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2248,7 +2248,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf-engine"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
  "anyhow",
  "lru",
@@ -2263,7 +2263,7 @@ dependencies = [
 
 [[package]]
 name = "kashshaf-mcp-server"
-version = "0.9.5"
+version = "0.9.6"
 dependencies = [
  "anyhow",
  "dirs 5.0.1",
