@@ -5,10 +5,12 @@
 
 Checks: top-level schema_version (1), `announcements` and `archived` are
 lists, every entry has a unique non-empty id, title, body, body_format in
-{markdown, plain}, type in {info, warning, update, maintenance}, priority in
+{markdown, text}, type in {info, warning, critical}, priority in
 {normal, important, forced}, target in {all, desktop, web}, ISO-8601 starts_at,
 expires_at null or ISO-8601 and >= starts_at, min/max_app_version X.Y.Z or
-null, dismissible / show_once booleans. Exit 1 on the first problem list.
+null, dismissible / show_once booleans, and `translations` (optional) an
+object of two-letter language codes to {title, body, action_label} strings.
+These are the values the app reads. Exit 1 on the first problem list.
 """
 import json
 import re
@@ -17,9 +19,10 @@ from datetime import datetime
 from pathlib import Path
 
 VERSION_RE = re.compile(r"^\d+\.\d+\.\d+$")
+LANG_RE = re.compile(r"^[a-z]{2}$")
 ENUMS = {
-    "body_format": {"markdown", "plain"},
-    "type": {"info", "warning", "update", "maintenance"},
+    "body_format": {"markdown", "text"},
+    "type": {"info", "warning", "critical"},
     "priority": {"normal", "important", "forced"},
     "target": {"all", "desktop", "web"},
 }
@@ -59,6 +62,22 @@ def check_entry(e: dict, where: str, errors: list[str]) -> None:
                 errors.append(f"{where}: expires_at {expires} is before starts_at {starts}")
         except (ValueError, TypeError):
             errors.append(f"{where}: expires_at {expires!r} is not ISO-8601 or null")
+    translations = e.get("translations")
+    if translations is not None:
+        if not isinstance(translations, dict):
+            errors.append(f"{where}: translations must be null or an object")
+        else:
+            for lang, tr in translations.items():
+                if not LANG_RE.match(lang):
+                    errors.append(f"{where}: translations key {lang!r} is not a two-letter language code")
+                if not isinstance(tr, dict) or not isinstance(tr.get("body"), str) or not tr["body"].strip():
+                    errors.append(f"{where}: translations.{lang} needs a non-empty body")
+                    continue
+                for key, v in tr.items():
+                    if key not in ("title", "body", "action_label"):
+                        errors.append(f"{where}: translations.{lang}.{key} is not a known field")
+                    elif v is not None and not (isinstance(v, str) and v.strip()):
+                        errors.append(f"{where}: translations.{lang}.{key} must be a non-empty string")
     action = e.get("action")
     if action is not None and not (isinstance(action, dict) and isinstance(action.get("url"), str)):
         errors.append(f"{where}: action must be null or an object with a url")

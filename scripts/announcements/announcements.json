@@ -3,8 +3,8 @@
   "announcements": [
     {
       "id": "20261214-closed-testing",
-      "title": "Kashshāf is in closed testing · كشّاف في مرحلة الاختبار",
-      "body": "Thank you for using Kashshāf.\n\nThe app is in a closed testing phase, so please expect some issues. Updates are frequent, so please keep the app up to date.\n\nIf you come across a problem or a bug, please report it with the **Bug?** button in the Help panel.\n\nTo learn more about the app, open **Help** or visit [kashshaf.com](https://www.kashshaf.com).\n\nIf you have any further comments, suggestions or questions, please let me know at [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nThis message appears each time you open Kashshāf during the testing phase.\n\n———\n\n⁧شكرًا لاستخدامكم كشّاف.⁩\n\n⁧التطبيق حاليًّا في مرحلة اختبار مغلقة، فقد تظهر بعض المشكلات. التحديثات متكرّرة، فيُرجى إبقاء التطبيق محدَّثًا.⁩\n\n⁧إذا واجهتم مشكلة أو خللًا، فيُرجى الإبلاغ عنه بزر **خلل؟** في لوحة المساعدة.⁩\n\n⁧لمعرفة المزيد عن التطبيق، افتحوا **المساعدة** أو زوروا الموقع [kashshaf.com](https://www.kashshaf.com).⁩\n\n⁧نرحّب بملاحظاتكم واقتراحاتكم وأسئلتكم على البريد [antonio@kashshaf.com](mailto:antonio@kashshaf.com).⁩\n\n⁧تظهر هذه الرسالة عند كل تشغيل لكشّاف خلال مرحلة الاختبار.⁩",
+      "title": "Kashshāf is in closed testing",
+      "body": "Thank you for using Kashshāf.\n\nThe app is in a closed testing phase, so please expect some issues. Updates are frequent, so please keep the app up to date.\n\nIf you come across a problem or a bug, please report it with the **Bug?** button in the Help panel.\n\nTo learn more about the app, open **Help** or visit [kashshaf.com](https://www.kashshaf.com).\n\nIf you have any further comments, suggestions or questions, please let me know at [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nThis message appears each time you open Kashshāf during the testing phase.",
       "body_format": "markdown",
       "type": "info",
       "priority": "forced",
@@ -15,7 +15,29 @@
       "expires_at": null,
       "dismissible": true,
       "show_once": false,
-      "action": null
+      "action": null,
+      "translations": {
+        "ar": {
+          "title": "كشّاف في مرحلة اختبار مغلقة",
+          "body": "شكرًا لاستخدامكم كشّاف.\n\nالتطبيق حاليًّا في مرحلة اختبار مغلقة، فقد تظهر بعض المشكلات. التحديثات متكرّرة، فيُرجى إبقاء التطبيق محدَّثًا.\n\nإذا واجهتم مشكلة أو خللًا، فيُرجى الإبلاغ عنه بزر **خلل؟** في لوحة المساعدة.\n\nلمعرفة المزيد عن التطبيق، افتحوا **المساعدة** أو زوروا الموقع [kashshaf.com](https://www.kashshaf.com).\n\nنرحّب بملاحظاتكم واقتراحاتكم وأسئلتكم على البريد [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nتظهر هذه الرسالة عند كل تشغيل لكشّاف خلال مرحلة الاختبار."
+        },
+        "fr": {
+          "title": "Kashshāf est en phase de test fermée",
+          "body": "Merci d’utiliser Kashshāf.\n\nL’application est en phase de test fermée : des problèmes sont donc possibles. Les mises à jour sont fréquentes, pensez à garder l’application à jour.\n\nSi vous rencontrez un problème ou un bug, merci de le signaler avec le bouton **Bug ?** du panneau d’aide.\n\nPour en savoir plus sur l’application, ouvrez **Aide** ou consultez [kashshaf.com](https://www.kashshaf.com).\n\nPour tout autre commentaire, suggestion ou question, écrivez-moi à [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nCe message s’affiche à chaque ouverture de Kashshāf pendant la phase de test."
+        },
+        "de": {
+          "title": "Kashshāf befindet sich im geschlossenen Test",
+          "body": "Vielen Dank, dass Sie Kashshāf verwenden.\n\nDie App befindet sich in einer geschlossenen Testphase; es kann daher zu Problemen kommen. Updates erscheinen häufig, bitte halten Sie die App aktuell.\n\nWenn Sie auf ein Problem oder einen Fehler stoßen, melden Sie ihn bitte über die Schaltfläche **Fehler?** im Hilfebereich.\n\nMehr über die App erfahren Sie unter **Hilfe** oder auf [kashshaf.com](https://www.kashshaf.com).\n\nWeitere Anmerkungen, Vorschläge oder Fragen richten Sie bitte an [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nDiese Meldung erscheint während der Testphase bei jedem Start von Kashshāf."
+        },
+        "es": {
+          "title": "Kashshāf está en fase de pruebas cerrada",
+          "body": "Gracias por usar Kashshāf.\n\nLa aplicación está en una fase de pruebas cerrada, por lo que pueden aparecer problemas. Las actualizaciones son frecuentes; mantenga la aplicación al día.\n\nSi encuentra un problema o un error, infórmelo con el botón **¿Error?** del panel de ayuda.\n\nPara saber más sobre la aplicación, abra **Ayuda** o visite [kashshaf.com](https://www.kashshaf.com).\n\nSi tiene más comentarios, sugerencias o preguntas, escríbame a [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nEste mensaje aparece cada vez que abre Kashshāf durante la fase de pruebas."
+        },
+        "it": {
+          "title": "Kashshāf è in fase di test chiusa",
+          "body": "Grazie per aver scelto Kashshāf.\n\nL’applicazione è in una fase di test chiusa, quindi potrebbero verificarsi dei problemi. Gli aggiornamenti sono frequenti: tenga l’applicazione aggiornata.\n\nSe riscontra un problema o un bug, lo segnali con il pulsante **Bug?** nel pannello della guida.\n\nPer saperne di più sull’applicazione, apra **Guida** o visiti [kashshaf.com](https://www.kashshaf.com).\n\nPer altri commenti, suggerimenti o domande, mi scriva a [antonio@kashshaf.com](mailto:antonio@kashshaf.com).\n\nQuesto messaggio compare a ogni avvio di Kashshāf durante la fase di test."
+        }
+      }
     }
   ],
   "archived": [
