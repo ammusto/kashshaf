@@ -95,7 +95,30 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - run: npm ci
-      - run: npm run tauri build
+      # Azure Artifact Signing. The sign command lives in its own config file,
+      # merged only here, so a local `tauri build` does not try to sign.
+      - run: cargo install artifact-signing-cli --locked
+      # The tool's default signtool path names one SDK version; point it at
+      # the newest x64 signtool this runner has.
+      - name: Locate signtool
+        shell: pwsh
+        run: |
+          $tool = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\signtool.exe" |
+            Sort-Object { [version]$_.Directory.Parent.Name } | Select-Object -Last 1
+          if (-not $tool) { throw 'signtool.exe not found' }
+          "SIGNTOOL_PATH=$($tool.FullName)" >> $env:GITHUB_ENV
+      - run: npm run tauri build -- --config src-tauri/tauri.sign.conf.json
+        env:
+          AZURE_TENANT_ID: ${{ secrets.AZURE_TENANT_ID }}
+          AZURE_CLIENT_ID: ${{ secrets.AZURE_CLIENT_ID }}
+          AZURE_CLIENT_SECRET: ${{ secrets.AZURE_CLIENT_SECRET }}
+      - name: Check the installer is signed
+        shell: pwsh
+        run: |
+          foreach ($f in Get-ChildItem target/release/bundle/msi/*.msi) {
+            & $env:SIGNTOOL_PATH verify /pa /v $f.FullName
+            if ($LASTEXITCODE -ne 0) { throw "$($f.Name) is not signed" }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: kashshaf-windows
