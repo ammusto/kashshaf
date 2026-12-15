@@ -18,6 +18,13 @@ export interface AnnouncementAction {
   url: string;
 }
 
+/** An announcement's text in one other language; a missing part falls back to the main text. */
+export interface AnnouncementTranslation {
+  title?: string | null;
+  body?: string | null;
+  action_label?: string | null;
+}
+
 /** Single announcement from CDN */
 export interface Announcement {
   id: string;
@@ -34,12 +41,16 @@ export interface Announcement {
   dismissible: boolean;
   show_once: boolean;
   action: AnnouncementAction | null;
+  /** Other languages, keyed by language code ("ar", "fr"). The main text is English. */
+  translations?: Record<string, AnnouncementTranslation> | null;
 }
 
 /** CDN response schema */
 export interface AnnouncementsManifest {
   schema_version: number;
   announcements: Announcement[];
+  /** Retired announcements, kept as a history; never shown on startup. */
+  archived?: Announcement[];
 }
 
 /** Record of a dismissed announcement */

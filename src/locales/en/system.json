@@ -140,7 +140,9 @@
     },
     "required": "Required",
     "dontShowOnStartup": "Don't show on startup",
-    "dismiss": "Dismiss"
+    "dismiss": "Dismiss",
+    "showPast": "Show past announcements",
+    "hidePast": "Hide past announcements"
   },
   "appUpdate": {
     "titleRequired": "Update Required",

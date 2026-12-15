@@ -35,7 +35,7 @@ import {
 import { Toolbar } from './components/Toolbar';
 import { SearchTabs, type TabData } from './components/SearchTabs';
 import { isWebTarget } from './utils/platform';
-import { getEligibleAnnouncements } from './utils/announcements';
+import { getEligibleAnnouncements, getPastAnnouncements } from './utils/announcements';
 import { markMultipleAnnouncementsDismissed, setSkipAnnouncementPopups } from './utils/storage';
 import {
   getCollections,
@@ -59,6 +59,7 @@ function App() {
 
   // Announcements state
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [pastAnnouncements, setPastAnnouncements] = useState<Announcement[]>([]);
   const [showAnnouncementsModal, setShowAnnouncementsModal] = useState(false);
   const [announcementsChecked, setAnnouncementsChecked] = useState(false);
 
@@ -289,6 +290,7 @@ function App() {
 
       if (eligible.length > 0) {
         setAnnouncements(eligible);
+        setPastAnnouncements(await getPastAnnouncements(eligible.map(a => a.id)));
         setShowAnnouncementsModal(true);
       }
     } catch (err) {
@@ -806,6 +808,7 @@ function App() {
         {showAnnouncementsModal && announcements.length > 0 && (
           <AnnouncementsModal
             announcements={announcements}
+            past={pastAnnouncements}
             onDismiss={handleAnnouncementsDismiss}
           />
         )}

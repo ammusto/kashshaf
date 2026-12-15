@@ -595,6 +595,7 @@ export async function deleteLocalData(): Promise<number> {
 interface TauriAnnouncementsManifest {
   schema_version: number;
   announcements: TauriAnnouncement[];
+  archived?: TauriAnnouncement[];
 }
 
 interface TauriAnnouncement {
@@ -612,6 +613,7 @@ interface TauriAnnouncement {
   dismissible: boolean;
   show_once: boolean;
   action: { label: string; url: string } | null;
+  translations?: Record<string, { title?: string | null; body?: string | null; action_label?: string | null }> | null;
 }
 
 /**

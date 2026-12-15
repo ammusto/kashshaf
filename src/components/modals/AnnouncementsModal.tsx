@@ -2,15 +2,19 @@ import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18n from '../../i18n';
 import type { Announcement } from '../../types';
+import { localizeAnnouncement } from '../../utils/announcements';
+import { openExternal } from '../../utils/openExternal';
 
 interface AnnouncementsModalProps {
   announcements: Announcement[];
+  /** Earlier announcements, newest first, listed on request below the current ones. */
+  past?: Announcement[];
   onDismiss: (skipFuturePopups: boolean, dismissedIds: string[]) => void;
 }
 
 function formatDate(isoString: string): string {
   const date = new Date(isoString);
-  return date.toLocaleDateString(undefined, {
+  return date.toLocaleDateString(i18n.language, {
     year: 'numeric',
     month: 'short',
     day: 'numeric',
@@ -25,7 +29,7 @@ function getTypeBadge(type: Announcement['type']): { label: string; bgColor: str
       return { label: i18n.t('system:announcements.type.warning'), bgColor: 'bg-yellow-100', textColor: 'text-yellow-700' };
     case 'info':
     default:
-      return { label: i18n.t('system:announcements.type.info'), bgColor: 'bg-blue-100', textColor: 'text-blue-700' };
+      return { label: i18n.t('system:announcements.type.info'), bgColor: 'bg-app-surface-variant', textColor: 'text-app-text-secondary' };
   }
 }
 
@@ -62,9 +66,14 @@ function renderBody(body: string, format: Announcement['body_format']): React.Re
   ));
 }
 
-export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsModalProps) {
-  const { t } = useTranslation('system');
+export function AnnouncementsModal({ announcements, past = [], onDismiss }: AnnouncementsModalProps) {
+  const { t, i18n: { language } } = useTranslation('system');
   const [skipFuturePopups, setSkipFuturePopups] = useState(false);
+  const [showPast, setShowPast] = useState(false);
+
+  // A forced announcement shows on every launch whatever the setting, so
+  // "Don't show on startup" would promise something it cannot do.
+  const hasForced = useMemo(() => announcements.some(a => a.priority === 'forced'), [announcements]);
 
   // Check if any announcement is forced and non-dismissible
   const hasNonDismissibleForced = useMemo(() => {
@@ -79,11 +88,21 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
   }, [announcements]);
 
   const handleDismiss = () => {
-    onDismiss(skipFuturePopups, dismissibleIds);
+    onDismiss(skipFuturePopups && !hasForced, dismissibleIds);
   };
 
   const handleActionClick = (url: string) => {
-    window.open(url, '_blank', 'noopener,noreferrer');
+    void openExternal(url);
+  };
+
+  // Links in a body are plain anchors; in the desktop app they must go to
+  // the system browser (or mail program), not navigate the app's window.
+  const handleBodyClick = (e: React.MouseEvent) => {
+    const anchor = (e.target as HTMLElement).closest('a');
+    const href = anchor?.getAttribute('href');
+    if (!href) return;
+    e.preventDefault();
+    void openExternal(href);
   };
 
   if (announcements.length === 0) {
@@ -112,6 +131,8 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {announcements.map(announcement => {
             const badge = getTypeBadge(announcement.type);
+            const text = localizeAnnouncement(announcement, language);
+            const textDir = text.lang === 'ar' ? 'rtl' : 'ltr';
 
             return (
               <div
@@ -121,7 +142,7 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
                     ? 'border-red-200 bg-red-50'
                     : announcement.type === 'warning'
                     ? 'border-yellow-200 bg-yellow-50'
-                    : 'border-app-border-light bg-app-surface-variant'
+                    : 'border-app-border-light bg-white'
                 }`}
               >
                 {/* Card Header */}
@@ -140,13 +161,19 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
                 </div>
 
                 {/* Title */}
-                <h3 className="text-base font-semibold text-app-text-primary mb-2">
-                  {announcement.title}
+                <h3 lang={text.lang} dir={textDir} className="text-base font-semibold text-app-text-primary mb-2">
+                  {text.title}
                 </h3>
 
                 {/* Body */}
-                <div className="text-sm text-app-text-secondary mb-3 leading-relaxed">
-                  {renderBody(announcement.body, announcement.body_format)}
+                <div
+                  lang={text.lang}
+                  dir={textDir}
+                  onClick={handleBodyClick}
+                  data-testid="announcement-body"
+                  className="text-sm text-app-text-primary mb-3 leading-relaxed"
+                >
+                  {renderBody(text.body, announcement.body_format)}
                 </div>
 
                 {/* Action Button */}
@@ -155,24 +182,68 @@ export function AnnouncementsModal({ announcements, onDismiss }: AnnouncementsMo
                     onClick={() => handleActionClick(announcement.action!.url)}
                     className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary text-sm font-medium hover:bg-app-surface-variant transition-colors"
                   >
-                    {announcement.action.label}
+                    {text.actionLabel}
                   </button>
                 )}
               </div>
             );
           })}
+
+          {/* Earlier announcements, on request */}
+          {past.length > 0 && (
+            <div>
+              <div className="flex justify-center">
+                <button
+                  onClick={() => setShowPast(v => !v)}
+                  aria-expanded={showPast}
+                  className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary text-sm hover:bg-app-surface-variant transition-colors"
+                >
+                  {showPast ? t('announcements.hidePast') : t('announcements.showPast')} ({past.length})
+                </button>
+              </div>
+              {showPast && (
+                <ul data-testid="past-announcements" className="mt-3 border-t border-app-border-light">
+                  {past.map(announcement => {
+                    const text = localizeAnnouncement(announcement, language);
+                    const textDir = text.lang === 'ar' ? 'rtl' : 'ltr';
+                    return (
+                      <li key={announcement.id} className="py-3 border-b border-app-border-light">
+                        <div className="text-xs text-app-text-tertiary mb-1">{formatDate(announcement.starts_at)}</div>
+                        <h3 lang={text.lang} dir={textDir} className="text-sm font-semibold text-app-text-primary mb-1">
+                          {text.title}
+                        </h3>
+                        <div
+                          lang={text.lang}
+                          dir={textDir}
+                          onClick={handleBodyClick}
+                          className="text-sm text-app-text-secondary leading-relaxed"
+                        >
+                          {renderBody(text.body, announcement.body_format)}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Footer */}
         {!hasNonDismissibleForced && (
           <div className="px-6 py-4 border-t border-app-border-light">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm text-app-text-tertiary cursor-pointer">
+              <label
+                className={`flex items-center gap-2 text-sm text-app-text-tertiary ${
+                  hasForced ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'
+                }`}
+              >
                 <input
                   type="checkbox"
-                  checked={skipFuturePopups}
+                  checked={skipFuturePopups && !hasForced}
+                  disabled={hasForced}
                   onChange={(e) => setSkipFuturePopups(e.target.checked)}
-                  className="w-4 h-4 rounded border-app-border-light"
+                  className="w-4 h-4 rounded border-app-border-light disabled:cursor-not-allowed"
                 />
                 <span>{t('announcements.dontShowOnStartup')}</span>
               </label>

@@ -141,7 +141,9 @@
     },
     "required": "Obligatorio",
     "dontShowOnStartup": "No mostrar al iniciar",
-    "dismiss": "Descartar"
+    "dismiss": "Descartar",
+    "showPast": "Mostrar anuncios anteriores",
+    "hidePast": "Ocultar anuncios anteriores"
   },
   "appUpdate": {
     "titleRequired": "Actualización necesaria",

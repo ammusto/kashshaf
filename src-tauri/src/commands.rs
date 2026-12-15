@@ -1802,6 +1802,9 @@ pub fn delete_local_data(state: State<'_, ManagedAppState>) -> Result<u32, Kashs
 pub struct AnnouncementsManifest {
     pub schema_version: i64,
     pub announcements: Vec<Announcement>,
+    /// Retired announcements, kept as a history.
+    #[serde(default)]
+    pub archived: Vec<Announcement>,
 }
 
 /// Announcement entry
@@ -1822,6 +1825,21 @@ pub struct Announcement {
     pub dismissible: bool,
     pub show_once: bool,
     pub action: Option<AnnouncementAction>,
+    /// Other languages, keyed by language code; the main text is English.
+    #[serde(default)]
+    pub translations: Option<std::collections::HashMap<String, AnnouncementTranslation>>,
+}
+
+/// An announcement's text in one other language. A missing part falls
+/// back to the main text.
+#[derive(Debug, Clone, Serialize, Deserialize)]
+pub struct AnnouncementTranslation {
+    #[serde(default)]
+    pub title: Option<String>,
+    #[serde(default)]
+    pub body: Option<String>,
+    #[serde(default)]
+    pub action_label: Option<String>,
 }
 
 /// Announcement action button

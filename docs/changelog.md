@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.8] — 2026-12-14
+
+**Announcements.** They appear in the app's language, and their links open in the browser.
+
 ## [0.9.7] — 2026-12-14
 
 **Fixed.** An issue with Delete Local Data and partial downloads.

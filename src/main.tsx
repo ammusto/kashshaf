@@ -1,12 +1,15 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import './i18n'
+import { restoreLanguage } from './i18n'
 import App from './App'
 import { OperatingModeProvider } from './contexts/OperatingModeContext'
 import { SearchTabsProvider } from './contexts/SearchTabsContext'
 import { SearchFormProvider } from './contexts/SearchFormContext'
 import '@fontsource-variable/geist'
 import './styles/index.css'
+
+// The desktop app's saved language, from settings.db.
+void restoreLanguage()
 
 // OperatingModeProvider is at the top to provide API
 // BooksProvider is now inside App because it needs the API from OperatingModeContext

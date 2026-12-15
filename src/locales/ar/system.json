@@ -144,7 +144,9 @@
     },
     "required": "إلزامي",
     "dontShowOnStartup": "لا تُظهره عند بدء التشغيل",
-    "dismiss": "تجاهل"
+    "dismiss": "تجاهل",
+    "showPast": "عرض الإعلانات السابقة",
+    "hidePast": "إخفاء الإعلانات السابقة"
   },
   "appUpdate": {
     "titleRequired": "تحديث إلزامي",

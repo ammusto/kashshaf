@@ -24,6 +24,8 @@ export const LANGUAGES: { code: Language; name: string; dir: 'ltr' | 'rtl' }[] =
 ];
 
 const STORAGE_KEY = 'kashshaf_language';
+/** The key in the desktop app's settings.db. */
+const SETTING_KEY = 'language';
 
 function storedLanguage(): Language {
   try {
@@ -64,14 +66,58 @@ void i18n.use(initReactI18next).init({
   returnNull: false,
 });
 
-/** Switch the interface language and remember it. */
-export function setLanguage(lng: Language) {
+function remember(lng: Language) {
   try {
     localStorage.setItem(STORAGE_KEY, lng);
   } catch {
-    // Not remembered; still switched.
+    // Not remembered here; still switched.
   }
+}
+
+/** Switch the interface language and remember it. */
+export function setLanguage(lng: Language) {
+  remember(lng);
   void i18n.changeLanguage(lng);
+  void saveToSettings(lng);
+}
+
+/**
+ * The desktop app keeps the language in settings.db, with the person's
+ * other settings, so it survives whatever happens to the WebView's own
+ * storage. The browser's storage stays as the copy read synchronously at
+ * startup, so the first render is already in the right language.
+ */
+async function saveToSettings(lng: Language): Promise<void> {
+  try {
+    const storage = await import('../utils/storage');
+    if (storage.isWebTarget) return;
+    await storage.setUserSetting(SETTING_KEY, lng);
+  } catch {
+    // No settings store (tests, no data folder yet): the browser copy stands.
+  }
+}
+
+/**
+ * At startup on the desktop: take the language from settings.db where it
+ * differs from the one already applied, and put a language chosen before
+ * this setting existed into settings.db.
+ */
+export async function restoreLanguage(): Promise<void> {
+  try {
+    const storage = await import('../utils/storage');
+    if (storage.isWebTarget) return;
+    const saved = await storage.getUserSetting(SETTING_KEY);
+    if (saved && saved in resources) {
+      if (saved !== i18n.language) {
+        remember(saved as Language);
+        await i18n.changeLanguage(saved);
+      }
+    } else if (i18n.language !== 'en') {
+      await storage.setUserSetting(SETTING_KEY, i18n.language);
+    }
+  } catch {
+    // No settings store: keep the language already applied.
+  }
 }
 
 export default i18n;

@@ -76,7 +76,7 @@ async function fetchAnnouncementsDesktop(): Promise<AnnouncementsManifest | null
     const manifest = await fetchAnnouncements();
 
     // Transform Tauri response: rename announcement_type -> type
-    const transformedAnnouncements: Announcement[] = manifest.announcements.map(ann => ({
+    const transform = (list: typeof manifest.announcements): Announcement[] => list.map(ann => ({
       id: ann.id,
       title: ann.title,
       body: ann.body,
@@ -91,11 +91,13 @@ async function fetchAnnouncementsDesktop(): Promise<AnnouncementsManifest | null
       dismissible: ann.dismissible,
       show_once: ann.show_once,
       action: ann.action,
+      translations: ann.translations,
     }));
 
     return {
       schema_version: manifest.schema_version,
-      announcements: transformedAnnouncements,
+      announcements: transform(manifest.announcements),
+      archived: transform(manifest.archived ?? []),
     };
   } catch (err) {
     console.warn('Failed to fetch announcements via Tauri:', err);
@@ -121,6 +123,32 @@ export async function fetchAnnouncementsFromCDN(): Promise<AnnouncementsManifest
  * Checks cache age, fetches if stale, falls back to cache on failure
  */
 export async function getAnnouncementsWithCache(): Promise<Announcement[]> {
+  return (await getManifestWithCache())?.announcements ?? [];
+}
+
+/**
+ * Announcements that are not on screen now, newest first: the retired ones
+ * and any live one for this platform that has started and is not in
+ * `shownIds` (dismissed or expired). Version limits are not applied; this
+ * is a history.
+ */
+export async function getPastAnnouncements(shownIds: string[]): Promise<Announcement[]> {
+  const manifest = await getManifestWithCache();
+  if (!manifest) return [];
+  const now = Date.now();
+  const seen = new Set(shownIds);
+  const past: Announcement[] = [];
+  for (const a of [...manifest.announcements, ...(manifest.archived ?? [])]) {
+    if (seen.has(a.id)) continue;
+    seen.add(a.id);
+    if (a.target !== 'all' && a.target !== (isWebTarget ? 'web' : 'desktop')) continue;
+    if (new Date(a.starts_at).getTime() > now) continue;
+    past.push(a);
+  }
+  return past.sort((a, b) => new Date(b.starts_at).getTime() - new Date(a.starts_at).getTime());
+}
+
+async function getManifestWithCache(): Promise<AnnouncementsManifest | null> {
   try {
     const cache = await getAnnouncementsCache();
     const now = Date.now();
@@ -132,7 +160,7 @@ export async function getAnnouncementsWithCache(): Promise<Announcement[]> {
 
       if (cacheAge < CACHE_DURATION_MS) {
         // Cache is fresh, use it
-        return cache.data.announcements;
+        return cache.data;
       }
     }
 
@@ -145,20 +173,20 @@ export async function getAnnouncementsWithCache(): Promise<Announcement[]> {
         data: manifest,
         fetched_at: new Date().toISOString(),
       });
-      return manifest.announcements;
+      return manifest;
     }
 
     // Fetch failed, try to use stale cache
     if (cache) {
       console.info('Using stale announcements cache due to fetch failure');
-      return cache.data.announcements;
+      return cache.data;
     }
 
     // No cache available
-    return [];
+    return null;
   } catch (err) {
     console.error('Error getting announcements:', err);
-    return [];
+    return null;
   }
 }
 
@@ -197,6 +225,32 @@ export function isWithinVersionRange(
     return false;
   }
   return true;
+}
+
+/** An announcement's text as shown: in `language` where it has that translation, else its main text. */
+export interface AnnouncementText {
+  title: string;
+  body: string;
+  actionLabel: string | null;
+  /** The language the title and body are in, for `lang` and `dir`. */
+  lang: string;
+}
+
+/**
+ * The text of an announcement for an interface language ("ar", "fr-FR").
+ * The main text is English. A translation may leave a part out; that part
+ * comes from the main text, and `lang` follows the body.
+ */
+export function localizeAnnouncement(announcement: Announcement, language: string): AnnouncementText {
+  const code = language.toLowerCase().split('-')[0];
+  const tr = code === 'en' ? undefined : announcement.translations?.[code];
+  const body = tr?.body?.trim() ? tr.body : null;
+  return {
+    title: body !== null && tr?.title?.trim() ? tr.title : announcement.title,
+    body: body ?? announcement.body,
+    actionLabel: (body !== null && tr?.action_label?.trim() ? tr.action_label : announcement.action?.label) ?? null,
+    lang: body !== null ? code : 'en',
+  };
 }
 
 /**
