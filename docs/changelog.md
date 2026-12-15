@@ -1,5 +1,9 @@
 # Changelog
 
+## [0.9.7] — 2026-12-14
+
+**Fixed.** An issue with Delete Local Data and partial downloads.
+
 ## [0.9.6] — 2026-12-14
 
 **Signing.** The Windows installer is now code-signed through Azure Artifact Signing

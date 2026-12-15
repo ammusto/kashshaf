@@ -425,6 +425,18 @@ pub(crate) fn calculate_missing_files(
     (missing, total_size)
 }
 
+/// Whether the file at `path` is already the one the manifest describes:
+/// the same size and the same hash. Such a file is kept, not fetched again.
+/// A corpus whose local manifest was lost (Delete Local Data leaves files
+/// another process still has open) is recognised this way, and a file that
+/// is in use cannot be overwritten on Windows anyway (os error 1224).
+pub(crate) fn already_on_disk(path: &Path, file: &RemoteFile) -> bool {
+    match fs::metadata(path) {
+        Ok(m) if m.is_file() && m.len() == file.size => verify_file_hash(path, &file.hash).unwrap_or(false),
+        _ => false,
+    }
+}
+
 /// Verify file hash matches expected
 pub fn verify_file_hash(path: &Path, expected_hash: &str) -> Result<bool> {
     let expected = expected_hash.strip_prefix("sha256:").unwrap_or(expected_hash);
@@ -532,6 +544,22 @@ pub fn archive_old_corpus(_app_data_dir: &Path, version: &str) -> Result<PathBuf
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_file_already_on_disk_is_recognised_by_size_and_hash() {
+        let dir = std::env::temp_dir().join(format!("kashshaf-on-disk-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("a.bin");
+        fs::write(&path, b"hello").unwrap();
+        let hash = "sha256:2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824";
+        let file = |size: u64, hash: &str| RemoteFile { name: "a.bin".into(), hash: hash.into(), size };
+        assert!(already_on_disk(&path, &file(5, hash)));
+        // Same size, other contents; right contents, other size; no file.
+        assert!(!already_on_disk(&path, &file(5, "sha256:00")));
+        assert!(!already_on_disk(&path, &file(6, hash)));
+        assert!(!already_on_disk(&dir.join("absent.bin"), &file(5, hash)));
+        fs::remove_dir_all(&dir).unwrap();
+    }
 
     #[test]
     fn test_version_parsing() {

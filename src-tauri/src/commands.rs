@@ -1722,7 +1722,7 @@ pub fn corpus_exists() -> Result<bool, KashshafError> {
     Ok(exists)
 }
 
-/// Delete local corpus data (corpus.db, triples.bin, tantivy_index, manifest.local.json)
+/// Delete local corpus data (corpus.db, triples.bin, tantivy_index, boundary_index, manifest.local.json)
 /// Preserves settings.db (search history, saved searches, user preferences)
 /// Returns the number of items deleted
 #[tauri::command]
@@ -1766,6 +1766,20 @@ pub fn delete_local_data(state: State<'_, ManagedAppState>) -> Result<u32, Kashs
             .map_err(|e| KashshafError::Other(format!("Failed to delete tantivy_index: {}", e)))?;
         println!("Deleted: {:?}", index_path);
         deleted_count += 1;
+    }
+
+    // Delete the boundary index. A search still running can hold its files
+    // open, and Windows then refuses; that is not an error here, because
+    // the next download keeps whatever is left and still whole.
+    let boundary_path = data_dir.join("boundary_index");
+    if boundary_path.exists() {
+        match std::fs::remove_dir_all(&boundary_path) {
+            Ok(()) => {
+                println!("Deleted: {:?}", boundary_path);
+                deleted_count += 1;
+            }
+            Err(e) => eprintln!("Could not delete boundary_index (in use?): {}", e),
+        }
     }
 
     // Delete manifest.local.json (download tracking file)

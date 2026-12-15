@@ -2,7 +2,7 @@
 
 use crate::data_dir::{has_enough_space, FREE_SPACE_MARGIN};
 use crate::manifest::{
-    calculate_missing_files, save_local_manifest, verify_file_hash, LocalFile, LocalManifest,
+    already_on_disk, calculate_missing_files, save_local_manifest, verify_file_hash, LocalFile, LocalManifest,
     RemoteManifest,
 };
 use anyhow::{anyhow, Context, Result};
@@ -181,6 +181,28 @@ pub async fn download_corpus(
         progress.current_file = file.name.clone();
         progress.file_bytes_downloaded = 0;
         progress.file_total_bytes = file.size;
+
+        // The file is already here, whole: keep it. The local manifest is
+        // the record of what was downloaded, and it can be lost while the
+        // files stay.
+        let same_size = fs::metadata(&local_path).map(|m| m.len() == file.size).unwrap_or(false);
+        if same_size {
+            progress.state = DownloadState::Verifying;
+            let _ = progress_tx.send(progress.clone()).await;
+        }
+        if same_size && already_on_disk(&local_path, file) {
+            local_manifest.files.insert(
+                file.name.clone(),
+                LocalFile { hash: file.hash.clone(), size: file.size, complete: true },
+            );
+            save_local_manifest(data_dir, &local_manifest)?;
+            progress.file_bytes_downloaded = file.size;
+            progress.overall_bytes_downloaded += file.size;
+            progress.files_completed += 1;
+            let _ = progress_tx.send(progress.clone()).await;
+            continue;
+        }
+
         progress.state = DownloadState::Downloading;
         let _ = progress_tx.send(progress.clone()).await;
 
