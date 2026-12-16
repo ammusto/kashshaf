@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.9.9] — 2026-12-15
+## [0.9.9] — 2026-12-16
 
 **Two texts side by side.** A second text opens beside the main reader, from a result or from Browse Texts, with Back, linked scrolling and Open as main.
 
