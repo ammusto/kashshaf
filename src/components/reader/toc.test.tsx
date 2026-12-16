@@ -198,11 +198,14 @@ describe('the contents pane', () => {
     expect(localStorage.getItem('tocWidth')).toBe(String(TOC_MIN_WIDTH));
   });
 
-  it('a book without headings says so and offers to collapse', async () => {
+  it('a book without headings never shows the pane: its button is greyed out and says why', async () => {
     await openAt(0, makeApi([]));
-    const pane = await screen.findByTestId('toc-pane');
-    await waitFor(() => expect(within(pane).getByTestId('toc-empty')).toHaveTextContent('This text has no table of contents.'));
-    await userEvent.click(within(pane).getByRole('button', { name: 'Collapse' }));
+    const button = screen.getByRole('button', { name: 'Contents' });
+    await waitFor(() => expect(button).toHaveAttribute('aria-disabled', 'true'));
+    expect(button).toHaveAttribute('title', 'This text has no table of contents.');
+    // The result click that opens the pane for other books opens nothing here, and neither does the button.
+    expect(screen.queryByTestId('toc-pane')).not.toBeInTheDocument();
+    await userEvent.click(button);
     expect(screen.queryByTestId('toc-pane')).not.toBeInTheDocument();
   });
 

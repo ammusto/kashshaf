@@ -70,6 +70,7 @@
     }
   },
   "detail": {
+    "openSideBySide": "Ouvrir côte à côte",
     "backToList": "Retour à la liste",
     "openText": "Ouvrir le texte",
     "unknownAuthor": "Auteur inconnu",

@@ -69,6 +69,7 @@
     }
   },
   "detail": {
+    "openSideBySide": "Abrir en paralelo",
     "backToList": "Volver a la lista",
     "openText": "Abrir texto",
     "unknownAuthor": "Autor desconocido",

@@ -1,4 +1,16 @@
 {
+  "second": {
+    "label": "Segundo texto",
+    "back": "Atrás",
+    "backTitle": "Volver al texto anterior, en la página donde lo dejó",
+    "link": "Vincular desplazamiento",
+    "linkTitle": "Desplazar ambos textos a la vez. Mantenga Mayús al desplazar para mover solo uno.",
+    "openAsMain": "Abrir como principal",
+    "openAsMainTitle": "Abrir este texto en su propia pestaña, en esta página",
+    "close": "Cerrar el segundo texto",
+    "resize": "Arrastre para cambiar el tamaño",
+    "boundaryName": "segundo texto"
+  },
   "panel": {
     "bookFallbackTitle": "Libro {{id}}",
     "cite": "Citar",

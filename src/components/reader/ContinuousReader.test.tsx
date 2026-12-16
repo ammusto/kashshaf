@@ -327,3 +327,66 @@ describe('the reader as a scrolling book', () => {
     expect(mountedIndices()).toEqual([]);
   });
 });
+
+describe('a reader linked to another', () => {
+  it('reports a scroll of the user\'s by its distance, and not the scrolls it makes or is handed', async () => {
+    const { api } = makeApi(spineOf());
+    const onUserScroll = vi.fn();
+    const linkRef: { current: import('./ContinuousReader').ContinuousReaderHandle | null } = { current: null };
+    render(
+      <BooksProvider api={api}>
+        <ReaderPanel api={api} bookId={7} anchor={{ part_index: 0, page_id: 1 }} linkRef={linkRef} onUserScroll={onUserScroll} />
+      </BooksProvider>
+    );
+    await layout.settle();
+    await waitFor(() => expect(mountedIndices()).toEqual([0, 1, 2, 3]));
+    // Opening at a page is the reader's own placement.
+    expect(onUserScroll).not.toHaveBeenCalled();
+
+    const from = layout.scrollTop();
+    await layout.scrollTo(from + 300);
+    await layout.settle();
+    expect(onUserScroll).toHaveBeenCalledTimes(1);
+    expect(onUserScroll).toHaveBeenLastCalledWith(300);
+
+    // A scroll on behalf of the other reader moves the column and is not reported back.
+    expect(linkRef.current!.scrollByLinked(200)).toBe(200);
+    await layout.settle();
+    expect(layout.scrollTop()).toBe(from + 500);
+    expect(onUserScroll).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps scrolling that arrives between a frame and a re-render, and still reports it', async () => {
+    const { api } = makeApi(spineOf());
+    const onUserScroll = vi.fn();
+    const linkRef: { current: import('./ContinuousReader').ContinuousReaderHandle | null } = { current: null };
+    const ui = (multi: boolean) => (
+      <BooksProvider api={api}>
+        <ReaderPanel
+          api={api}
+          bookId={7}
+          anchor={{ part_index: 0, page_id: 1 }}
+          linkRef={linkRef}
+          onUserScroll={multi ? (d) => onUserScroll(d) : (d) => onUserScroll(d)}
+        />
+      </BooksProvider>
+    );
+    const { rerender } = render(ui(true));
+    await layout.settle();
+    await waitFor(() => expect(mountedIndices()).toEqual([0, 1, 2, 3]));
+    await layout.scrollTo(300);
+    onUserScroll.mockClear();
+
+    // Moved by the linked reader, and rendered again before the next frame.
+    linkRef.current!.scrollByLinked(50);
+    rerender(ui(false));
+    expect(layout.scrollTop()).toBe(350);
+
+    // The same for a scroll of the user's; it is reported once, whole.
+    layout.container()!.scrollTop = 420;
+    rerender(ui(true));
+    expect(layout.scrollTop()).toBe(420);
+    await layout.scrollTo(420);
+    expect(onUserScroll.mock.calls).toEqual([[70]]);
+  });
+});

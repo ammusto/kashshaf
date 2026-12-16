@@ -214,6 +214,16 @@
         "limits": "Bis zu 2.000 Zeilen, als CSV oder Excel, mit Metadaten, Band und Seite sowie dem gefundenen Text"
       }
     },
+    "sideBySide": {
+      "title": "Zwei Texte nebeneinander",
+      "items": {
+        "open": "Öffnen Sie einen zweiten Text neben dem, den Sie lesen: über die Nebeneinander-Schaltfläche am Ende eines Ergebnistitels oder <strong>Nebeneinander öffnen</strong> im Textkatalog",
+        "stays": "Er bleibt beim Wechsel der Tabs stehen; ein Klick auf ein Ergebnis bewegt nur den Hauptleser",
+        "back": "Wird an seiner Stelle ein anderer Text geöffnet, bleibt der erste erhalten: <strong>Zurück</strong> kehrt zu ihm zurück, auf der Seite, auf der Sie ihn verlassen haben",
+        "link": "<strong>Bildlauf koppeln</strong> bewegt beide Texte um dieselbe Strecke; halten Sie beim Scrollen die Umschalttaste, um nur einen zu bewegen",
+        "main": "<strong>Als Haupttext öffnen</strong> gibt dem zweiten Text einen eigenen Tab; ziehen Sie die Linie zwischen den Texten, um die Größe zu ändern"
+      }
+    },
     "history": {
       "title": "Verlauf und gespeicherte Suchen",
       "items": {

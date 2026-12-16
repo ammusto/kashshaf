@@ -6,12 +6,24 @@ import { stripHtml, buildCharToTokenMap, getSnippetRange, getHighlightRanges, co
 import { MetadataTooltip } from '../ui';
 import { useBooks } from '../../contexts/BooksContext';
 
+/** Two panes side by side: what opening a text beside the main reader looks like. */
+export function SideBySideIcon({ className = 'w-4 h-4' }: { className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <path strokeLinecap="round" d="M12 4v16" />
+    </svg>
+  );
+}
+
 interface SearchResultRowProps {
   result: SearchResult;
   onClick: () => void;
   style?: React.CSSProperties;
   /** This row's page is the one open in the reader: the clicked row, or the first of a new search. */
   selected?: boolean;
+  /** Opens this result's page beside the main reader, leaving the main reader where it is. */
+  onOpenSecond?: () => void;
 }
 
 export function SearchResultRow({
@@ -19,6 +31,7 @@ export function SearchResultRow({
   onClick,
   style,
   selected = false,
+  onOpenSecond,
 }: SearchResultRowProps) {
   const { t } = useTranslation('results');
   const { t: tShared } = useTranslation('shared');
@@ -162,7 +175,7 @@ export function SearchResultRow({
         style={style}
         aria-selected={selected || undefined}
         data-selected={selected ? 'true' : undefined}
-        className={`h-12 px-6 flex items-center gap-4 cursor-pointer transition-colors border-b border-app-border-light
+        className={`group h-12 px-6 flex items-center gap-4 cursor-pointer transition-colors border-b border-app-border-light
           ${selected ? 'bg-app-surface-variant' : 'hover:bg-app-row-hover'}`}
       >
         <div className="w-16 flex-shrink-0 flex items-center justify-center gap-1 rounded py-2 px-3">
@@ -194,19 +207,39 @@ export function SearchResultRow({
           </span>
         )}
 
-        <div
-          ref={titleRef}
-          className="w-56 flex-shrink-0 min-w-0 cursor-pointer self-stretch flex items-center border-l border-app-border-light pl-4"
-          onMouseEnter={handleMouseEnter}
-          onMouseMove={(e) => setTooltipPosition({ x: e.clientX, y: e.clientY })}
-          onMouseLeave={() => setShowTooltip(false)}
-        >
-          <p
-            dir="rtl"
-            className="flex-1 min-w-0 text-lg font-medium text-app-text-primary truncate text-right font-arabic"
+        <div className="w-56 flex-shrink-0 min-w-0 self-stretch flex items-center gap-1 border-l border-app-border-light pl-4">
+          <div
+            ref={titleRef}
+            className="flex-1 min-w-0 cursor-pointer self-stretch flex items-center"
+            onMouseEnter={handleMouseEnter}
+            onMouseMove={(e) => setTooltipPosition({ x: e.clientX, y: e.clientY })}
+            onMouseLeave={() => setShowTooltip(false)}
           >
-            {book?.title ?? t('row.bookFallbackTitle', { id: result.id })}
-          </p>
+            <p
+              dir="rtl"
+              className="flex-1 min-w-0 text-lg font-medium text-app-text-primary truncate text-right font-arabic"
+            >
+              {book?.title ?? t('row.bookFallbackTitle', { id: result.id })}
+            </p>
+          </div>
+          {/* Its place is always kept, so showing it on hover moves no text. */}
+          {onOpenSecond && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenSecond();
+              }}
+              title={t('row.openSideBySide')}
+              aria-label={t('row.openSideBySide')}
+              data-testid="open-second"
+              className={`flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-app-text-secondary
+                         hover:bg-app-surface-variant hover:text-app-text-primary transition-opacity
+                         focus-visible:opacity-100 group-hover:opacity-100 ${selected ? 'opacity-100' : 'opacity-0'}`}
+            >
+              <SideBySideIcon />
+            </button>
+          )}
         </div>
       </div>
 

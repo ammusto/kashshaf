@@ -1,4 +1,16 @@
 {
+  "second": {
+    "label": "Second texte",
+    "back": "Retour",
+    "backTitle": "Revenir au texte précédent, à la page où vous l’avez laissé",
+    "link": "Lier le défilement",
+    "linkTitle": "Faire défiler les deux textes ensemble. Maintenez Maj en défilant pour n’en déplacer qu’un.",
+    "openAsMain": "Ouvrir comme principal",
+    "openAsMainTitle": "Ouvrir ce texte dans son propre onglet, à cette page",
+    "close": "Fermer le second texte",
+    "resize": "Faire glisser pour redimensionner",
+    "boundaryName": "second texte"
+  },
   "panel": {
     "bookFallbackTitle": "Livre {{id}}",
     "cite": "Citer",

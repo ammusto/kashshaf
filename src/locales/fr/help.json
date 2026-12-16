@@ -214,6 +214,16 @@
         "limits": "Jusqu'à 2 000 lignes, en CSV ou en Excel, avec les métadonnées, le volume et la page, et le texte trouvé"
       }
     },
+    "sideBySide": {
+      "title": "Deux textes côte à côte",
+      "items": {
+        "open": "Ouvrez un second texte à côté de celui que vous lisez : le bouton côte à côte à la fin du titre d’un résultat, ou <strong>Ouvrir côte à côte</strong> dans Parcourir les textes",
+        "stays": "Il reste en place quand vous changez d’onglet ; cliquer sur un résultat ne déplace que le lecteur principal",
+        "back": "Ouvrir un autre texte à sa place conserve le premier : <strong>Retour</strong> y revient à la page où vous l’avez laissé",
+        "link": "<strong>Lier le défilement</strong> fait défiler les deux textes de la même distance ; maintenez Maj en défilant pour n’en déplacer qu’un",
+        "main": "<strong>Ouvrir comme principal</strong> donne au second texte son propre onglet ; faites glisser la ligne entre les textes pour redimensionner"
+      }
+    },
     "history": {
       "title": "Historique et recherches enregistrées",
       "items": {

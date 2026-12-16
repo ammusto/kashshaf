@@ -14,6 +14,8 @@ interface MetadataBrowserProps {
   onClose: () => void;
   /** The detail view's Open Text: read this text in the search view. */
   onOpenText?: (book: BookMetadata) => void;
+  /** Given while a text is open in the main reader: reads this one beside it. */
+  onOpenSideBySide?: (book: BookMetadata) => void;
 }
 
 type BrowserTab = 'texts' | 'authors';
@@ -65,7 +67,7 @@ const session = {
   scroll: 0,
 };
 
-export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
+export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide }: MetadataBrowserProps) {
   const { t } = useTranslation('catalog');
   const { books: allBooks, genres, authorsMap, authorEntries, genresMap, loading, api } = useBooks();
 
@@ -477,6 +479,7 @@ export function MetadataBrowser({ onClose, onOpenText }: MetadataBrowserProps) {
         onBack={handleBack}
         onClose={onClose}
         onOpenText={onOpenText}
+        onOpenSideBySide={onOpenSideBySide}
         authorsMap={authorsMap}
         genresMap={genresMap}
       />
@@ -1360,6 +1363,7 @@ export function BookDetailView({
   backLabel,
   onClose,
   onOpenText,
+  onOpenSideBySide,
   authorsMap,
   genresMap,
 }: {
@@ -1372,6 +1376,8 @@ export function BookDetailView({
   onClose?: () => void;
   /** When given, an Open Text button reads this text in the search view. */
   onOpenText?: (book: BookMetadata) => void;
+  /** When given, an Open Side by Side button reads this text beside the one in the main reader. */
+  onOpenSideBySide?: (book: BookMetadata) => void;
   authorsMap: Map<number, string>;
   genresMap: Map<number, string>;
 }) {
@@ -1413,6 +1419,16 @@ export function BookDetailView({
                      hover:bg-app-surface-variant transition-colors shadow-sm"
           >
             {t('detail.openText')}
+          </button>
+        )}
+        {onOpenSideBySide && (
+          <button
+            type="button"
+            onClick={() => onOpenSideBySide(book)}
+            className="px-4 py-2 bg-white border border-app-border-strong text-app-text-primary rounded-md font-medium text-sm
+                     hover:bg-app-surface-variant transition-colors shadow-sm"
+          >
+            {t('detail.openSideBySide')}
           </button>
         )}
         <div className="flex-1" />

@@ -1,6 +1,6 @@
-import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, useLayoutEffect, lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { SearchHistoryEntry, SavedSearchEntry, CorpusStatus, Announcement, PageEntry, BookMetadata } from './types';
+import type { SearchHistoryEntry, SavedSearchEntry, CorpusStatus, Announcement, PageEntry, BookMetadata, SearchResult } from './types';
 import type { CombinedSearchQuery, ProximitySearchQuery } from './types/search';
 import { normalizeProximityQuery } from './utils/proximityQuery';
 import { buildDetails, describeUserAgent } from './utils/bugReport';
@@ -17,6 +17,14 @@ import { useSearchForm } from './contexts/SearchFormContext';
 import { Sidebar } from './components/Sidebar';
 import { HelpPanel } from './components/panels';
 import { TabPanes, variantsContextOf } from './components/TabPanes';
+import { SecondPane } from './components/SecondPane';
+import type { ContinuousReaderHandle } from './components/reader/ContinuousReader';
+import { useLinkedScroll } from './hooks/useLinkedScroll';
+import { NO_SECOND, backSecond, openSecond, storedShare, type SecondState } from './utils/secondText';
+import { highlightRequestOf } from './utils/highlightRequest';
+import { SPLITTER_MAX_RATIO } from './components/ui';
+import type { SearchContext } from './types/search';
+import type { PageAnchor } from './hooks/usePageStack';
 import { UpdateBanner, Toast } from './components/ui';
 import { openTocPane } from './hooks/useTocPane';
 import {
@@ -562,6 +570,108 @@ function App() {
     setHelpOpen(false);
   }, [api, createTab, updateTab, setActiveTabId]);
 
+  // ---------------------------------------------------------- the second text
+
+  /** One text read beside the main reader. It belongs to no tab. */
+  const [second, setSecond] = useState<SecondState>(NO_SECOND);
+  /** The page the second pane is on, for Back and Open as main. */
+  const secondPage = useRef<PageAnchor | null>(null);
+  const [secondShare, setSecondShare] = useState(storedShare);
+  const [scrollLinked, setScrollLinked] = useState(false);
+  /** The reader's share of the height in tabs opened to read a text. */
+  const [readingRatio, setReadingRatio] = useState(SPLITTER_MAX_RATIO);
+  const mainLinkRef = useRef<ContinuousReaderHandle | null>(null);
+  const secondLinkRef = useRef<ContinuousReaderHandle | null>(null);
+  const secondShown = second.current !== null && !helpOpen;
+  const { onMainScroll, onSecondScroll } = useLinkedScroll(
+    scrollLinked && secondShown,
+    mainLinkRef,
+    secondLinkRef,
+    `${activeTabId}:${second.current?.bookId}`
+  );
+
+  const handleSecondActivePage = useCallback((entry: PageEntry) => {
+    secondPage.current = { part_index: entry.part_index, page_id: entry.page_id };
+  }, []);
+
+  /** A result's page beside the main reader, with its search's highlights; the main reader stays where it is. */
+  const handleOpenSecondFromResult = useCallback((result: SearchResult, context: SearchContext) => {
+    const at = secondPage.current;
+    secondPage.current = null;
+    setSecond((state) =>
+      openSecond(
+        state,
+        {
+          bookId: result.id,
+          anchor: { part_index: result.part_index, page_id: result.page_id },
+          clickedMatches: { part_index: result.part_index, page_id: result.page_id, indices: result.matched_token_indices ?? [] },
+          highlight: highlightRequestOf(context),
+        },
+        at
+      )
+    );
+  }, []);
+
+  /** A text from Browse Texts beside the main reader, at its first page. */
+  const handleOpenSecondFromBook = useCallback(async (book: BookMetadata) => {
+    let first: PageEntry | undefined;
+    try {
+      first = (await api.listBookPages(book.id))[0];
+    } catch (err) {
+      console.error('Failed to list the pages of the text:', err);
+    }
+    if (!first) {
+      setNotice(t('notices.noPagesToOpen'));
+      return;
+    }
+    const anchor = { part_index: first.part_index, page_id: first.page_id };
+    const at = secondPage.current;
+    secondPage.current = null;
+    setSecond((state) => openSecond(state, { bookId: book.id, anchor, clickedMatches: null, highlight: null }, at));
+    setTextBrowserOpen(false);
+    setHelpOpen(false);
+  }, [api, t]);
+
+  const handleSecondBack = useCallback(() => {
+    const at = secondPage.current;
+    secondPage.current = null;
+    setSecond((state) => backSecond(state, at));
+  }, []);
+
+  const handleSecondClose = useCallback(() => {
+    secondPage.current = null;
+    setSecond(NO_SECOND);
+    setScrollLinked(false);
+  }, []);
+
+  /** The second text moves to a tab of its own, at the page it is on. */
+  const handleSecondOpenAsMain = useCallback((title: string) => {
+    const text = second.current;
+    if (!text) return;
+    const at = secondPage.current ?? text.anchor;
+    const position = { currentBookId: text.bookId, currentPartIndex: at.part_index, currentPageId: at.page_id, clickedMatches: null };
+    const already = tabsRef.current.find((tab) => tab.textBookId === text.bookId);
+    if (already) {
+      updateTab(already.id, position);
+      setActiveTabId(already.id);
+    } else {
+      const tabId = createTab({ label: title, fullQuery: title, tabType: 'terms', searchContext: { type: 'combined' } });
+      updateTab(tabId, { loading: false, textBookId: text.bookId, ...position });
+    }
+    handleSecondClose();
+  }, [second, createTab, updateTab, setActiveTabId, handleSecondClose]);
+
+  // The height of the tab bar, which the second pane's own bar stands beside.
+  const tabsWrapRef = useRef<HTMLDivElement>(null);
+  const [tabsHeight, setTabsHeight] = useState(0);
+  useLayoutEffect(() => {
+    const h = tabsWrapRef.current?.offsetHeight ?? 0;
+    if (h !== tabsHeight) setTabsHeight(h);
+  });
+  // The main reader's share of the height in the tab in front.
+  const activeRatio = activeTab?.textBookId != null ? readingRatio : splitterRatio;
+  const readerInset = secondShown ? `${secondShare * 100}%` : undefined;
+
   /** Search in Text: with no selection, this text becomes it; otherwise ask. */
   const handleSearchInText = useCallback((bookId: number, title: string) => {
     if (selectedBookIds.size === 0) {
@@ -693,7 +803,7 @@ function App() {
         />
 
         {/* The reader and results run to the window's side and bottom edges; Help keeps its margin. */}
-        <div className={`flex-1 flex flex-col overflow-hidden ${helpOpen ? 'p-4' : 'pt-4'}`}>
+        <div className={`relative flex-1 flex flex-col overflow-hidden ${helpOpen ? 'p-4' : 'pt-4'}`}>
           {helpOpen ? (
             /* Help Panel - replaces normal content when active */
             <div className="flex-1 overflow-hidden rounded-xl shadow-app-md">
@@ -702,13 +812,39 @@ function App() {
           ) : (
             /* Normal Search Interface */
             <>
-              {/* Tab Bar */}
-              <SearchTabs
-                tabs={tabData}
-                activeTabId={activeTabId}
-                onTabClick={setActiveTabId}
-                onTabClose={closeTab}
-              />
+              {/* Tab Bar: over the main reader only, beside the second text's own bar */}
+              <div ref={tabsWrapRef} style={{ marginInlineEnd: readerInset }}>
+                <SearchTabs
+                  tabs={tabData}
+                  activeTabId={activeTabId}
+                  onTabClick={setActiveTabId}
+                  onTabClose={closeTab}
+                />
+              </div>
+
+              {/* The second text: from the menu bar down to the results, which run beneath both readers. */}
+              {secondShown && second.current && (
+                <SecondPane
+                  api={api}
+                  text={second.current}
+                  hasPrevious={second.previous !== null}
+                  linked={scrollLinked}
+                  onToggleLink={() => setScrollLinked((v) => !v)}
+                  onBack={handleSecondBack}
+                  onOpenAsMain={handleSecondOpenAsMain}
+                  onClose={handleSecondClose}
+                  onActivePage={handleSecondActivePage}
+                  share={secondShare}
+                  onShare={setSecondShare}
+                  // Below the top padding and the tabs, the reader takes
+                  // `activeRatio` of what the 6px splitter leaves.
+                  bottom={`calc((100% - ${16 + tabsHeight + 6}px) * ${1 - activeRatio} + 6px)`}
+                  barHeight={Math.max(16 + tabsHeight, 36)}
+                  remote={mode === 'online' || isWebTarget()}
+                  linkRef={secondLinkRef}
+                  onUserScroll={onSecondScroll}
+                />
+              )}
 
               {/* Each tab keeps its own reader and results list mounted, one in
                   front: switching tabs fetches nothing and moves no scroll. */}
@@ -721,6 +857,12 @@ function App() {
                     api={api}
                     splitterRatio={splitterRatio}
                     onSplitterDrag={setSplitterRatio}
+                    readingRatio={readingRatio}
+                    onReadingDrag={setReadingRatio}
+                    readerInset={readerInset}
+                    mainLinkRef={mainLinkRef}
+                    onMainUserScroll={onMainScroll}
+                    onOpenSecond={handleOpenSecondFromResult}
                     autoShowToc={uiSettings.autoShowToc}
                     tocOpenRequest={tocOpenRequest}
                     remote={mode === 'online' || isWebTarget()}
@@ -754,7 +896,12 @@ function App() {
         )}
 
         {textBrowserOpen && (
-          <MetadataBrowser onClose={() => setTextBrowserOpen(false)} onOpenText={handleOpenText} />
+          <MetadataBrowser
+            onClose={() => setTextBrowserOpen(false)}
+            onOpenText={handleOpenText}
+            // Beside a main text only: with none open there is nothing to read it next to.
+            onOpenSideBySide={activeTab?.currentBookId != null ? handleOpenSecondFromBook : undefined}
+          />
         )}
 
         {bugOpen && (

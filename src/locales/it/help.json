@@ -214,6 +214,16 @@
         "limits": "Fino a 2.000 righe, in CSV o Excel, con metadati, volume e pagina, e il testo corrispondente"
       }
     },
+    "sideBySide": {
+      "title": "Due testi affiancati",
+      "items": {
+        "open": "Apra un secondo testo accanto a quello che sta leggendo: il pulsante di affiancamento alla fine del titolo di un risultato, oppure <strong>Apri affiancato</strong> in Sfoglia testi",
+        "stays": "Resta al suo posto quando cambia scheda; un clic su un risultato sposta solo il lettore principale",
+        "back": "Aprire un altro testo al suo posto conserva il primo: <strong>Indietro</strong> vi ritorna alla pagina in cui l’ha lasciato",
+        "link": "<strong>Collega scorrimento</strong> muove i due testi della stessa distanza; tenga premuto Maiusc durante lo scorrimento per muoverne uno solo",
+        "main": "<strong>Apri come principale</strong> dà al secondo testo una scheda propria; trascini la linea tra i testi per ridimensionare"
+      }
+    },
     "history": {
       "title": "Cronologia e ricerche salvate",
       "items": {

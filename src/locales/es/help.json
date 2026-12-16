@@ -214,6 +214,16 @@
         "limits": "Hasta 2000 filas, en CSV o Excel, con los metadatos, el volumen y la página, y el texto coincidente"
       }
     },
+    "sideBySide": {
+      "title": "Dos textos en paralelo",
+      "items": {
+        "open": "Abra un segundo texto junto al que está leyendo: el botón de vista en paralelo al final del título de un resultado, o <strong>Abrir en paralelo</strong> en Explorar textos",
+        "stays": "Permanece al cambiar de pestaña; hacer clic en un resultado solo mueve el lector principal",
+        "back": "Abrir otro texto en su lugar conserva el primero: <strong>Atrás</strong> vuelve a él en la página donde lo dejó",
+        "link": "<strong>Vincular desplazamiento</strong> mueve ambos textos la misma distancia; mantenga Mayús al desplazar para mover solo uno",
+        "main": "<strong>Abrir como principal</strong> da al segundo texto su propia pestaña; arrastre la línea entre los textos para cambiar el tamaño"
+      }
+    },
     "history": {
       "title": "Historial y búsquedas guardadas",
       "items": {

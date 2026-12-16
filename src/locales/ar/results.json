@@ -63,6 +63,7 @@
     "allLoaded_other": "حُمّلت جميع النتائج ({{shown}})"
   },
   "row": {
+    "openSideBySide": "فتح بجانب النص الرئيسي",
     "bookFallbackTitle": "الكتاب {{id}}"
   },
   "citation": {

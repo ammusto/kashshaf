@@ -78,6 +78,7 @@
     }
   },
   "detail": {
+    "openSideBySide": "فتح جنبًا إلى جنب",
     "backToList": "العودة إلى القائمة",
     "openText": "فتح النص",
     "unknownAuthor": "مؤلف غير معروف",

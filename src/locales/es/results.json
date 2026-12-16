@@ -45,6 +45,7 @@
     "allLoaded_other": "Se cargaron los {{shown}} resultados"
   },
   "row": {
+    "openSideBySide": "Abrir junto al texto principal",
     "bookFallbackTitle": "Libro {{id}}"
   },
   "citation": {

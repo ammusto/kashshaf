@@ -1,4 +1,16 @@
 {
+  "second": {
+    "label": "Secondo testo",
+    "back": "Indietro",
+    "backTitle": "Torna al testo precedente, alla pagina in cui l’ha lasciato",
+    "link": "Collega scorrimento",
+    "linkTitle": "Scorri i due testi insieme. Tenga premuto Maiusc durante lo scorrimento per muoverne uno solo.",
+    "openAsMain": "Apri come principale",
+    "openAsMainTitle": "Apri questo testo in una scheda propria, a questa pagina",
+    "close": "Chiudi il secondo testo",
+    "resize": "Trascini per ridimensionare",
+    "boundaryName": "secondo testo"
+  },
   "panel": {
     "bookFallbackTitle": "Libro {{id}}",
     "cite": "Cita",

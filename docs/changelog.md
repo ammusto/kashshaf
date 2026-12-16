@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.9.9] — 2026-12-15
+
+**Two texts side by side.** A second text opens beside the main reader, from a result or from Browse Texts, with Back, linked scrolling and Open as main.
+
+**Reader.** Pages are up to 1200px wide, and headings are green and slightly larger.
+
 ## [0.9.8] — 2026-12-14
 
 **Announcements.** They appear in the app's language, and their links open in the browser.

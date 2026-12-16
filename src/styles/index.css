@@ -91,8 +91,8 @@ textarea.font-arabic {
   --color-app-text-primary: #22201C;
   --color-app-text-secondary: #5F5A52;
   --color-app-text-tertiary: #8F897E;
-  /* Headings in the reader: sepia, a tone warmer than the accent. */
-  --color-app-heading: #6B4A2B;
+  /* Headings in the reader: the brand green, as on the Search button. */
+  --color-app-heading: #1F4A2B;
   --color-app-accent: #7A7873;
   --color-app-accent-hover: #66635E;
   --color-app-accent-dark: #66635E;
@@ -252,4 +252,8 @@ html[lang="ar"] body {
   border-bottom: 2px solid #6F6BA8;
   padding: 0 2px;
   border-radius: 2px;
+}
+/* Headings inside the page text sit a little larger than the body. */
+span[data-heading].text-app-heading {
+  font-size: 1.15em;
 }

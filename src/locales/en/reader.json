@@ -1,4 +1,16 @@
 {
+  "second": {
+    "label": "Second text",
+    "back": "Back",
+    "backTitle": "Back to the previous text, at the page you left it on",
+    "link": "Link scrolling",
+    "linkTitle": "Scroll both texts together. Hold Shift while scrolling to move one alone.",
+    "openAsMain": "Open as main",
+    "openAsMainTitle": "Open this text in a tab of its own, at this page",
+    "close": "Close the second text",
+    "resize": "Drag to resize",
+    "boundaryName": "second text"
+  },
   "panel": {
     "bookFallbackTitle": "Book {{id}}",
     "cite": "Cite",

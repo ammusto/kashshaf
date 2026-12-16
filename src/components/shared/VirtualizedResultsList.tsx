@@ -18,6 +18,8 @@ interface VirtualizedResultsListProps {
   maxResults: number;
   /** The page open in the reader, so its row can be marked. */
   selected?: SelectedPage | null;
+  /** Opens a result beside the main reader. */
+  onOpenSecond?: (result: SearchResult) => void;
 }
 
 /** A result row's identity: a page of a book. */
@@ -37,6 +39,7 @@ export function VirtualizedResultsList({
   loadedAll = false,
   maxResults,
   selected = null,
+  onOpenSecond,
 }: VirtualizedResultsListProps) {
   const { t } = useTranslation('results');
   const parentRef = useRef<HTMLDivElement>(null);
@@ -118,6 +121,7 @@ export function VirtualizedResultsList({
               <SearchResultRow
                 result={result}
                 onClick={() => onResultClick(result)}
+                onOpenSecond={onOpenSecond ? () => onOpenSecond(result) : undefined}
                 selected={
                   selected !== null &&
                   selected.id === result.id &&

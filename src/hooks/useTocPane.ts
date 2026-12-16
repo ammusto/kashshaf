@@ -1,4 +1,4 @@
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
 /**
  * Whether the contents pane is open, and how wide.
@@ -108,16 +108,37 @@ const onKey = (e: KeyboardEvent) => {
   toggle();
 };
 
-export function useTocPane(): TocPane {
-  const open = useSyncExternalStore(subscribe, getOpen);
+const NOTHING = () => {};
+
+/**
+ * `own`: a pane of this reader's alone, which starts closed and opens only
+ * from its own Contents button. The second text's reader has one: nothing
+ * the session remembers, no result click, no Open Text and no shortcut
+ * opens it. Only the width is shared.
+ */
+export function useTocPane(own = false): TocPane {
+  const shared = useSyncExternalStore(subscribe, getOpen);
   const width = useSyncExternalStore(subscribe, getWidth);
+  const [ownOpen, setOwnOpen] = useState(false);
 
   useEffect(() => {
+    if (own) return;
     if (mountedReaders++ === 0) window.addEventListener('keydown', onKey);
     return () => {
       if (--mountedReaders === 0) window.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [own]);
 
-  return { open, toggle, close, openedFromResult, openExplicitly, width, setWidth };
+  if (own) {
+    return {
+      open: ownOpen,
+      toggle: () => setOwnOpen((v) => !v),
+      close: () => setOwnOpen(false),
+      openedFromResult: NOTHING,
+      openExplicitly: NOTHING,
+      width,
+      setWidth,
+    };
+  }
+  return { open: shared, toggle, close, openedFromResult, openExplicitly, width, setWidth };
 }

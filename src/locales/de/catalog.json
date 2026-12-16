@@ -66,6 +66,7 @@
     }
   },
   "detail": {
+    "openSideBySide": "Nebeneinander öffnen",
     "backToList": "Zurück zur Liste",
     "openText": "Text öffnen",
     "unknownAuthor": "Unbekannter Autor",

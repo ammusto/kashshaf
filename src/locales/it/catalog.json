@@ -70,6 +70,7 @@
     }
   },
   "detail": {
+    "openSideBySide": "Apri affiancato",
     "backToList": "Torna all'elenco",
     "openText": "Apri testo",
     "unknownAuthor": "Autore sconosciuto",

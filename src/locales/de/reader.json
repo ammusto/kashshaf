@@ -1,4 +1,16 @@
 {
+  "second": {
+    "label": "Zweiter Text",
+    "back": "Zurück",
+    "backTitle": "Zurück zum vorherigen Text, auf der Seite, auf der Sie ihn verlassen haben",
+    "link": "Bildlauf koppeln",
+    "linkTitle": "Beide Texte gemeinsam scrollen. Halten Sie beim Scrollen die Umschalttaste, um nur einen zu bewegen.",
+    "openAsMain": "Als Haupttext öffnen",
+    "openAsMainTitle": "Diesen Text in einem eigenen Tab auf dieser Seite öffnen",
+    "close": "Zweiten Text schließen",
+    "resize": "Zum Ändern der Größe ziehen",
+    "boundaryName": "zweiter Text"
+  },
   "panel": {
     "bookFallbackTitle": "Buch {{id}}",
     "cite": "Zitieren",

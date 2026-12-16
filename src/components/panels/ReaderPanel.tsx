@@ -38,6 +38,12 @@ interface ReaderPanelProps {
   onNavigateToLabel?: (partLabel: string, pageNumber: string) => Promise<boolean>;
   /** The pages come from the API server (online mode or the web build), not a local corpus. */
   remote?: boolean;
+  /** The second text's reader: a tighter header, and a contents pane of its own that starts closed. */
+  compact?: boolean;
+  /** Given the scrolling reader's handle, for linking two readers' scrolling. */
+  linkRef?: React.MutableRefObject<ContinuousReaderHandle | null>;
+  /** The user scrolled this reader by so many pixels. */
+  onUserScroll?: (delta: number) => void;
 }
 
 /**
@@ -55,6 +61,9 @@ interface ReaderPanelProps {
  */
 const NONE: readonly number[] = Object.freeze([]);
 
+/** The second text's pane is narrow by nature: its contents pane yields only below this much text. */
+const SECOND_READER_MIN_WIDTH = 260;
+
 export function ReaderPanel({
   api,
   bookId,
@@ -67,12 +76,23 @@ export function ReaderPanel({
   onActivePage,
   onNavigateToLabel,
   remote = false,
+  compact = false,
+  linkRef,
+  onUserScroll,
 }: ReaderPanelProps) {
   const { t } = useTranslation('reader');
   const { booksMap, authorsMap, genresMap } = useBooks();
   const [selectedToken, setSelectedToken] = useState<Token | null>(null);
   const [popupPosition, setPopupPosition] = useState({ x: 0, y: 0 });
-  const readerRef = useRef<ContinuousReaderHandle>(null);
+  const readerRef = useRef<ContinuousReaderHandle | null>(null);
+  // The reader's handle, kept here and handed to whoever links this reader.
+  const setReader = useCallback(
+    (handle: ContinuousReaderHandle | null) => {
+      readerRef.current = handle;
+      if (linkRef) linkRef.current = handle;
+    },
+    [linkRef]
+  );
 
   const [partLabelInput, setPartLabelInput] = useState('');
   const [pageNumberInput, setPageNumberInput] = useState('');
@@ -94,7 +114,8 @@ export function ReaderPanel({
 
   // --- the contents pane
   const toc = useBookToc(api, bookId);
-  const tocPane = useTocPane();
+  // The second text's contents pane is its own and starts closed.
+  const tocPane = useTocPane(compact);
   // A book loaded from a result click opens the pane, the first time in the
   // session; after that it stays as the user left it.
   useEffect(() => {
@@ -125,8 +146,11 @@ export function ReaderPanel({
     ro.observe(el);
     return () => ro.disconnect();
   }, []);
-  const tocYields = rootWidth !== null && rootWidth > 0 && rootWidth - tocPane.width < READER_MIN_WIDTH;
-  const tocShown = tocPane.open && !tocYields;
+  const tocYields = rootWidth !== null && rootWidth > 0 && rootWidth - tocPane.width < (compact ? SECOND_READER_MIN_WIDTH : READER_MIN_WIDTH);
+  // A text with no headings has nothing to show: its pane never opens,
+  // whatever the session or a setting asked for, and the button says why.
+  const noToc = toc.availability === 'ready' && toc.rows.length === 0;
+  const tocShown = tocPane.open && !tocYields && !noToc;
 
   const book = bookId !== null ? booksMap.get(bookId) : null;
   // The citation needs the full row; fetched when the Cite modal is open.
@@ -285,7 +309,7 @@ export function ReaderPanel({
   const handleClosePopup = useCallback(() => setSelectedToken(null), []);
 
   if (bookId === null) {
-    return <div className="h-full bg-white" />;
+    return <div className="h-full bg-app-bg" />;
   }
 
   const citeVolume = active?.part_label ?? '';
@@ -294,7 +318,7 @@ export function ReaderPanel({
   return (
     <div className="h-full flex flex-col bg-white">
       {/* Header */}
-      <div className="h-20 border-b border-app-border-light px-8 flex items-center gap-4 flex-shrink-0 bg-app-surface">
+      <div className={`h-20 border-b border-app-border-light flex items-center flex-shrink-0 bg-app-surface ${compact ? 'px-3 gap-2' : 'px-8 gap-4'}`}>
         <button
           onClick={() => setShowCite(true)}
           disabled={!book}
@@ -389,11 +413,15 @@ export function ReaderPanel({
             move it, and the page box with Go places a page. */}
         <button
           type="button"
-          onClick={tocPane.toggle}
-          aria-pressed={tocPane.open}
-          title={tocYields && tocPane.open ? t('panel.contentsHiddenTitle') : t('panel.contentsTitle')}
+          // Not `disabled`: a disabled button may show no tooltip, and the tooltip is the explanation.
+          onClick={noToc ? undefined : tocPane.toggle}
+          aria-disabled={noToc || undefined}
+          aria-pressed={tocPane.open && !noToc}
+          title={noToc ? t('toc.noToc') : tocYields && tocPane.open ? t('panel.contentsHiddenTitle') : t('panel.contentsTitle')}
           className={`px-3 py-2 rounded text-xs font-medium transition-colors border flex-shrink-0
-                     ${tocPane.open
+                     ${noToc
+                       ? 'bg-app-surface-variant text-app-text-primary border-app-border-light opacity-50 cursor-not-allowed'
+                       : tocPane.open
                        ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
                        : 'bg-app-surface-variant text-app-text-primary border-app-border-light hover:bg-app-row-hover'}`}
         >
@@ -409,8 +437,9 @@ export function ReaderPanel({
 
       <div ref={rootRef} className="flex-1 min-h-0 flex">
         <ContinuousReader
-          ref={readerRef}
+          ref={setReader}
           stack={stack}
+          onUserScroll={onUserScroll}
           matchesFor={matchesForIndex}
           pageTermsFor={pageTermsFor}
           continuesFor={continuesFor}

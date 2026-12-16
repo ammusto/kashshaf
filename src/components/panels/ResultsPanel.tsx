@@ -28,6 +28,8 @@ interface ResultsPanelProps {
   onVariantClick?: (tuple: string[]) => void;
   /** The page open in the reader: its row is marked. */
   selected?: SelectedPage | null;
+  /** Opens a result beside the main reader. */
+  onOpenSecond?: (result: SearchResult) => void;
 }
 
 export function ResultsPanel({
@@ -43,6 +45,7 @@ export function ResultsPanel({
   onLoadVariants,
   onVariantClick,
   selected = null,
+  onOpenSecond,
 }: ResultsPanelProps) {
   const { t } = useTranslation('results');
   const { booksMap, authorsMap, genresMap } = useBooks();
@@ -151,6 +154,7 @@ export function ResultsPanel({
         <VirtualizedResultsList
           results={results.results}
           onResultClick={onResultClick}
+          onOpenSecond={onOpenSecond}
           onLoadMore={onLoadMore}
           loadingMore={loadingMore}
           totalHits={results.total_hits}

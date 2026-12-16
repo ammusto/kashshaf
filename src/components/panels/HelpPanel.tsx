@@ -326,6 +326,16 @@ function FeaturesTab() {
         </ul>
       </Section>
 
+      <Section title={t('features.sideBySide.title')}>
+        <ul className="list-disc list-inside text-app-text-secondary space-y-1">
+          <li><Trans t={t} i18nKey="features.sideBySide.items.open" components={strongTag} /></li>
+          <li>{t('features.sideBySide.items.stays')}</li>
+          <li><Trans t={t} i18nKey="features.sideBySide.items.back" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.sideBySide.items.link" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.sideBySide.items.main" components={strongTag} /></li>
+        </ul>
+      </Section>
+
       <Section title={t('features.history.title')}>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
           <li><Trans t={t} i18nKey="features.history.items.history" components={strongTag} /></li>

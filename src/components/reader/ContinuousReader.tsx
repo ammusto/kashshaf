@@ -68,6 +68,13 @@ interface ContinuousReaderProps {
   /** Single-part books print the page number alone. */
   multiPart: boolean;
   onBackgroundClick?: () => void;
+  /**
+   * The user scrolled the column by this many pixels (the wheel, the keys).
+   * Not the reader's own scrolls: a placement, a glide, a correction that
+   * holds the view still, a scroll made through `scrollByLinked`, or a held
+   * scrollbar. What a second reader linked to this one follows.
+   */
+  onUserScroll?: (delta: number) => void;
 }
 
 /**
@@ -104,6 +111,16 @@ export function pageLabel(entry: PageEntry, multiPart: boolean, position?: numbe
 export interface ContinuousReaderHandle {
   /** The one way the view moves. */
   goTo: (index: number) => void;
+  /**
+   * Scroll by a distance on behalf of a reader linked to this one. The pages
+   * are followed as for a scroll of the user's, but it is not reported
+   * through `onUserScroll`. Returns the distance moved: 0 while a placement
+   * or a glide is in flight or the scrollbar is held, less than asked at
+   * either end of the book.
+   */
+  scrollByLinked: (delta: number) => number;
+  /** The scrolling element. */
+  scrollElement: () => HTMLElement | null;
 }
 
 /**
@@ -131,6 +148,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     onActivePage,
     multiPart,
     onBackgroundClick,
+    onUserScroll,
   }: ContinuousReaderProps,
   ref
 ) {
@@ -145,12 +163,20 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
   /** A glide is in flight; its landing is being watched. */
   const gliding = useRef(false);
   const rafPending = useRef(false);
-  /** The page in view and where its top sat, so a re-render can put it back. */
-  const pinned = useRef<{ index: number; top: number } | null>(null);
+  /** The page in view, where its top sat and at what scroll position, so a re-render can put it back. */
+  const pinned = useRef<{ index: number; top: number; scroll: number } | null>(null);
   /** Where the reader last put the scroll itself, while that is still true. */
   const selfTop = useRef<number | null>(null);
   /** The scroll position last reported, for the direction of travel. */
   const lastTop = useRef(0);
+  /**
+   * The scroll position a linked reader has been told about: every scroll
+   * event moves it, and so does every scroll the reader makes itself, so
+   * the difference at a scroll of the user's is the user's alone.
+   */
+  const linkTop = useRef(0);
+  const onUserScrollRef = useRef(onUserScroll);
+  onUserScrollRef.current = onUserScroll;
   /** What was last reported in view, so the same report is not made twice. */
   const lastReported = useRef<{ indices: number[]; direction: ScrollDirection } | null>(null);
   /** Which way the user last scrolled; forward until they have. */
@@ -239,7 +265,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     const c = containerRef.current;
     const el = elements.current.get(index);
     if (!c || !el) return;
-    pinned.current = { index, top: el.getBoundingClientRect().top - c.getBoundingClientRect().top };
+    pinned.current = { index, top: el.getBoundingClientRect().top - c.getBoundingClientRect().top, scroll: c.scrollTop };
   }, []);
 
   /**
@@ -247,6 +273,10 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
    * layout effect after every render, and synchronously from a resize
    * report, so a page that changed height after mounting moves nothing on
    * screen.
+   *
+   * Only what the layout moved is corrected. The column may have been
+   * scrolled since the page was pinned (the wheel, or a linked reader), and
+   * taking that back as well made the text skip at every page boundary.
    */
   const repin = useCallback(() => {
     const c = containerRef.current;
@@ -255,10 +285,18 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     if (!c || !keep || dragging.current) return;
     const el = elements.current.get(keep.index);
     if (!el) return;
-    const delta = el.getBoundingClientRect().top - c.getBoundingClientRect().top - keep.top;
-    if (Math.abs(delta) < 0.5) return;
-    holdFrame(c.scrollTop + delta);
-    c.scrollTop += delta;
+    const before = c.scrollTop;
+    let scrolled = before - keep.scroll;
+    // A column that got shorter is cut back to its new end by the browser: that is layout, not scrolling.
+    const end = c.scrollHeight - c.clientHeight;
+    if (scrolled < 0 && end > 0 && before >= end - 1) scrolled = 0;
+    const shift = el.getBoundingClientRect().top - c.getBoundingClientRect().top - keep.top + scrolled;
+    if (Math.abs(shift) < 0.5) return;
+    holdFrame(before + shift);
+    c.scrollTop = before + shift;
+    const applied = c.scrollTop - before;
+    linkTop.current += applied;
+    keep.scroll = c.scrollTop - scrolled;
   }, [holdFrame]);
 
   const registerPage = useCallback((index: number, el: HTMLElement | null) => {
@@ -291,10 +329,14 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
       rafPending.current = false;
       const c = containerRef.current;
       if (!c || spine.length === 0) return;
+      const moved = c.scrollTop - linkTop.current;
+      linkTop.current = c.scrollTop;
       // Until a placement or a glide has landed nothing is followed: the
       // only scrolls are the reader's own.
       if (placingRef.current || gliding.current) return;
-      if (isSelfScroll(c.scrollTop)) return;
+      // Every scroll of the reader's own is already out of `moved`, so a
+      // correction in the same frame does not hide a scroll of the user's.
+      if (isSelfScroll(c.scrollTop) && Math.abs(moved) < 0.5) return;
       // A held scrollbar: say which page the pane is over, and nothing else.
       if (dragging.current) {
         setDragIndex(pageAtTop() ?? pageAtScroll(c.scrollTop + CARD_GAP + 1));
@@ -309,6 +351,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
       setAnchorIndex(index);
       pin(index);
       reportVisible();
+      if (Math.abs(moved) >= 0.5) onUserScrollRef.current?.(moved);
     });
     // `isSelfScroll` closes over refs only.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -407,6 +450,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
           return;
         }
         gliding.current = false;
+        linkTop.current = cur.scrollTop;
         const observed = pageAtTop() ?? target;
         setAnchorIndex(observed);
         pin(observed);
@@ -436,7 +480,18 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     [spine.length, pages, heights, glideTo, setAnchorIndex]
   );
 
-  useImperativeHandle(ref, () => ({ goTo }), [goTo]);
+  const scrollByLinked = useCallback((delta: number): number => {
+    const c = containerRef.current;
+    if (!c || placingRef.current || gliding.current || dragging.current) return 0;
+    const before = c.scrollTop;
+    c.scrollTop = before + delta;
+    // Already told: the scroll event this causes is followed, not reported.
+    linkTop.current = c.scrollTop;
+    return c.scrollTop - before;
+  }, []);
+  const scrollElement = useCallback(() => containerRef.current, []);
+
+  useImperativeHandle(ref, () => ({ goTo, scrollByLinked, scrollElement }), [goTo, scrollByLinked, scrollElement]);
 
   // --- a request from outside (opening at a page, a clicked result, a
   //     contents entry): goTo, like everything else
@@ -479,6 +534,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     if (Math.abs(top - c.scrollTop) < 0.5) return;
     holdFrame(top);
     c.scrollTop = top;
+    linkTop.current = c.scrollTop;
     pin(target);
   });
 
@@ -495,6 +551,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     if (Math.abs(top - c.scrollTop) > 0.5) {
       holdFrame(top);
       c.scrollTop = top;
+      linkTop.current = c.scrollTop;
     }
     pin(placing.index);
     if (pages.has(placing.index) && heights.has(placing.index)) {
@@ -583,6 +640,8 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
       onScroll={handleScroll}
       onMouseDown={handleMouseDown}
       onClick={onBackgroundClick}
+      // The reader holds its own place; the browser's scroll anchoring would correct it a second time.
+      style={{ overflowAnchor: 'none' }}
       className="flex-1 overflow-y-auto bg-app-bg scrollbar-wide"
       data-testid="reader-scroll"
     >
@@ -601,7 +660,7 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
           </div>
         </div>
       )}
-      <div className="max-w-4xl mx-auto px-6 pt-6">
+      <div className="max-w-[1200px] mx-auto px-6 pt-6">
         <div style={{ height: before }} aria-hidden data-testid="spacer-before" />
         {items}
         <div style={{ height: after }} aria-hidden data-testid="spacer-after" />

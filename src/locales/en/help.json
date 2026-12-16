@@ -214,6 +214,16 @@
         "limits": "Up to 2,000 rows, as CSV or Excel, with metadata, volume and page, and the matched text"
       }
     },
+    "sideBySide": {
+      "title": "Two Texts Side by Side",
+      "items": {
+        "open": "Open a second text beside the one you are reading: the side-by-side button at the end of a result's title, or <strong>Open Side by Side</strong> in Browse Texts",
+        "stays": "It stays while you change tabs; clicking a result still moves the main reader only",
+        "back": "Opening another text in its place keeps the first: <strong>Back</strong> returns to it at the page you left",
+        "link": "<strong>Link scrolling</strong> moves both texts together by the same distance; hold Shift while scrolling to move one alone",
+        "main": "<strong>Open as main</strong> gives the second text a tab of its own; drag the line between the texts to resize"
+      }
+    },
     "history": {
       "title": "History and Saved Searches",
       "items": {

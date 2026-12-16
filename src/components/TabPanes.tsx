@@ -1,11 +1,12 @@
-import { memo, useCallback, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { PageEntry, SearchResult } from '../types';
 import type { SearchAPI } from '../api';
 import type { SearchTab, SearchContext } from '../types/search';
 import { ErrorBoundary } from '@kashshaf/shared';
 import { ReaderPanel, ResultsPanel } from './panels';
-import { DraggableSplitter, SPLITTER_MAX_RATIO } from './ui';
+import { DraggableSplitter } from './ui';
+import type { ContinuousReaderHandle } from './reader/ContinuousReader';
 import { describeProximityQuery } from '../utils/proximityQuery';
 import { highlightRequestOf } from '../utils/highlightRequest';
 import { MAX_RESULTS } from '../constants/search';
@@ -36,6 +37,16 @@ interface TabPanesProps {
   api: SearchAPI;
   splitterRatio: number;
   onSplitterDrag: (ratio: number) => void;
+  /** The reader's share of the height in a tab opened to read a text. */
+  readingRatio: number;
+  onReadingDrag: (ratio: number) => void;
+  /** Room kept at the end of the reader for the second text (a CSS length); the results run under both. */
+  readerInset?: string;
+  /** Given the reader of the tab in front, for linked scrolling. */
+  mainLinkRef?: React.MutableRefObject<ContinuousReaderHandle | null>;
+  onMainUserScroll?: (delta: number) => void;
+  /** Opens a result beside the main reader, using this tab's search for its highlights. */
+  onOpenSecond?: (result: SearchResult, context: SearchContext) => void;
   autoShowToc: boolean;
   tocOpenRequest: number;
   remote: boolean;
@@ -67,6 +78,12 @@ export const TabPanes = memo(function TabPanes({
   api,
   splitterRatio,
   onSplitterDrag,
+  readingRatio,
+  onReadingDrag,
+  readerInset,
+  mainLinkRef,
+  onMainUserScroll,
+  onOpenSecond,
   autoShowToc,
   tocOpenRequest,
   remote,
@@ -81,15 +98,21 @@ export const TabPanes = memo(function TabPanes({
 }: TabPanesProps) {
   const { t } = useTranslation('app');
   // A tab opened to read a text has no results to show: its results pane
-  // starts at its minimum height, and that is its own, so the search tabs
-  // keep the height the user gave them.
+  // starts at its minimum height, and that is the reading tabs' own, so the
+  // search tabs keep the height the user gave them.
   const reading = tab?.textBookId != null;
-  const [readingRatio, setReadingRatio] = useState(SPLITTER_MAX_RATIO);
   const ratio = reading ? readingRatio : splitterRatio;
-  const onDrag = reading ? setReadingRatio : onSplitterDrag;
+  const onDrag = reading ? onReadingDrag : onSplitterDrag;
   // Read from a ref so the reader's callback is stable across tab updates.
   const tabRef = useRef(tab);
   tabRef.current = tab;
+  const handleOpenSecond = useCallback(
+    (result: SearchResult) => {
+      const own = tabRef.current;
+      if (own) onOpenSecond?.(result, own.searchContext);
+    },
+    [onOpenSecond]
+  );
 
   // Where the reader should be. Only the coordinates: it loads the pages itself.
   const anchor = useMemo(
@@ -130,7 +153,12 @@ export const TabPanes = memo(function TabPanes({
       aria-hidden={!active}
       data-testid={active ? 'tab-panes' : 'tab-panes-behind'}
     >
-      <div style={{ flex: ratio }} data-testid={active ? 'reader-pane' : undefined} className="overflow-hidden shadow-app-md bg-white flex flex-col">
+      <div
+        style={{ flex: ratio, marginInlineEnd: readerInset }}
+        data-testid={active ? 'reader-pane' : undefined}
+        // With no text open the pane is the app's own background, nothing more.
+        className={`overflow-hidden flex flex-col ${tab?.currentBookId != null ? 'shadow-app-md bg-white' : 'bg-app-bg'}`}
+      >
         {/* A fault in the reader shows a message here, not a white app. */}
         <ErrorBoundary what={t('reader.boundaryName')} onError={(e) => console.error('reader failed', e)}>
           <ReaderPanel
@@ -145,6 +173,8 @@ export const TabPanes = memo(function TabPanes({
             onActivePage={handleActivePage}
             onNavigateToLabel={onNavigateToLabel}
             remote={remote}
+            linkRef={active ? mainLinkRef : undefined}
+            onUserScroll={active ? onMainUserScroll : undefined}
           />
         </ErrorBoundary>
       </div>
@@ -161,6 +191,7 @@ export const TabPanes = memo(function TabPanes({
               : undefined
           }
           onResultClick={onResultClick}
+          onOpenSecond={onOpenSecond ? handleOpenSecond : undefined}
           selected={selected}
           // The handlers act on the tab in front; a list behind asks for nothing.
           onLoadMore={active ? onLoadMore : NOTHING}
