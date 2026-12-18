@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.9.10] — 2026-12-17
 
 **Variants (experimental).** A third search: highlight a passage, pick the words that matter, and find other passages that contain them. Turn on **Show experimental features** in Settings to use it.
 
