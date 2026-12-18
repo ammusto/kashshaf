@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 
 interface SaveCollectionModalProps {
   isOpen: boolean;
@@ -27,6 +28,8 @@ export function SaveCollectionModal({
   const [description, setDescription] = useState(initialDescription);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEscape(isOpen && !saving ? onClose : null);
 
   // Reset form when modal opens
   useEffect(() => {

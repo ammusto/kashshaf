@@ -1,0 +1,110 @@
+{
+  "empty": {
+    "how": "Evidenzi del testo in un libro per trovarne le varianti. Per saperne di più, consulti la",
+    "help": "Guida",
+    "recent": "Ricerche di varianti recenti"
+  },
+  "passage": {
+    "heading": "Passo",
+    "recent": "Recenti",
+    "clear": "Cancella",
+    "hint": "Clicchi su una parola per aggiungerla. Trascini su parole vicine per aggiungerle come frase.",
+    "cut": "Sono mostrate solo le prime {{n}} parole.",
+    "tooMany": "Una ricerca accetta al massimo {{n}} termini.",
+    "tooLong": "Una frase accetta al massimo {{n}} parole.",
+    "inUse": "Alcune di queste parole sono in un termine che ha modificato. Rimuova prima quel termine."
+  },
+  "term": {
+    "term": "Termine {{n}}",
+    "phrase": "Frase {{n}}",
+    "nothing": "niente selezionato",
+    "use": "{{label}}: usa {{field}}",
+    "edited": "modificato",
+    "editedTitle": "Non corrisponde più al passo",
+    "required": "obbligatorio",
+    "requiredTitle": "Ogni risultato deve contenere questo termine",
+    "requiredLabel": "{{label}}: obbligatorio",
+    "remove": "Rimuovi {{label}}"
+  },
+  "fields": {
+    "surface": "superficie",
+    "lemma": "lemma",
+    "root": "radice"
+  },
+  "synonym": {
+    "add": "Aggiungi sinonimo",
+    "label": "Sinonimo {{n}}",
+    "remove": "Rimuovi {{label}}",
+    "fillIn": "Completa",
+    "fillInTitle": "Ricava le altre righe da quella che ha scritto"
+  },
+  "check": {
+    "missing": "non nel corpus",
+    "noRoot": "senza radice"
+  },
+  "settings": {
+    "atLeast": "Almeno",
+    "atLeastLabel": "Quanti termini servono in un risultato",
+    "all": "tutti ({{n}})",
+    "ofTerms": "di {{total}} termini",
+    "distance": "Distanza",
+    "page": "Stessa pagina",
+    "pageTitle": "Ovunque in una pagina, o entro il numero di parole a cavallo di due pagine",
+    "ordered": "In questo ordine",
+    "orderedTitle": "I termini devono susseguirsi come sono elencati qui",
+    "sort": "Ordina",
+    "best": "corrispondenza migliore prima",
+    "earliest": "più antichi prima",
+    "within": "Entro",
+    "words": "parole",
+    "wordsLabel": "Numero di parole entro cui deve stare tutto",
+    "wordsTitle": "Tutte le parole trovate stanno entro questo numero di parole, anche a cavallo di due pagine"
+  },
+  "logic": {
+    "and": "E",
+    "or": "O",
+    "atLeast": "almeno {{n}} di {{total}}",
+    "required": "(obbligatorio)",
+    "page": "stessa pagina",
+    "ordered": "in questo ordine",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "words": "entro {{n}} parole"
+  },
+  "search": {
+    "submit": "Cerca",
+    "searching": "Ricerca in corso...",
+    "needTwo": "Aggiunga almeno due termini per cercare.",
+    "emptyTerm": "{{label}}: niente selezionato. Selezioni una riga o lo rimuova.",
+    "failed": "Ricerca non riuscita: {{error}}",
+    "needsNewerServer": "Il server non offre ancora questa ricerca. Funziona con un corpus scaricato."
+  },
+  "selection": {
+    "find": "Trova varianti",
+    "title": "Cerca altre versioni di questo passo (Ctrl+Shift+F)",
+    "copy": "Copia"
+  },
+  "results": {
+    "matched": "{{n}} di {{total}}",
+    "summary_one": "{{places}} passo, testi: {{books}}",
+    "summary_many": "{{places}} passi, testi: {{books}}",
+    "summary_other": "{{places}} passi, testi: {{books}}",
+    "elapsed": "in {{ms}} ms",
+    "capped": "Queste parole sono così comuni che non tutti i punti sono stati esaminati. Parole più rare, o più termini, danno una risposta completa.",
+    "stale": "Non aggiornati: il modulo è cambiato dopo questa ricerca. Prema Cerca per aggiornare.",
+    "none": "Nessun passo riunisce {{n}} di questi {{total}} termini a questa distanza.",
+    "tryBoth": "Provi a chiedere meno termini o una distanza maggiore.",
+    "tryFewer": "Provi a chiedere meno termini.",
+    "tryWider": "Provi una distanza maggiore.",
+    "showPlaces_one": "Mostra {{n}} altro punto in questo testo",
+    "showPlaces_many": "Mostra altri {{n}} punti in questo testo",
+    "showPlaces_other": "Mostra altri {{n}} punti in questo testo",
+    "hidePlaces": "Mostra solo il punto migliore",
+    "loadMore": "Carica altri",
+    "loadingMore": "Caricamento di altri risultati...",
+    "terms": "Termini"
+  },
+  "reading": {
+    "boundaryName": "Il lettore"
+  }
+}

@@ -234,7 +234,7 @@ export function PageView({
           <div
             dir="rtl"
             data-testid="page-text"
-            className="text-xl leading-loose font-arabic text-app-text-primary select-text whitespace-pre-line"
+            className="reader-text text-xl leading-loose font-arabic text-app-text-primary select-text whitespace-pre-line"
           >
             {groups.map((g, i) =>
               'runs' in g ? (

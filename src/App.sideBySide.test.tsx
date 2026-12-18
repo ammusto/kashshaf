@@ -139,7 +139,8 @@ describe('the second text', () => {
     expect(tabTitles()).toEqual(['نص']);
     expect(resultRows().length).toBe(2);
     expect(api.combinedSearch).toHaveBeenCalledTimes(1);
-    // The contents pane is open in the main reader (the result opened it) and never opens here by itself.
+    // The contents pane of the main reader is open; here it never opens by itself.
+    fireEvent.click(within(screen.getByTestId('reader-pane')).getByRole('button', { name: 'Contents' }));
     expect(within(screen.getByTestId('reader-pane')).getByTestId('toc-pane')).toBeInTheDocument();
     expect(within(second()).queryByTestId('toc-pane')).not.toBeInTheDocument();
     fireEvent.click(within(second()).getByRole('button', { name: 'Contents' }));

@@ -80,6 +80,11 @@ fn word_letter(c: char) -> bool {
     is_arabic_letter(c) && !skipped(c)
 }
 
+/// [`word_letter`], for values typed by hand.
+pub fn is_word_letter(c: char) -> bool {
+    word_letter(c)
+}
+
 /// `buildCharToTokenMap` on the stripped text: one entry per character, the
 /// token it belongs to or `None`. A word is a run of Arabic letters, a vowel
 /// mark neither begins nor ends one, anything else ends it; a run with no

@@ -13,7 +13,8 @@
       "boolean": "Boolesch",
       "proximity": "Abstand",
       "name": "Name",
-      "wildcard": "Platzhalter"
+      "wildcard": "Platzhalter",
+      "variants": "Varianten"
     },
     "textCount_one": "{{count}} Text",
     "textCount_other": "{{count}} Texte",
@@ -35,5 +36,10 @@
     "empty": "Noch kein Suchverlauf. Ihre Suchen erscheinen hier automatisch.",
     "saveThis": "Diese Suche speichern",
     "footer": "Klicken, um eine Suche zu laden. Mit dem Stern dauerhaft speichern. Der Verlauf enthält die letzten 100 Suchen."
+  },
+  "variants": {
+    "title": "Letzte Variantensuchen",
+    "empty": "Noch keine Variantensuchen. Sie erscheinen hier automatisch.",
+    "footer": "Klicken, um eine Suche wieder ins Formular zu laden. Sie startet erst, wenn Sie Suchen drücken. Die letzten 100 bleiben erhalten."
   }
 }

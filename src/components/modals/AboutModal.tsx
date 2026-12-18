@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import { BUG_EMAIL, REPO_URL } from '../../utils/bugReport';
 import { openExternal } from '../../utils/openExternal';
 
@@ -14,13 +14,7 @@ interface AboutModalProps {
 /** Kashshāf: what it is, what version, on what, and where it lives. */
 export function AboutModal({ onClose, version, target, corpusVersion }: AboutModalProps) {
   const { t } = useTranslation('system');
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>

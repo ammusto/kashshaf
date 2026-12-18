@@ -232,6 +232,7 @@ export function usePageStack({ api, bookId, anchor, highlight = null }: UsePageS
           terms: highlight?.terms,
           namePatterns: highlight?.namePatterns,
           pageTerms: highlight?.pageTerms,
+          passage: highlight?.passage,
         })
         .then((bundle) => {
           if (gen !== generation.current) return;

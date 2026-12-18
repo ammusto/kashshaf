@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import type { SearchInput } from '../types/search';
 import type { ProximityInput } from '../components/sidebar/ProximityInputRow';
 import type { AppSearchMode } from '../types/search';
+import type { VariantsForm } from '../types/passage';
 import type { NameFormData } from '../utils/namePatterns';
 import { createEmptyNameForm } from '../utils/namePatterns';
 
@@ -48,6 +49,10 @@ export interface SearchFormState {
   setNameFormData: (v: NameFormData[]) => void;
   generatedPatterns: string[][];
   setGeneratedPatterns: (v: string[][]) => void;
+
+  // variants: the highlighted passage and the query built from it; null before one is highlighted
+  variantsForm: VariantsForm | null;
+  setVariantsForm: (v: VariantsForm | null) => void;
 }
 
 const emptyInput = (id: number): SearchInput => ({ id, query: '', mode: 'surface', cliticToggle: false });
@@ -69,6 +74,7 @@ export function SearchFormProvider({ children }: { children: ReactNode }) {
   const [proximityPageTerms, setProximityPageTerms] = useState<ProximityInput[]>([]);
   const [nameFormData, setNameFormData] = useState<NameFormData[]>([createEmptyNameForm('form-0')]);
   const [generatedPatterns, setGeneratedPatterns] = useState<string[][]>([]);
+  const [variantsForm, setVariantsForm] = useState<VariantsForm | null>(null);
 
   const value = useMemo<SearchFormState>(
     () => ({
@@ -95,6 +101,8 @@ export function SearchFormProvider({ children }: { children: ReactNode }) {
       setNameFormData,
       generatedPatterns,
       setGeneratedPatterns,
+      variantsForm,
+      setVariantsForm,
     }),
     [
       appSearchMode,
@@ -109,6 +117,7 @@ export function SearchFormProvider({ children }: { children: ReactNode }) {
       proximityPageTerms,
       nameFormData,
       generatedPatterns,
+      variantsForm,
     ]
   );
 

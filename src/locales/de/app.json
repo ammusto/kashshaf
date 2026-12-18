@@ -56,7 +56,8 @@
     "terms": "Begriffe",
     "names": "Namen",
     "boolean": "Boolesch",
-    "proximity": "Abstand"
+    "proximity": "Abstand",
+    "variants": "Varianten"
   },
   "metadataTooltip": {
     "title": "Titel",

@@ -17,9 +17,9 @@ function fakeStore(): SettingsStore & { data: Map<string, string> } {
 }
 
 describe('the behaviour settings', () => {
-  it('default to on when nothing is stored', async () => {
+  it('fold the sidebar and leave the contents closed when nothing is stored', async () => {
     expect(await readUiSettings(fakeStore())).toEqual(UI_SETTING_DEFAULTS);
-    expect(UI_SETTING_DEFAULTS).toEqual({ autoCollapseSidebar: true, autoShowToc: true });
+    expect(UI_SETTING_DEFAULTS).toEqual({ autoCollapseSidebar: true, autoShowToc: false, showExperimental: false });
   });
 
   it('persist across a reload', async () => {
@@ -27,18 +27,18 @@ describe('the behaviour settings', () => {
     const first = renderHook(() => useUiSettings(store));
     await waitFor(() => expect(first.result.current.loaded).toBe(true));
     act(() => first.result.current.set('autoCollapseSidebar', false));
-    act(() => first.result.current.set('autoShowToc', false));
-    expect(first.result.current.settings).toEqual({ autoCollapseSidebar: false, autoShowToc: false });
+    act(() => first.result.current.set('autoShowToc', true));
+    expect(first.result.current.settings).toEqual({ autoCollapseSidebar: false, autoShowToc: true, showExperimental: false });
     first.unmount();
     // The reload: a new hook over the same store.
     const second = renderHook(() => useUiSettings(store));
     await waitFor(() => expect(second.result.current.loaded).toBe(true));
-    expect(second.result.current.settings).toEqual({ autoCollapseSidebar: false, autoShowToc: false });
+    expect(second.result.current.settings).toEqual({ autoCollapseSidebar: false, autoShowToc: true, showExperimental: false });
   });
 
   it('ignores a value that is not a boolean', async () => {
     const store = fakeStore();
     store.data.set('ui.auto_show_toc', 'maybe');
-    expect((await readUiSettings(store)).autoShowToc).toBe(true);
+    expect((await readUiSettings(store)).autoShowToc).toBe(false);
   });
 });

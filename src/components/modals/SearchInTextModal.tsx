@@ -1,5 +1,5 @@
-import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 
 interface SearchInTextModalProps {
   /** The text in the reader, for the heading. */
@@ -19,16 +19,7 @@ interface SearchInTextModalProps {
  */
 export function SearchInTextModal({ bookTitle, onAdd, onClear, onClose }: SearchInTextModalProps) {
   const { t } = useTranslation('catalog');
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   return (
     <div

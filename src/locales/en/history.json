@@ -13,7 +13,8 @@
       "boolean": "Boolean",
       "proximity": "Proximity",
       "name": "Name",
-      "wildcard": "Wildcard"
+      "wildcard": "Wildcard",
+      "variants": "Variants"
     },
     "textCount_one": "{{count}} text",
     "textCount_other": "{{count}} texts",
@@ -35,5 +36,10 @@
     "empty": "No search history yet. Your searches will appear here automatically.",
     "saveThis": "Save this search",
     "footer": "Click to load a search. Star to save it permanently. History keeps the last 100 searches."
+  },
+  "variants": {
+    "title": "Recent Variant Searches",
+    "empty": "No variant searches yet. They will appear here automatically.",
+    "footer": "Click to put a search back in the form; it runs when you press Search. The last 100 are kept."
   }
 }

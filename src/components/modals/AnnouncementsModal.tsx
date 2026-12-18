@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import i18n from '../../i18n';
 import type { Announcement } from '../../types';
 import { localizeAnnouncement } from '../../utils/announcements';
@@ -90,6 +91,8 @@ export function AnnouncementsModal({ announcements, past = [], onDismiss }: Anno
   const handleDismiss = () => {
     onDismiss(skipFuturePopups && !hasForced, dismissibleIds);
   };
+
+  useEscape(announcements.length > 0 && !hasNonDismissibleForced ? handleDismiss : null);
 
   const handleActionClick = (url: string) => {
     void openExternal(url);

@@ -294,6 +294,32 @@ impl TokenCache {
         decode_blob(encoding, blob, self.codec.as_ref())
     }
 
+    /// How many words each page has, read from the front of its blob without
+    /// the words. A missing page has none.
+    pub fn page_lengths(&self, keys: &[PageKey]) -> Result<Vec<u32>> {
+        if keys.is_empty() {
+            return Ok(Vec::new());
+        }
+        let conn = self.open()?;
+        let encoding = if self.has_encoding_column { "encoding" } else { "1" };
+        // An encoding-2 blob begins with its word count, at most five bytes;
+        // an encoding-1 blob is four bytes a word.
+        let mut stmt = conn.prepare(&format!(
+            "SELECT {encoding}, substr(token_ids, 1, 10), length(token_ids) FROM page_tokens WHERE book_id = ?1 AND part_index = ?2 AND page_id = ?3"
+        ))?;
+        keys.iter()
+            .map(|k| {
+                let mut rows = stmt.query(rusqlite::params![k.id as i64, k.part_index as i64, k.page_id as i64])?;
+                let Some(row) = rows.next()? else { return Ok(0) };
+                let (encoding, head, bytes): (i64, Vec<u8>, i64) = (row.get(0)?, row.get(1)?, row.get(2)?);
+                if encoding == crate::blob::ENCODING_RAW_U32 {
+                    return Ok((bytes / 4) as u32);
+                }
+                Ok(crate::blob::blob_token_count(encoding, &head)? as u32)
+            })
+            .collect()
+    }
+
     /// Decoded `token_definitions.id`s for a page (cached). Missing page -> empty.
     pub fn get_ids(&self, key: &PageKey) -> Result<Arc<Vec<u32>>> {
         if let Some(ids) = self.ids.lock().unwrap().get(key) {

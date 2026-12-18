@@ -16,6 +16,7 @@ pub mod corpus_db;
 pub mod death;
 pub mod forward;
 pub mod glob;
+pub mod lexicon;
 pub mod memory;
 pub mod metadata;
 pub mod names;
@@ -52,6 +53,10 @@ pub use search::{
     PageWithMatches, ProximityImpl, ProximityQuery, ProximityStats, SearchEngine, SearchFilters, SearchMode, SearchResult, SearchResults,
     SearchTerm, SecondarySpan,
     WildcardGrammar, WildcardQueryInfo, WildcardType, PROXIMITY_MAX_VERIFY, WILDCARD_EXPANSION_THRESHOLD,
+};
+pub use lexicon::{Completion, FilledForm, FormCheck, Lexicon, WordCheck};
+pub use search::passages::{
+    PassageDistance, PassageForm, PassageFragment, PassageHit, PassagePageMatches, PassageQuery, PassageResults, PassageSort, PassageSpan, PassageTerm,
 };
 pub use memory::{process_memory, ProcessMemory};
 pub use walk::{

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../hooks/useEscape';
 import { LANGUAGES, setLanguage, type Language } from '../i18n';
 import type { AppUpdateStatus } from '../types';
 import { getAppSetting, setAppSetting } from '../utils/storage';
@@ -64,6 +65,7 @@ export function Toolbar({
   const [showUpdateModal, setShowUpdateModal] = useState(false);
   const [isManualCheck, setIsManualCheck] = useState(false);
   const [showNoUpdateModal, setShowNoUpdateModal] = useState(false);
+  useEscape(showNoUpdateModal ? () => setShowNoUpdateModal(false) : null);
   const [showDeleteDataModal, setShowDeleteDataModal] = useState(false);
   const [showSettingsModal, setShowSettingsModal] = useState(false);
 

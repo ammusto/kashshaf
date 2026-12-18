@@ -7,6 +7,7 @@ import { ReaderPanel } from './panels';
 import type { ContinuousReaderHandle } from './reader/ContinuousReader';
 import { useBooks } from '../contexts/BooksContext';
 import { clampShare, rememberShare, type SecondText } from '../utils/secondText';
+import type { PassageSource } from '../types/passage';
 
 interface SecondPaneProps {
   api: SearchAPI;
@@ -31,6 +32,8 @@ interface SecondPaneProps {
   remote: boolean;
   linkRef: React.MutableRefObject<ContinuousReaderHandle | null>;
   onUserScroll: (delta: number) => void;
+  sources?: readonly PassageSource[];
+  onFindVariants?: (source: PassageSource) => void;
 }
 
 const BAR_BUTTON =
@@ -64,6 +67,8 @@ export function SecondPane({
   remote,
   linkRef,
   onUserScroll,
+  sources,
+  onFindVariants,
 }: SecondPaneProps) {
   const { t } = useTranslation('reader');
   const { booksMap } = useBooks();
@@ -164,6 +169,8 @@ export function SecondPane({
               compact
               linkRef={linkRef}
               onUserScroll={onUserScroll}
+              sources={sources}
+              onFindVariants={onFindVariants}
             />
           </ErrorBoundary>
         </div>

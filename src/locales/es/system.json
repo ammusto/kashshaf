@@ -86,7 +86,15 @@
     },
     "autoShowToc": {
       "label": "Mostrar automáticamente el índice de contenidos",
-      "description": "Al abrir un libro desde un resultado se muestra su panel de contenido, la primera vez en cada sesión; Ctrl+T lo muestra u oculta."
+      "description": "Al abrir un texto se muestra su panel de contenido, la primera vez en cada sesión; Ctrl+T lo muestra u oculta."
+    },
+    "experimental": {
+      "label": "Mostrar funciones experimentales",
+      "description": "Muestra funciones en las que aún se trabaja. Por ahora: Variantes, una búsqueda de otras versiones de un pasaje.",
+      "title": "Funciones experimentales",
+      "notice": "Se mostrarán funciones experimentales, que aún están en desarrollo y no se han probado por completo.",
+      "ok": "Aceptar",
+      "badge": "Experimental"
     },
     "language": {
       "label": "Idioma"

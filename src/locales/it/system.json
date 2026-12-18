@@ -86,7 +86,15 @@
     },
     "autoShowToc": {
       "label": "Mostra automaticamente l'indice",
-      "description": "Aprendo un libro da un risultato compare il riquadro dell'indice, la prima volta in ogni sessione; Ctrl+T lo mostra o lo nasconde."
+      "description": "Aprendo un testo compare il riquadro dell'indice, la prima volta in ogni sessione; Ctrl+T lo mostra o lo nasconde."
+    },
+    "experimental": {
+      "label": "Mostra le funzioni sperimentali",
+      "description": "Mostra funzioni ancora in lavorazione. Per ora: Varianti, una ricerca di altre versioni di un passo.",
+      "title": "Funzioni sperimentali",
+      "notice": "Verranno mostrate funzioni sperimentali, ancora in fase di sviluppo e non del tutto testate.",
+      "ok": "OK",
+      "badge": "Sperimentale"
     },
     "language": {
       "label": "Lingua"

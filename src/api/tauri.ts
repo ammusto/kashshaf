@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core';
+import type { FilledForm, FormCheck, PassagePageMatches, PassageQuery, PassageResults, WordField } from '../types/passage';
 import type { PageBundle, PageBundleRequest, SearchTerm, BookExportFields } from './index';
 import type { BookPerson, Person } from '@kashshaf/shared';
 import type { ProximitySearchQuery, ProximityTerm } from '../types/search';
@@ -74,7 +75,9 @@ export async function getPageBundle(
   if (!page) return null;
   const [tokens, matches, andMatches] = await Promise.all([
     request.tokens ? getPageTokens(id, partIndex, pageId) : Promise.resolve([] as Token[]),
-    request.namePatterns && request.namePatterns.length > 0
+    request.passage
+      ? getPassagePageMatches(request.passage.query, { book_ids: request.passage.bookIds }, id, partIndex, pageId)
+      : request.namePatterns && request.namePatterns.length > 0
       ? getNameMatchPositions(id, partIndex, pageId, request.namePatterns, true).then((indices) => ({ indices, continues_prev: false, continues_next: false }))
       : request.terms && request.terms.length > 0
         ? getPageMatches(id, partIndex, pageId, request.terms)
@@ -201,6 +204,34 @@ export async function proximitySearch(
     limit,
     offset,
   });
+}
+
+export async function passageSearch(
+  query: PassageQuery,
+  filters: SearchFilters,
+  book: number | null,
+  limit: number,
+  offset: number
+): Promise<PassageResults> {
+  return invoke('passage_search', { query, filters, book, limit, offset });
+}
+
+export async function getPassagePageMatches(
+  query: PassageQuery,
+  filters: SearchFilters,
+  id: number,
+  partIndex: number,
+  pageId: number
+): Promise<PassagePageMatches> {
+  return invoke('get_passage_page_matches', { query, filters, id, partIndex, pageId });
+}
+
+export async function checkWordForm(field: WordField, value: string, complete: boolean): Promise<FormCheck> {
+  return invoke('check_word_form', { field, value, complete });
+}
+
+export async function fillWordForm(field: WordField, value: string): Promise<FilledForm> {
+  return invoke('fill_word_form', { field, value });
 }
 
 export async function getPageTokens(
@@ -361,7 +392,7 @@ export async function showAppMenu(x: number, y: number, labels?: AppMenuLabels):
 // ============ Search History ============
 
 /**
- * Add a search to history (auto-saved, rotates at 100 entries)
+ * Add a search to history (auto-saved; the last 100 are kept, and the last 100 Variants searches)
  */
 export async function addToHistory(
   searchType: string,
@@ -376,8 +407,8 @@ export async function addToHistory(
 /**
  * Get search history, ordered by created_at DESC
  */
-export async function getSearchHistory(limit?: number): Promise<SearchHistoryEntry[]> {
-  return invoke('get_search_history', { limit });
+export async function getSearchHistory(limit?: number, searchType?: string): Promise<SearchHistoryEntry[]> {
+  return invoke('get_search_history', { limit, searchType });
 }
 
 /**

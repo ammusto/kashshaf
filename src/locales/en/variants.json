@@ -1,0 +1,108 @@
+{
+  "empty": {
+    "how": "Highlight text in a book to find variants. To learn more, look at",
+    "help": "Help",
+    "recent": "Recent variant searches"
+  },
+  "passage": {
+    "heading": "Passage",
+    "recent": "Recent",
+    "clear": "Clear",
+    "hint": "Click a word to add it. Drag over words next to each other to add them as a phrase.",
+    "cut": "Only the first {{n}} words are shown.",
+    "tooMany": "A search takes at most {{n}} terms.",
+    "tooLong": "A phrase takes at most {{n}} words.",
+    "inUse": "Some of these words are in a term you have changed. Remove that term first."
+  },
+  "term": {
+    "term": "Term {{n}}",
+    "phrase": "Phrase {{n}}",
+    "nothing": "nothing ticked",
+    "use": "{{label}}: use the {{field}}",
+    "edited": "edited",
+    "editedTitle": "No longer what the passage has",
+    "required": "required",
+    "requiredTitle": "Every result must have this term",
+    "requiredLabel": "{{label}}: required",
+    "remove": "Remove {{label}}"
+  },
+  "fields": {
+    "surface": "surface",
+    "lemma": "lemma",
+    "root": "root"
+  },
+  "synonym": {
+    "add": "Add synonym",
+    "label": "Synonym {{n}}",
+    "remove": "Remove {{label}}",
+    "fillIn": "Fill in",
+    "fillInTitle": "Look up the other rows from the one you typed"
+  },
+  "check": {
+    "missing": "not in the corpus",
+    "noRoot": "has no root"
+  },
+  "settings": {
+    "atLeast": "At least",
+    "atLeastLabel": "How many terms a result needs",
+    "all": "all {{n}}",
+    "ofTerms": "of {{total}} terms",
+    "distance": "Distance",
+    "page": "Same page",
+    "pageTitle": "Anywhere on one page, or within the number of words across a page break",
+    "ordered": "In this order",
+    "orderedTitle": "The terms must follow each other as they are listed here",
+    "sort": "List",
+    "best": "best match first",
+    "earliest": "earliest first",
+    "within": "Within",
+    "words": "words",
+    "wordsLabel": "How many words the matches must fit within",
+    "wordsTitle": "All the matched words fit within this many words, across a page break too"
+  },
+  "logic": {
+    "and": "AND",
+    "or": "OR",
+    "atLeast": "at least {{n}} of {{total}}",
+    "required": "(required)",
+    "page": "same page",
+    "ordered": "in this order",
+    "copy": "Copy",
+    "copied": "Copied",
+    "words": "within {{n}} words"
+  },
+  "search": {
+    "submit": "Search",
+    "searching": "Searching...",
+    "needTwo": "Add at least two terms to search.",
+    "emptyTerm": "{{label}} has nothing ticked. Tick a row or remove it.",
+    "failed": "Search failed: {{error}}",
+    "needsNewerServer": "The server does not offer this search yet. It works with a downloaded corpus."
+  },
+  "selection": {
+    "find": "Find variants",
+    "title": "Search for other versions of this passage (Ctrl+Shift+F)",
+    "copy": "Copy"
+  },
+  "results": {
+    "matched": "{{n}} of {{total}}",
+    "summary_one": "{{places}} passage, texts: {{books}}",
+    "summary_other": "{{places}} passages, texts: {{books}}",
+    "elapsed": "in {{ms}} ms",
+    "capped": "These words are so common that not every place was looked into. Rarer words, or more terms, give a complete answer.",
+    "stale": "Out of date: the form has changed since this search. Press Search to update.",
+    "none": "No passage has {{n}} of these {{total}} terms this close together.",
+    "tryBoth": "Try asking for fewer of the terms, or a wider distance.",
+    "tryFewer": "Try asking for fewer of the terms.",
+    "tryWider": "Try a wider distance.",
+    "showPlaces_one": "Show {{n}} more place in this text",
+    "showPlaces_other": "Show {{n}} more places in this text",
+    "hidePlaces": "Show only the best place",
+    "loadMore": "Load more",
+    "loadingMore": "Loading more...",
+    "terms": "Terms"
+  },
+  "reading": {
+    "boundaryName": "The reader"
+  }
+}

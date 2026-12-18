@@ -1,13 +1,17 @@
 import type { SearchResults } from './index';
+import type { PassageQuery, PassageTab } from './passage';
 
 // Search context stored per tab for load-more and export
 export interface SearchContext {
-  type: 'combined' | 'proximity' | 'name' | 'wildcard';
+  type: 'combined' | 'proximity' | 'name' | 'wildcard' | 'passage';
   combinedQuery?: CombinedSearchQuery;
   proximityQuery?: ProximitySearchQuery;
   namePatterns?: string[][];
   displayPatterns?: string[][];
   wildcardQuery?: string;
+  /** A variants search, with the texts it was limited to (none for all). */
+  passageQuery?: PassageQuery;
+  passageBookIds?: number[];
 }
 
 /** Highlights a search returned for one page, with that page's coordinates. */
@@ -34,7 +38,7 @@ export interface SearchTab {
   id: string;
   label: string;
   fullQuery: string;
-  tabType: 'terms' | 'names';
+  tabType: AppSearchMode;
 
   // Results state
   searchResults: SearchResults | null;
@@ -56,10 +60,13 @@ export interface SearchTab {
 
   /** Set on a tab opened to read a text (Browse Texts → Open Text): the book it was opened for. It has no search. */
   textBookId?: number;
+
+  /** Set on a variants search's tab: its form, its results and which is open. */
+  passage?: PassageTab;
 }
 
 // App-level search mode
-export type AppSearchMode = 'terms' | 'names';
+export type AppSearchMode = 'terms' | 'names' | 'variants';
 
 // Re-export types used by SearchContext
 export interface CombinedSearchQuery {

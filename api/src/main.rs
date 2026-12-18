@@ -472,6 +472,79 @@ async fn proximity_search(
     .await
 }
 
+/// A variants search: passages that hold several terms close together.
+#[derive(Deserialize)]
+struct PassageSearchRequest {
+    query: kashshaf_engine::PassageQuery,
+    filters: Option<SearchFilters>,
+    /// A row for each of this book's places, instead of one a book.
+    book: Option<u64>,
+    limit: Option<usize>,
+    offset: Option<usize>,
+}
+
+async fn passage_search(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<PassageSearchRequest>,
+) -> Result<Json<kashshaf_engine::PassageResults>, ApiError> {
+    blocking(&state, move |state| {
+        req.query.validate().map_err(bad_request)?;
+        state
+            .search_engine
+            .passage_search(&req.query, &req.filters.unwrap_or_default(), req.book, clamp_limit(req.limit), req.offset.unwrap_or(0))
+            .map(Json)
+            .map_err(internal)
+    })
+    .await
+}
+
+#[derive(Deserialize)]
+struct PassagePageRequest {
+    query: kashshaf_engine::PassageQuery,
+    filters: Option<SearchFilters>,
+    id: u64,
+    part_index: u64,
+    page_id: u64,
+}
+
+async fn passage_page_matches(
+    State(state): State<Arc<AppState>>,
+    Json(req): Json<PassagePageRequest>,
+) -> Result<Json<kashshaf_engine::PassagePageMatches>, ApiError> {
+    blocking(&state, move |state| {
+        req.query.validate().map_err(bad_request)?;
+        state
+            .search_engine
+            .passage_page_matches(&req.query, &req.filters.unwrap_or_default(), req.id, req.part_index, req.page_id)
+            .map(Json)
+            .map_err(internal)
+    })
+    .await
+}
+
+/// A surface, lemma or root typed into the variants form.
+#[derive(Deserialize)]
+struct WordFormQuery {
+    field: SearchMode,
+    value: String,
+    #[serde(default)]
+    complete: bool,
+}
+
+async fn check_word_form(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<WordFormQuery>,
+) -> Result<Json<kashshaf_engine::FormCheck>, ApiError> {
+    blocking(&state, move |state| state.search_engine.check_form(q.field, &q.value, q.complete).map(Json).map_err(internal)).await
+}
+
+async fn fill_word_form(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<WordFormQuery>,
+) -> Result<Json<kashshaf_engine::FilledForm>, ApiError> {
+    blocking(&state, move |state| state.search_engine.fill_form(q.field, &q.value).map(Json).map_err(internal)).await
+}
+
 async fn name_search(
     State(state): State<Arc<AppState>>,
     Json(req): Json<NameSearchRequest>,
@@ -1250,6 +1323,7 @@ async fn async_main(blocking_threads: usize) -> anyhow::Result<()> {
         .route("/search", get(simple_search))
         .route("/search/combined", post(combined_search))
         .route("/search/proximity", post(proximity_search))
+        .route("/search/passage", post(passage_search))
         .route("/search/name", post(name_search))
         .route("/search/variants", post(search_variants))
         .route("/search/wildcard", get(wildcard_search))
@@ -1265,6 +1339,9 @@ async fn async_main(blocking_threads: usize) -> anyhow::Result<()> {
         .route("/page/by-label", get(get_page_by_label))
         .route("/page/tokens", get(get_page_tokens))
         .route("/page/matches", get(get_match_positions))
+        .route("/page/matches/passage", post(passage_page_matches))
+        .route("/forms/check", get(check_word_form))
+        .route("/forms/fill", get(fill_word_form))
         .route("/page/with-matches", get(get_page_with_matches))
         .route("/page/matches/combined", post(get_match_positions_combined))
         .route("/page/matches/name", post(get_name_match_positions))

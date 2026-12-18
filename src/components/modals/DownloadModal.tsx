@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import i18n from '../../i18n';
 import { listen } from '@tauri-apps/api/event';
 import type { CorpusStatus, DownloadProgress, DataDirInfo } from '../../types';
@@ -278,6 +279,7 @@ export function DownloadModal({
   // onDismiss from the caller. A required update or a missing corpus in
   // offline mode is opened without onDismiss and cannot be closed.
   const canDismiss = !!onDismiss && !msgInfo.requiresAppUpdate && !downloading;
+  useEscape(canDismiss ? onDismiss : null);
   const filePercent = progress && progress.file_total_bytes > 0
     ? (progress.file_bytes_downloaded / progress.file_total_bytes) * 100
     : 0;

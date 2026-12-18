@@ -10,12 +10,17 @@ import { useSearchTabsContext } from './contexts/SearchTabsContext';
 import { useOperatingMode, saveOnlineModePreference } from './contexts/OperatingModeContext';
 import { BooksProvider } from './contexts/BooksContext';
 import { useSearch } from './hooks/useSearch';
+import { useVariantsSearch } from './hooks/useVariantsSearch';
+import { PassagePanes } from './components/variants/PassagePanes';
+import type { PassageSource, VariantsForm } from './types/passage';
+import { newForm, restoreForm, signature } from './utils/passage';
 import { useReaderNavigation } from './hooks/useReaderNavigation';
 import { RateLimitIndicator } from './components/shared/RateLimitIndicator';
 import { useSidebarForSearch } from './hooks/useSidebarForSearch';
 import { useSearchForm } from './contexts/SearchFormContext';
 import { Sidebar } from './components/Sidebar';
 import { HelpPanel } from './components/panels';
+import type { HelpTab } from './components/panels/HelpPanel';
 import { TabPanes, variantsContextOf } from './components/TabPanes';
 import { SecondPane } from './components/SecondPane';
 import type { ContinuousReaderHandle } from './components/reader/ContinuousReader';
@@ -23,7 +28,7 @@ import { useLinkedScroll } from './hooks/useLinkedScroll';
 import { NO_SECOND, backSecond, openSecond, storedShare, type SecondState } from './utils/secondText';
 import { highlightRequestOf } from './utils/highlightRequest';
 import { SPLITTER_MAX_RATIO } from './components/ui';
-import type { SearchContext } from './types/search';
+import type { SearchContext, SearchTab } from './types/search';
 import type { PageAnchor } from './hooks/usePageStack';
 import { UpdateBanner, Toast } from './components/ui';
 import { openTocPane } from './hooks/useTocPane';
@@ -95,7 +100,7 @@ function App() {
   // The search form's state — terms/names, the name forms, the patterns —
   // lives in the store (SearchFormContext), so it survives the sidebar
   // folding away for a search.
-  const { appSearchMode, setAppSearchMode, nameFormData, setNameFormData, generatedPatterns, setGeneratedPatterns } = useSearchForm();
+  const { appSearchMode: chosenSearchMode, setAppSearchMode, nameFormData, setNameFormData, generatedPatterns, setGeneratedPatterns, variantsForm, setVariantsForm } = useSearchForm();
 
   const [selectedBookIds, setSelectedBookIds] = useState<Set<number>>(new Set());
 
@@ -107,10 +112,16 @@ function App() {
   const [textSelectionModalOpen, setTextSelectionModalOpen] = useState(false);
   const [textBrowserOpen, setTextBrowserOpen] = useState(false);
   const [searchHistoryModalOpen, setSearchHistoryModalOpen] = useState(false);
+  const [recentVariantsOpen, setRecentVariantsOpen] = useState(false);
   const [savedSearchesModalOpen, setSavedSearchesModalOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
+  /** The page Help opens at; its first unless something points into it. */
+  const [helpTab, setHelpTab] = useState<HelpTab>('overview');
   const [bugOpen, setBugOpen] = useState(false);
   const { settings: uiSettings, set: setUiSetting } = useUiSettings();
+  /** Variants is experimental: without that setting there is no way to it. */
+  const showVariants = uiSettings.showExperimental;
+  const appSearchMode = chosenSearchMode === 'variants' && !showVariants ? 'terms' : chosenSearchMode;
   /** A search folds the sidebar, if that is the preference. */
   const foldForSearch = useCallback(() => {
     if (uiSettings.autoCollapseSidebar) sidebar.collapseForSearch();
@@ -150,6 +161,7 @@ function App() {
     handleExportResults,
     handleResultClick,
   } = useSearch({ selectedBookIds, loadResultIntoTab, api });
+  const variants = useVariantsSearch(api, selectedBookIds);
 
   // Variants: only available for single-input lemma/root searches. Returns
   // undefined when the active search doesn't qualify, which hides the button.
@@ -461,6 +473,14 @@ function App() {
             handleNameSearch();
           }, 0);
         }
+      } else if (search.search_type === 'variants') {
+        // The form comes back as it was; only Search runs it.
+        const form = restoreForm(queryData);
+        if (form) {
+          setVariantsForm(form);
+          setAppSearchMode('variants');
+          sidebar.show();
+        }
       }
     } catch (err) {
       console.error('Failed to load search:', err);
@@ -564,11 +584,13 @@ function App() {
         currentPage: { bookId: book.id, meta: `${first.part_label}:${first.page_number}` },
       });
     }
-    openTocPane();
-    setTocOpenRequest((n) => n + 1);
+    if (uiSettings.autoShowToc) {
+      openTocPane();
+      setTocOpenRequest((n) => n + 1);
+    }
     setTextBrowserOpen(false);
     setHelpOpen(false);
-  }, [api, createTab, updateTab, setActiveTabId]);
+  }, [api, createTab, updateTab, setActiveTabId, uiSettings.autoShowToc]);
 
   // ---------------------------------------------------------- the second text
 
@@ -660,6 +682,57 @@ function App() {
     }
     handleSecondClose();
   }, [second, createTab, updateTab, setActiveTabId, handleSecondClose]);
+
+  // ---------------------------------------------------------------- variants
+
+  /** Find variants on a selection: the form is laid out, with nothing chosen and nothing run. */
+  const handleFindVariants = useCallback((source: PassageSource) => {
+    setVariantsForm(newForm(source));
+    setAppSearchMode('variants');
+    sidebar.show();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setVariantsForm, setAppSearchMode]);
+  /** The same from the second window. The text is where it should be when Search is pressed. */
+  const highlightedInSecond = useRef<string | null>(null);
+  const handleFindVariantsInSecond = useCallback((source: PassageSource) => {
+    const form = newForm(source);
+    highlightedInSecond.current = form.id;
+    setVariantsForm(form);
+    setAppSearchMode('variants');
+    sidebar.show();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [setVariantsForm, setAppSearchMode]);
+
+  /**
+   * Search was pressed. The passage belongs in the second window, with the
+   * results in the main one: a text highlighted in the main window moves
+   * there, at the passage; one that is there already does not move.
+   */
+  const handleVariantsSearch = useCallback((form: VariantsForm) => {
+    foldForSearch();
+    setHelpOpen(false);
+    const { bookId, words } = form.source;
+    if (highlightedInSecond.current !== form.id || second.current?.bookId !== bookId) {
+      const at = secondPage.current;
+      secondPage.current = null;
+      const text = { bookId, anchor: { part_index: words[0].part_index, page_id: words[0].page_id }, clickedMatches: null, highlight: null };
+      setSecond((state) => (state.current?.bookId === bookId ? { ...state, current: text } : openSecond(state, text, at)));
+      highlightedInSecond.current = form.id;
+    }
+    void variants.run(form);
+  }, [foldForSearch, second, variants]);
+
+  /** Passages to mark in the readers: the form's, and that of the search in front. */
+  const formSource = appSearchMode === 'variants' ? variantsForm?.source : undefined;
+  const tabSource = activeTab?.passage?.form.source;
+  const sources = useMemo(
+    () => [...new Set([formSource, tabSource])].filter((s): s is PassageSource => s !== undefined),
+    [formSource, tabSource]
+  );
+  const formSignature = useMemo(() => (variantsForm ? signature(variantsForm, selectedBookIds) : null), [variantsForm, selectedBookIds]);
+  /** The form has been edited since the tab's search: its results are out of date. */
+  const isStale = (tab: SearchTab) =>
+    tab.passage !== undefined && tab.passage.form.id === variantsForm?.id && signature(tab.passage.form, tab.passage.bookIds) !== formSignature;
 
   // The height of the tab bar, which the second pane's own bar stands beside.
   const tabsWrapRef = useRef<HTMLDivElement>(null);
@@ -761,7 +834,10 @@ function App() {
           onSearchHistory={() => setSearchHistoryModalOpen(true)}
           onSavedSearches={() => setSavedSearchesModalOpen(true)}
           onCollections={handleOpenCollectionsModal}
-          onHelp={() => setHelpOpen(!helpOpen)}
+          onHelp={() => {
+            setHelpTab('overview');
+            setHelpOpen(!helpOpen);
+          }}
           helpActive={helpOpen}
           onAbout={() => setAboutOpen(true)}
           uiSettings={uiSettings}
@@ -796,10 +872,18 @@ function App() {
           loading={activeTab?.loading ?? false}
           indexedPages={stats?.indexed_pages ?? 0}
           appSearchMode={appSearchMode}
+          showVariants={showVariants}
           onAppSearchModeChange={setAppSearchMode}
           nameFormData={nameFormData}
           onNameFormDataChange={setNameFormData}
           generatedPatterns={generatedPatterns}
+          api={api}
+          onVariantsSearch={handleVariantsSearch}
+          onVariantsRecent={() => setRecentVariantsOpen(true)}
+          onVariantsHelp={() => {
+            setHelpTab('variant-search');
+            setHelpOpen(true);
+          }}
         />
 
         {/* The reader and results run to the window's side and bottom edges; Help keeps its margin. */}
@@ -807,7 +891,7 @@ function App() {
           {helpOpen ? (
             /* Help Panel - replaces normal content when active */
             <div className="flex-1 overflow-hidden rounded-xl shadow-app-md">
-              <HelpPanel onClose={() => setHelpOpen(false)} onBugReport={openBugReport} />
+              <HelpPanel key={helpTab} initialTab={helpTab} showExperimental={uiSettings.showExperimental} onClose={() => setHelpOpen(false)} onBugReport={openBugReport} />
             </div>
           ) : (
             /* Normal Search Interface */
@@ -843,13 +927,37 @@ function App() {
                   remote={mode === 'online' || isWebTarget()}
                   linkRef={secondLinkRef}
                   onUserScroll={onSecondScroll}
+                  sources={sources}
+                  onFindVariants={showVariants ? handleFindVariantsInSecond : undefined}
                 />
               )}
 
               {/* Each tab keeps its own reader and results list mounted, one in
                   front: switching tabs fetches nothing and moves no scroll. */}
               <div className="relative flex-1 min-h-0">
-                {(tabs.length > 0 ? tabs : [null]).map((tab) => (
+                {(tabs.length > 0 ? tabs : [null]).map((tab) => tab?.passage ? (
+                  <PassagePanes
+                    key={tab.id}
+                    tab={tab}
+                    active={tab.id === activeTabId}
+                    api={api}
+                    splitterRatio={splitterRatio}
+                    onSplitterDrag={setSplitterRatio}
+                    readerInset={readerInset}
+                    mainLinkRef={mainLinkRef}
+                    onMainUserScroll={onMainScroll}
+                    autoShowToc={uiSettings.autoShowToc}
+                    remote={mode === 'online' || isWebTarget()}
+                    stale={isStale(tab)}
+                    sources={sources}
+                    updateTab={updateTab}
+                    onOpen={variants.open}
+                    onLoadMore={variants.loadMore}
+                    onTogglePlaces={variants.togglePlaces}
+                    onFindVariants={showVariants ? handleFindVariants : undefined}
+                    onSearchInText={handleSearchInText}
+                  />
+                ) : (
                   <TabPanes
                     key={tab?.id ?? 'no-tab'}
                     tab={tab}
@@ -874,6 +982,8 @@ function App() {
                     onExport={handleExportResults}
                     onLoadVariants={handleLoadVariants}
                     onVariantClick={handleVariantClick}
+                    sources={sources}
+                    onFindVariants={showVariants ? handleFindVariants : undefined}
                   />
                 ))}
               </div>
@@ -941,12 +1051,21 @@ function App() {
         )}
 
         <SearchHistoryModal
+          showVariants={showVariants}
           isOpen={searchHistoryModalOpen}
           onClose={() => setSearchHistoryModalOpen(false)}
           onLoadSearch={handleLoadSearch}
         />
 
+        <SearchHistoryModal
+          variantsOnly
+          isOpen={recentVariantsOpen}
+          onClose={() => setRecentVariantsOpen(false)}
+          onLoadSearch={handleLoadSearch}
+        />
+
         <SavedSearchesModal
+          showVariants={showVariants}
           isOpen={savedSearchesModalOpen}
           onClose={() => setSavedSearchesModalOpen(false)}
           onLoadSearch={handleLoadSearch}

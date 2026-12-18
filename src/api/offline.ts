@@ -6,6 +6,7 @@
 
 import type { SearchAPI, CombinedSearchQuery, SearchTerm, NameSearchForm, PageBundle, PageBundleRequest, BookExportFields, PersonsData } from './index';
 import type { ProximitySearchQuery } from '../types/search';
+import type { FilledForm, FormCheck, PassagePageMatches, PassageQuery, PassageResults, WordField } from '../types/passage';
 import type {
   SearchMode,
   SearchFilters,
@@ -60,6 +61,22 @@ export class OfflineAPI implements SearchAPI {
     offset: number
   ): Promise<SearchResults> {
     return tauri.proximitySearch(query, filters, limit, offset);
+  }
+
+  async passageSearch(query: PassageQuery, filters: SearchFilters, book: number | null, limit: number, offset: number): Promise<PassageResults> {
+    return tauri.passageSearch(query, filters, book, limit, offset);
+  }
+
+  async passagePageMatches(query: PassageQuery, filters: SearchFilters, id: number, partIndex: number, pageId: number): Promise<PassagePageMatches> {
+    return tauri.getPassagePageMatches(query, filters, id, partIndex, pageId);
+  }
+
+  async checkWordForm(field: WordField, value: string, complete: boolean): Promise<FormCheck> {
+    return tauri.checkWordForm(field, value, complete);
+  }
+
+  async fillWordForm(field: WordField, value: string): Promise<FilledForm> {
+    return tauri.fillWordForm(field, value);
   }
 
   async nameSearch(

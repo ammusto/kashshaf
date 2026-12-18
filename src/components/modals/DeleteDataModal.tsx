@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 
 interface DeleteDataModalProps {
   onConfirm: () => Promise<void>;
@@ -10,6 +11,8 @@ export function DeleteDataModal({ onConfirm, onCancel }: DeleteDataModalProps) {
   const { t } = useTranslation('system');
   const [isDeleting, setIsDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEscape(isDeleting ? null : onCancel);
 
   async function handleConfirm() {
     setIsDeleting(true);

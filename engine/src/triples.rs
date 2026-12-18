@@ -422,6 +422,46 @@ impl TripleMaps {
         &self.img.u32s(values)[offsets[k] as usize..offsets[k + 1] as usize]
     }
 
+    // --- the vocabulary in sorted order, for completions (`lexicon.rs`)
+
+    /// How many triples the surface order has.
+    pub fn surface_count(&self) -> usize {
+        self.surface_sorted().len()
+    }
+
+    /// The surface and the triple at a place in surface order.
+    #[inline]
+    pub fn surface_entry(&self, pos: usize) -> (&str, u32) {
+        (self.surface_at(pos), self.surface_sorted()[pos])
+    }
+
+    /// First place in surface order whose surface is >= `s`.
+    pub fn surface_lower_bound(&self, s: &str) -> usize {
+        self.lower_bound(s)
+    }
+
+    /// The lemma ids in the order of their strings.
+    pub fn lemma_ids(&self) -> &[u32] {
+        self.img.u32s(S_LEMMA_KEY_IDS)
+    }
+
+    /// The lemma string at a place in that order.
+    #[inline]
+    pub fn lemma_key(&self, pos: usize) -> &str {
+        self.img.str_at(S_LEMMA_KEY_BLOB, S_LEMMA_KEY_OFFSETS, pos)
+    }
+
+    /// The root ids in the order of their strings.
+    pub fn root_ids(&self) -> &[u32] {
+        self.img.u32s(S_ROOT_KEY_IDS)
+    }
+
+    /// The root string (`ق.و.ل`) at a place in that order.
+    #[inline]
+    pub fn root_key(&self, pos: usize) -> &str {
+        self.img.str_at(S_ROOT_KEY_BLOB, S_ROOT_KEY_OFFSETS, pos)
+    }
+
     /// Resident size in bytes: the image is one allocation.
     pub fn approx_bytes(&self) -> usize {
         self.img.len()

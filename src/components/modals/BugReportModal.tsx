@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import { BUG_EMAIL, BUG_SUBJECT, githubIssueUrl } from '../../utils/bugReport';
 import { openExternal } from '../../utils/openExternal';
 
@@ -20,13 +21,7 @@ export function BugReportModal({ onClose, details }: BugReportModalProps) {
   const [copied, setCopied] = useState<'no' | 'yes' | 'failed'>('no');
   const issue = useMemo(() => githubIssueUrl(details), [details]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [onClose]);
+  useEscape(onClose);
 
   async function copy() {
     try {

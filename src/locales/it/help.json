@@ -89,6 +89,28 @@
       "outro": "Gli schemi generati sono mostrati sotto il modulo, così puoi vedere esattamente che cosa verrà cercato. Si cerca un nome alla volta; il pannello dei risultati può elencare le varianti trovate e rilanciare la ricerca per ciascuna di esse."
     }
   },
+  "variantSearch": {
+    "about": {
+      "title": "Informazioni sulla ricerca di varianti",
+      "body": "Trovi altre versioni di un passo: lei sceglie le parole che contano e la ricerca trova i punti in cui compaiono vicine, qualunque sia il testo in mezzo. Funziona meglio con una frase o più, come un detto, un aneddoto o una voce biografica."
+    },
+    "build": {
+      "title": "Scegliere le parole"
+    },
+    "run": {
+      "title": "Cercare"
+    },
+    "items": {
+      "start": "Evidenzi un passo in uno dei lettori e scelga <strong>Trova varianti</strong>: il pulsante accanto alla selezione, un clic destro o Ctrl+Shift+F",
+      "search": "Nulla parte finché non preme <strong>Cerca</strong>. Dopo una modifica i risultati restano com’erano, segnalati come non aggiornati",
+      "beside": "Il primo risultato si apre accanto al passo, che sta nella seconda finestra; i risultati occupano la parte inferiore, ciascuno con il numero di termini che contiene",
+      "words": "Un clic fa di una parola un <strong>termine</strong>; trascini su parole vicine per formare una <strong>frase</strong>, le cui parole devono stare insieme e in ordine",
+      "rows": "Apra un termine per scegliere che cosa corrisponde: <strong>superficie</strong>, <strong>lemma</strong> o <strong>radice</strong>, secondo ciò che è selezionato. Tutto è modificabile; scriva la radice senza punti",
+      "synonyms": "<strong>Aggiungi sinonimo</strong> dà a un termine fino a due altre parole che contano come lo stesso termine; <strong>Completa</strong> ricava lemma e radice di ciò che ha scritto",
+      "needed": "<strong>Almeno</strong> stabilisce quanti termini servono; un termine segnato come <strong>obbligatorio</strong> deve esserci sempre",
+      "distance": "<strong>Entro</strong> stabilisce in quante parole deve stare tutto, anche a cavallo di due pagine; oppure scelga <strong>Stessa pagina</strong>. <strong>Seleziona testi</strong> limita questa ricerca come ogni altra"
+    }
+  },
   "searchModes": {
     "about": {
       "title": "Modalità di ricerca",
@@ -236,7 +258,8 @@
       "title": "Impostazioni",
       "intro": "Menu → Impostazioni:",
       "items": {
-        "collapse": "<strong>Comprimi automaticamente la barra laterale di ricerca a ogni ricerca</strong> e <strong>Mostra automaticamente l'indice</strong>, entrambe attive per impostazione predefinita",
+        "collapse": "<strong>Comprimi automaticamente la barra laterale di ricerca a ogni ricerca</strong> (attiva per impostazione predefinita) e <strong>Mostra automaticamente l'indice</strong> (disattivata per impostazione predefinita)",
+        "experimental": "<strong>Mostra le funzioni sperimentali</strong> (disattivato per impostazione predefinita)",
         "exactCounts": "<strong>Conteggi esatti</strong> (solo dati locali): le ricerche che si fermerebbero a 20.000 risultati verificati proseguono fino alla fine",
         "dataDir": "La posizione del corpus sul disco"
       }
@@ -266,6 +289,7 @@
       "searchModes": "Superficie/Lemma/Radice",
       "wildcards": "Caratteri jolly",
       "nameSearch": "Ricerca di nomi",
+      "variantSearch": "Ricerca di varianti",
       "features": "Funzioni",
       "mcp": "MCP"
     },

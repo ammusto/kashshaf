@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import type { BookMetadata } from '../../types';
 import type { Collection } from '../../types/collections';
 import { useBooks } from '../../contexts/BooksContext';
@@ -113,15 +114,7 @@ export function TextSelectionModal({
     onSelectionChange(new Set(snapshot));
     onClose();
   }, [snapshot, onSelectionChange, onClose]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return;
-      e.preventDefault();
-      cancel();
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [cancel]);
+  useEscape(cancel);
 
   // Selected Texts tab search
   const [selectedSearch, setSelectedSearch] = useState('');

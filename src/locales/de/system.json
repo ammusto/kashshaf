@@ -86,7 +86,15 @@
     },
     "autoShowToc": {
       "label": "Inhaltsverzeichnis automatisch anzeigen",
-      "description": "Beim Öffnen eines Buches aus einem Ergebnis wird der Inhaltsbereich angezeigt, beim ersten Mal in einer Sitzung; Strg+T blendet ihn ein und aus."
+      "description": "Beim Öffnen eines Textes wird der Inhaltsbereich angezeigt, beim ersten Mal in einer Sitzung; Strg+T blendet ihn ein und aus."
+    },
+    "experimental": {
+      "label": "Experimentelle Funktionen anzeigen",
+      "description": "Zeigt Funktionen, an denen noch gearbeitet wird. Derzeit: Varianten, eine Suche nach anderen Fassungen einer Passage.",
+      "title": "Experimentelle Funktionen",
+      "notice": "Es werden experimentelle Funktionen angezeigt, die noch in Entwicklung und nicht vollständig getestet sind.",
+      "ok": "OK",
+      "badge": "Experimentell"
     },
     "language": {
       "label": "Sprache"

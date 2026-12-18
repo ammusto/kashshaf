@@ -7,6 +7,9 @@ import { NameSearchForm } from './name-search';
 import { Toast } from './ui';
 import { BooleanSearchPanel } from './sidebar/BooleanSearchPanel';
 import { ProximitySearchPanel } from './sidebar/ProximitySearchPanel';
+import { VariantsPanel } from './variants/VariantsPanel';
+import type { SearchAPI } from '../api';
+import type { VariantsForm } from '../types/passage';
 import { SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH } from '../constants/search';
 
 interface SidebarProps {
@@ -19,9 +22,17 @@ interface SidebarProps {
   indexedPages: number;
   appSearchMode: AppSearchMode;
   onAppSearchModeChange: (mode: AppSearchMode) => void;
+  /** Whether Variants, an experimental search, is offered. */
+  showVariants: boolean;
   nameFormData: NameFormData[];
   onNameFormDataChange: (forms: NameFormData[]) => void;
   generatedPatterns: string[][];
+  api: SearchAPI;
+  onVariantsSearch: (form: VariantsForm) => void;
+  /** The list of past Variants searches. */
+  onVariantsRecent: () => void;
+  /** Help, at its page on variants. */
+  onVariantsHelp: () => void;
 }
 
 const MIN_WIDTH = SIDEBAR_MIN_WIDTH;
@@ -37,14 +48,19 @@ export function Sidebar({
   indexedPages: _indexedPages,
   appSearchMode,
   onAppSearchModeChange,
+  showVariants,
   nameFormData,
   onNameFormDataChange,
   generatedPatterns,
+  api,
+  onVariantsSearch,
+  onVariantsRecent,
+  onVariantsHelp,
 }: SidebarProps) {
   const { t } = useTranslation('app');
   // Term search mode: 'boolean' or 'proximity' (only used when appSearchMode === 'terms').
   // In the store, so it survives the sidebar folding away for a search.
-  const { termSearchMode, setTermSearchMode } = useSearchForm();
+  const { termSearchMode, setTermSearchMode, variantsForm, setVariantsForm } = useSearchForm();
 
   // Toast state for validation errors
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -151,6 +167,18 @@ export function Sidebar({
           >
             {t('sidebar.names')}
           </button>
+          {showVariants && (
+            <button
+              onClick={() => onAppSearchModeChange('variants')}
+              className={`flex-1 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
+                appSearchMode === 'variants'
+                  ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                  : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
+              }`}
+            >
+              {t('sidebar.variants')}
+            </button>
+          )}
           <button
             onClick={onToggle}
             className="p-2 bg-app-surface-variant rounded-md hover:bg-app-accent-light transition-colors flex-shrink-0"
@@ -220,6 +248,19 @@ export function Sidebar({
               generatedPatterns={generatedPatterns}
             />
           </div>
+        )}
+
+        {appSearchMode === 'variants' && (
+          <VariantsPanel
+            api={api}
+            form={variantsForm}
+            onFormChange={setVariantsForm}
+            onSearch={onVariantsSearch}
+            onRecent={onVariantsRecent}
+            onHelp={onVariantsHelp}
+            loading={loading}
+            showToast={showToast}
+          />
         )}
 
       </div>

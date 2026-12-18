@@ -1,0 +1,110 @@
+{
+  "empty": {
+    "how": "Surlignez du texte dans un livre pour en trouver les variantes. Pour en savoir plus, consultez l’",
+    "help": "Aide",
+    "recent": "Recherches de variantes récentes"
+  },
+  "passage": {
+    "heading": "Passage",
+    "recent": "Récentes",
+    "clear": "Effacer",
+    "hint": "Cliquez sur un mot pour l’ajouter. Faites glisser sur des mots voisins pour les ajouter comme expression.",
+    "cut": "Seuls les {{n}} premiers mots sont affichés.",
+    "tooMany": "Une recherche accepte au plus {{n}} termes.",
+    "tooLong": "Une expression accepte au plus {{n}} mots.",
+    "inUse": "Certains de ces mots sont dans un terme que vous avez modifié. Supprimez d’abord ce terme."
+  },
+  "term": {
+    "term": "Terme {{n}}",
+    "phrase": "Expression {{n}}",
+    "nothing": "rien de coché",
+    "use": "{{label}} : utiliser {{field}}",
+    "edited": "modifié",
+    "editedTitle": "Ne correspond plus au passage",
+    "required": "obligatoire",
+    "requiredTitle": "Chaque résultat doit contenir ce terme",
+    "requiredLabel": "{{label}} : obligatoire",
+    "remove": "Supprimer {{label}}"
+  },
+  "fields": {
+    "surface": "surface",
+    "lemma": "lemme",
+    "root": "racine"
+  },
+  "synonym": {
+    "add": "Ajouter un synonyme",
+    "label": "Synonyme {{n}}",
+    "remove": "Supprimer {{label}}",
+    "fillIn": "Compléter",
+    "fillInTitle": "Trouver les autres lignes à partir de celle que vous avez saisie"
+  },
+  "check": {
+    "missing": "absent du corpus",
+    "noRoot": "sans racine"
+  },
+  "settings": {
+    "atLeast": "Au moins",
+    "atLeastLabel": "Nombre de termes requis par résultat",
+    "all": "tous ({{n}})",
+    "ofTerms": "sur {{total}} termes",
+    "distance": "Distance",
+    "page": "Même page",
+    "pageTitle": "N’importe où sur une page, ou dans le nombre de mots à cheval sur deux pages",
+    "ordered": "Dans cet ordre",
+    "orderedTitle": "Les termes doivent se suivre comme dans cette liste",
+    "sort": "Trier",
+    "best": "meilleure correspondance d’abord",
+    "earliest": "les plus anciens d’abord",
+    "within": "Dans un espace de",
+    "words": "mots",
+    "wordsLabel": "Nombre de mots dans lequel tout doit tenir",
+    "wordsTitle": "Tous les mots trouvés tiennent dans ce nombre de mots, même à cheval sur deux pages"
+  },
+  "logic": {
+    "and": "ET",
+    "or": "OU",
+    "atLeast": "au moins {{n}} sur {{total}}",
+    "required": "(obligatoire)",
+    "page": "même page",
+    "ordered": "dans cet ordre",
+    "copy": "Copier",
+    "copied": "Copié",
+    "words": "dans un espace de {{n}} mots"
+  },
+  "search": {
+    "submit": "Rechercher",
+    "searching": "Recherche en cours...",
+    "needTwo": "Ajoutez au moins deux termes pour lancer la recherche.",
+    "emptyTerm": "{{label}} : rien n’est coché. Cochez une ligne ou supprimez-le.",
+    "failed": "Échec de la recherche : {{error}}",
+    "needsNewerServer": "Le serveur ne propose pas encore cette recherche. Elle fonctionne avec un corpus téléchargé."
+  },
+  "selection": {
+    "find": "Trouver des variantes",
+    "title": "Chercher d’autres versions de ce passage (Ctrl+Shift+F)",
+    "copy": "Copier"
+  },
+  "results": {
+    "matched": "{{n}} sur {{total}}",
+    "summary_one": "{{places}} passage, textes : {{books}}",
+    "summary_many": "{{places}} passages, textes : {{books}}",
+    "summary_other": "{{places}} passages, textes : {{books}}",
+    "elapsed": "en {{ms}} ms",
+    "capped": "Ces mots sont si courants que tous les endroits n’ont pas été examinés. Des mots plus rares, ou plus de termes, donnent une réponse complète.",
+    "stale": "Plus à jour : le formulaire a changé depuis cette recherche. Appuyez sur Rechercher pour actualiser.",
+    "none": "Aucun passage ne réunit {{n}} de ces {{total}} termes à cette distance.",
+    "tryBoth": "Essayez de demander moins de termes, ou une distance plus grande.",
+    "tryFewer": "Essayez de demander moins de termes.",
+    "tryWider": "Essayez une distance plus grande.",
+    "showPlaces_one": "Afficher {{n}} autre endroit dans ce texte",
+    "showPlaces_many": "Afficher {{n}} autres endroits dans ce texte",
+    "showPlaces_other": "Afficher {{n}} autres endroits dans ce texte",
+    "hidePlaces": "Afficher seulement le meilleur endroit",
+    "loadMore": "Charger la suite",
+    "loadingMore": "Chargement de la suite...",
+    "terms": "Termes"
+  },
+  "reading": {
+    "boundaryName": "Le lecteur"
+  }
+}

@@ -737,6 +737,66 @@ pub async fn proximity_search(
     .map_err(|e| KashshafError::Search(format!("Task join error: {}", e)))?
 }
 
+/// Run engine work away from the interface thread.
+async fn off_thread<T: Send + 'static>(
+    state: &State<'_, ManagedAppState>,
+    work: impl FnOnce(&kashshaf_engine::SearchEngine) -> anyhow::Result<T> + Send + 'static,
+) -> Result<T, KashshafError> {
+    let engine = require_state(state)?.search_engine.clone();
+    tokio::task::spawn_blocking(move || work(&engine).map_err(|e| KashshafError::Search(e.to_string())))
+        .await
+        .map_err(|e| KashshafError::Search(format!("Task join error: {}", e)))?
+}
+
+/// Variants search: passages that hold several terms close together. One
+/// row a book, or, with `book`, a row for each of that book's places.
+#[tauri::command]
+pub async fn passage_search(
+    state: State<'_, ManagedAppState>,
+    query: kashshaf_engine::PassageQuery,
+    filters: Option<SearchFilters>,
+    book: Option<u64>,
+    limit: Option<usize>,
+    offset: Option<usize>,
+) -> Result<kashshaf_engine::PassageResults, KashshafError> {
+    off_thread(&state, move |e| e.passage_search(&query, &filters.unwrap_or_default(), book, limit.unwrap_or(50), offset.unwrap_or(0))).await
+}
+
+/// A page's matched words for a variants search.
+#[tauri::command]
+pub async fn get_passage_page_matches(
+    state: State<'_, ManagedAppState>,
+    query: kashshaf_engine::PassageQuery,
+    filters: Option<SearchFilters>,
+    id: u64,
+    part_index: u64,
+    page_id: u64,
+) -> Result<kashshaf_engine::PassagePageMatches, KashshafError> {
+    off_thread(&state, move |e| e.passage_page_matches(&query, &filters.unwrap_or_default(), id, part_index, page_id)).await
+}
+
+/// Whether a typed surface, lemma or root is in the corpus and on how many
+/// pages, and what it may be the start of. The term dictionary, not a search.
+#[tauri::command]
+pub async fn check_word_form(
+    state: State<'_, ManagedAppState>,
+    field: SearchMode,
+    value: String,
+    complete: bool,
+) -> Result<kashshaf_engine::FormCheck, KashshafError> {
+    off_thread(&state, move |e| e.check_form(field, &value, complete)).await
+}
+
+/// The lemma and root of a typed word, for the other rows of its form.
+#[tauri::command]
+pub async fn fill_word_form(
+    state: State<'_, ManagedAppState>,
+    field: SearchMode,
+    value: String,
+) -> Result<kashshaf_engine::FilledForm, KashshafError> {
+    off_thread(&state, move |e| e.fill_form(field, &value)).await
+}
+
 #[tauri::command]
 pub fn get_page_tokens(
     state: State<'_, ManagedAppState>,
@@ -1159,6 +1219,14 @@ pub fn add_to_history(
     let conn = get_settings_connection()?;
     let now = chrono::Utc::now().to_rfc3339();
 
+    // A Variants search run again moves to the front of its list.
+    conn.execute(
+        "DELETE FROM search_history
+         WHERE search_type = 'variants' AND ?1 = 'variants' AND query_data = ?2 AND book_ids IS ?3",
+        rusqlite::params![search_type, query_data, book_ids],
+    )
+    .map_err(|e: rusqlite::Error| KashshafError::Database(e.to_string()))?;
+
     conn.execute(
         "INSERT INTO search_history (search_type, query_data, display_label, book_filter_count, book_ids, created_at)
          VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
@@ -1167,12 +1235,16 @@ pub fn add_to_history(
 
     let id = conn.last_insert_rowid();
 
-    // Rotate history - keep only the last 100 entries
+    // Rotate history: the last 100 Variants searches are kept, and the last
+    // 100 of all the others, so neither pushes the other out.
     conn.execute(
-        "DELETE FROM search_history WHERE id NOT IN (
-            SELECT id FROM search_history ORDER BY created_at DESC LIMIT 100
+        "DELETE FROM search_history
+         WHERE (search_type = 'variants') = (?1 = 'variants') AND id NOT IN (
+            SELECT id FROM search_history
+            WHERE (search_type = 'variants') = (?1 = 'variants')
+            ORDER BY created_at DESC LIMIT 100
         )",
-        [],
+        [&search_type],
     )
     .map_err(|e: rusqlite::Error| KashshafError::Database(e.to_string()))?;
 
@@ -1180,7 +1252,10 @@ pub fn add_to_history(
 }
 
 #[tauri::command]
-pub fn get_search_history(limit: Option<i64>) -> Result<Vec<SearchHistoryEntry>, KashshafError> {
+pub fn get_search_history(
+    limit: Option<i64>,
+    search_type: Option<String>,
+) -> Result<Vec<SearchHistoryEntry>, KashshafError> {
     let conn = get_settings_connection()?;
     let limit = limit.unwrap_or(100);
 
@@ -1189,12 +1264,13 @@ pub fn get_search_history(limit: Option<i64>) -> Result<Vec<SearchHistoryEntry>,
                 CASE WHEN s.id IS NOT NULL THEN 1 ELSE 0 END as is_saved
          FROM search_history h
          LEFT JOIN saved_searches s ON h.query_data = s.query_data
+         WHERE ?2 IS NULL OR h.search_type = ?2
          ORDER BY h.created_at DESC
          LIMIT ?1"
     ).map_err(|e: rusqlite::Error| KashshafError::Database(e.to_string()))?;
 
     let entries = stmt
-        .query_map([limit], |row: &Row| {
+        .query_map(rusqlite::params![limit, search_type], |row: &Row| {
             Ok(SearchHistoryEntry {
                 id: row.get(0)?,
                 search_type: row.get(1)?,

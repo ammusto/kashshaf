@@ -13,8 +13,13 @@ import { usePageStack, type PageAnchor } from '../../hooks/usePageStack';
 import type { ClickedMatches } from '../../types/search';
 import { ContinuousReader, pageLabel, positionsInPart, shownPage, shownPart, type ContinuousReaderHandle } from '../reader/ContinuousReader';
 import { ReaderTocPane } from '../reader/ReaderTocPane';
+import { useEscape } from '../../hooks/useEscape';
 import { useBookToc } from '../../hooks/useBookToc';
 import { useTocPane, READER_MIN_WIDTH } from '../../hooks/useTocPane';
+import type { PassageSource } from '../../types/passage';
+import { passageOf, sourceTokensOn } from '../../utils/readerSelection';
+import { useSelectionHighlight } from '../../hooks/useSelectionHighlight';
+import { SelectionActions } from '../variants/SelectionActions';
 
 interface ReaderPanelProps {
   api: SearchAPI;
@@ -44,6 +49,12 @@ interface ReaderPanelProps {
   linkRef?: React.MutableRefObject<ContinuousReaderHandle | null>;
   /** The user scrolled this reader by so many pixels. */
   onUserScroll?: (delta: number) => void;
+  /** Passages a variants search is made from: marked wherever their text is open. */
+  sources?: readonly PassageSource[];
+  /** Find variants, on a selection in the text. */
+  onFindVariants?: (source: PassageSource) => void;
+  /** Said in place of a text when there is none. */
+  emptyMessage?: string;
 }
 
 /**
@@ -60,6 +71,7 @@ interface ReaderPanelProps {
  * list re-measures: a state update on every render, which looped.
  */
 const NONE: readonly number[] = Object.freeze([]);
+const NO_SOURCES: readonly PassageSource[] = Object.freeze([]);
 
 /** The second text's pane is narrow by nature: its contents pane yields only below this much text. */
 const SECOND_READER_MIN_WIDTH = 260;
@@ -79,6 +91,9 @@ export function ReaderPanel({
   compact = false,
   linkRef,
   onUserScroll,
+  sources = NO_SOURCES,
+  onFindVariants,
+  emptyMessage,
 }: ReaderPanelProps) {
   const { t } = useTranslation('reader');
   const { booksMap, authorsMap, genresMap } = useBooks();
@@ -136,6 +151,7 @@ export function ReaderPanel({
   // With both sidebars open the reader takes what remains, and must not fall
   // below a readable minimum: if it would, the contents pane yields.
   const rootRef = useRef<HTMLDivElement>(null);
+  useSelectionHighlight(rootRef);
   const [rootWidth, setRootWidth] = useState<number | null>(null);
   useEffect(() => {
     const el = rootRef.current;
@@ -241,14 +257,18 @@ export function ReaderPanel({
     [stack.spine, stack.pages, highlight, clickedMatches]
   );
 
-  /** A proximity search's page-level terms on a page, for the second colour. */
+  /** The second colour: the highlighted passage itself, or a proximity search's page-level terms. */
   const pageTermsFor = useCallback(
     (index: number): readonly number[] => {
       const loaded = stack.pages.get(index);
+      if (loaded && bookId !== null && sources.length > 0) {
+        const own = sources.flatMap((s) => sourceTokensOn(s, bookId, loaded.entry));
+        if (own.length > 0) return own;
+      }
       if (!loaded || loaded.highlightKey !== (highlight?.key ?? null)) return NONE;
       return loaded.pageTermMatches ?? NONE;
     },
-    [stack.pages, highlight]
+    [stack.pages, highlight, sources, bookId]
   );
 
   /** Where a highlighted match runs off the card, for the marks at its edges. */
@@ -307,9 +327,17 @@ export function ReaderPanel({
   }, []);
 
   const handleClosePopup = useCallback(() => setSelectedToken(null), []);
+  useEscape(
+    showCite ? () => setShowCite(false) : showBookDetail ? () => setShowBookDetail(false) : selectedToken ? handleClosePopup : null
+  );
+
+  const selectedPassage = useCallback(
+    (range: Range) => (bookId !== null && rootRef.current ? passageOf(bookId, rootRef.current, range, (i) => stack.pages.get(i)) : null),
+    [bookId, stack.pages]
+  );
 
   if (bookId === null) {
-    return <div className="h-full bg-app-bg" />;
+    return <div className="h-full flex items-center justify-center text-xs text-app-text-tertiary">{emptyMessage}</div>;
   }
 
   const citeVolume = active?.part_label ?? '';
@@ -465,6 +493,8 @@ export function ReaderPanel({
           />
         )}
       </div>
+
+      {onFindVariants && <SelectionActions rootRef={rootRef} passageOf={selectedPassage} onFind={onFindVariants} />}
 
       {selectedToken && (
         <TokenPopup token={selectedToken} position={popupPosition} onClose={handleClosePopup} />

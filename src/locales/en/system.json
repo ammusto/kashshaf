@@ -86,7 +86,15 @@
     },
     "autoShowToc": {
       "label": "Auto-show table of contents",
-      "description": "Opening a book from a result shows its contents pane, the first time in a session; Ctrl+T toggles it."
+      "description": "Opening a text shows its contents pane, the first time in a session; Ctrl+T toggles it."
+    },
+    "experimental": {
+      "label": "Show experimental features",
+      "description": "Shows features that are still being worked on. Now: Variants, a search for other versions of a passage.",
+      "title": "Experimental features",
+      "notice": "Showing experimental features, which are still under development and have not been fully tested.",
+      "ok": "OK",
+      "badge": "Experimental"
     },
     "language": {
       "label": "Language"

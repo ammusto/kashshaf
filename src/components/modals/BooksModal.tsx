@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import type { BookMetadata } from '../../types';
 import { listBooks } from '../../api/tauri';
 import { useBooks } from '../../contexts/BooksContext';
@@ -19,6 +20,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedGenre, setSelectedGenre] = useState<number | null>(null);
 
+  useEscape(onClose);
   useEffect(() => {
     loadBooks();
   }, [selectedGenre]);

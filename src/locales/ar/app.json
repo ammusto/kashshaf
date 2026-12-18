@@ -56,7 +56,8 @@
     "terms": "الألفاظ",
     "names": "الأسماء",
     "boolean": "منطقي",
-    "proximity": "التقارب"
+    "proximity": "التقارب",
+    "variants": "الصيغ"
   },
   "metadataTooltip": {
     "title": "العنوان",

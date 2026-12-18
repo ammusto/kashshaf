@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
+import { ExperimentalBadge } from '../shared/ExperimentalBadge';
 import { McpTab } from './HelpMcpTab';
 
-type HelpTab = 'overview' | 'term-search' | 'name-search' | 'search-modes' | 'wildcards' | 'features' | 'mcp';
+export type HelpTab = 'overview' | 'term-search' | 'name-search' | 'variant-search' | 'search-modes' | 'wildcards' | 'features' | 'mcp';
 
 /** The elements the help text's named tags render as. */
 const strongTag = { strong: <strong /> };
@@ -132,6 +134,29 @@ function TermSearchTab() {
           {t('termSearch.clitics.body')}
         </p>
       </Section>
+    </div>
+  );
+}
+
+function VariantSearchTab() {
+  const { t } = useTranslation('help');
+  return (
+    <div className="space-y-4">
+      <ExperimentalBadge />
+      <Section title={t('variantSearch.about.title')}>
+        <p className="text-app-text-secondary leading-relaxed">{t('variantSearch.about.body')}</p>
+      </Section>
+      {(['build', 'run'] as const).map((part) => (
+        <Section key={part} title={t(`variantSearch.${part}.title`)}>
+          <ul className="list-disc list-inside text-app-text-secondary space-y-2">
+            {(part === 'build' ? (['start', 'words', 'rows', 'synonyms'] as const) : (['search', 'needed', 'distance', 'beside'] as const)).map((item) => (
+              <li key={item}>
+                <Trans t={t} i18nKey={`variantSearch.items.${item}`} components={strongTag} />
+              </li>
+            ))}
+          </ul>
+        </Section>
+      ))}
     </div>
   );
 }
@@ -350,6 +375,7 @@ function FeaturesTab() {
         </p>
         <ul className="list-disc list-inside text-app-text-secondary space-y-1">
           <li><Trans t={t} i18nKey="features.settings.items.collapse" components={strongTag} /></li>
+          <li><Trans t={t} i18nKey="features.settings.items.experimental" components={strongTag} /></li>
           <li><Trans t={t} i18nKey="features.settings.items.exactCounts" components={strongTag} /></li>
           <li>{t('features.settings.items.dataDir')}</li>
         </ul>
@@ -380,14 +406,19 @@ function FeaturesTab() {
 }
 
 interface HelpPanelProps {
+  /** The page it opens at. */
+  initialTab?: HelpTab;
+  /** Whether the pages on experimental features are listed. */
+  showExperimental?: boolean;
   onClose: () => void;
   /** Opens the bug report; the button sits beside the title. */
   onBugReport?: () => void;
 }
 
-export function HelpPanel({ onClose, onBugReport }: HelpPanelProps) {
+export function HelpPanel({ onClose, onBugReport, initialTab = 'overview', showExperimental = false }: HelpPanelProps) {
   const { t } = useTranslation('help');
-  const [activeTab, setActiveTab] = useState<HelpTab>('overview');
+  const [activeTab, setActiveTab] = useState<HelpTab>(initialTab);
+  useEscape(onClose);
 
   const tabs: { id: HelpTab; label: string }[] = [
     { id: 'overview', label: t('panel.tabs.overview') },
@@ -395,6 +426,7 @@ export function HelpPanel({ onClose, onBugReport }: HelpPanelProps) {
     { id: 'search-modes', label: t('panel.tabs.searchModes') },
     { id: 'wildcards', label: t('panel.tabs.wildcards') },
     { id: 'name-search', label: t('panel.tabs.nameSearch') },
+    ...(showExperimental ? [{ id: 'variant-search' as const, label: t('panel.tabs.variantSearch') }] : []),
     { id: 'features', label: t('panel.tabs.features') },
     { id: 'mcp', label: t('panel.tabs.mcp') },
   ];
@@ -407,6 +439,8 @@ export function HelpPanel({ onClose, onBugReport }: HelpPanelProps) {
         return <TermSearchTab />;
       case 'name-search':
         return <NameSearchTab />;
+      case 'variant-search':
+        return <VariantSearchTab />;
       case 'search-modes':
         return <SearchModesTab />;
       case 'wildcards':

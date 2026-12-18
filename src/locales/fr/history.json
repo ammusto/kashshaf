@@ -16,7 +16,8 @@
       "boolean": "Booléenne",
       "proximity": "Proximité",
       "name": "Nom",
-      "wildcard": "Générique"
+      "wildcard": "Générique",
+      "variants": "Variantes"
     },
     "textCount_one": "{{count}} texte",
     "textCount_many": "{{count}} textes",
@@ -39,5 +40,10 @@
     "empty": "Aucun historique pour l'instant. Vos recherches apparaîtront ici automatiquement.",
     "saveThis": "Enregistrer cette recherche",
     "footer": "Cliquez pour charger une recherche. Marquez-la d'une étoile pour l'enregistrer définitivement. L'historique conserve les 100 dernières recherches."
+  },
+  "variants": {
+    "title": "Recherches de variantes récentes",
+    "empty": "Aucune recherche de variantes pour l'instant. Elles apparaîtront ici automatiquement.",
+    "footer": "Cliquez pour remettre une recherche dans le formulaire ; elle s'exécute quand vous appuyez sur Rechercher. Les 100 dernières sont conservées."
   }
 }

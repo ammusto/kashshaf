@@ -14,6 +14,8 @@ export interface SidebarForSearch {
   toggle: () => void;
   /** A search is starting: fold. */
   collapseForSearch: () => void;
+  /** Something has been put in the form to be worked on. */
+  show: () => void;
 }
 
 /** The key the shortcut listens for: Ctrl+B, or Cmd+B on a Mac. */
@@ -28,6 +30,8 @@ export function useSidebarForSearch(initiallyOpen = true): SidebarForSearch {
 
   const collapseForSearch = useCallback(() => setOpen(false), []);
 
+  const show = useCallback(() => setOpen(true), []);
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isSidebarShortcut(e)) return;
@@ -38,5 +42,5 @@ export function useSidebarForSearch(initiallyOpen = true): SidebarForSearch {
     return () => window.removeEventListener('keydown', onKey);
   }, [toggle]);
 
-  return { open, toggle, collapseForSearch };
+  return { open, toggle, collapseForSearch, show };
 }

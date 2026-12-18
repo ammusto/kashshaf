@@ -89,6 +89,28 @@
       "outro": "Los patrones generados se muestran debajo del formulario para que se vea exactamente qué se va a buscar. Se busca un nombre cada vez; el panel de resultados puede listar las variantes encontradas y volver a ejecutar cualquiera de ellas."
     }
   },
+  "variantSearch": {
+    "about": {
+      "title": "Acerca de la búsqueda de variantes",
+      "body": "Busque otras versiones de un pasaje: usted elige las palabras que importan y la búsqueda encuentra los lugares donde aparecen cerca unas de otras, sea cual sea el texto intermedio. Funciona mejor con una oración o más, como un dicho, una anécdota o una entrada biográfica."
+    },
+    "build": {
+      "title": "Elegir las palabras"
+    },
+    "run": {
+      "title": "Buscar"
+    },
+    "items": {
+      "start": "Resalte un pasaje en cualquiera de los lectores y elija <strong>Buscar variantes</strong>: el botón junto a la selección, clic derecho o Ctrl+Shift+F",
+      "search": "Nada se ejecuta hasta que pulse <strong>Buscar</strong>. Tras un cambio, los resultados quedan como estaban, marcados como desactualizados",
+      "beside": "El primer resultado se abre junto al pasaje, que queda en la segunda ventana; los resultados ocupan la parte inferior, cada uno con el número de términos que contiene",
+      "words": "Un clic convierte una palabra en <strong>término</strong>; arrastre sobre palabras contiguas para formar una <strong>frase</strong>, cuyas palabras deben ir juntas y en orden",
+      "rows": "Abra un término para elegir qué coincide: su <strong>superficie</strong>, <strong>lema</strong> o <strong>raíz</strong>, lo que esté marcado. Todo se puede editar; escriba la raíz sin puntos",
+      "synonyms": "<strong>Añadir sinónimo</strong> da a un término hasta dos palabras más que cuentan como el mismo término; <strong>Completar</strong> busca el lema y la raíz de lo escrito",
+      "needed": "<strong>Al menos</strong> fija cuántos términos necesita un resultado; un término marcado como <strong>obligatorio</strong> debe estar siempre",
+      "distance": "<strong>En un espacio de</strong> fija en cuántas palabras debe caber todo, también entre dos páginas; o elija <strong>Misma página</strong>. <strong>Seleccionar textos</strong> limita esta búsqueda como cualquier otra"
+    }
+  },
   "searchModes": {
     "about": {
       "title": "Modos de búsqueda",
@@ -236,7 +258,8 @@
       "title": "Configuración",
       "intro": "Menú → Configuración:",
       "items": {
-        "collapse": "<strong>Contraer automáticamente la barra lateral de búsqueda al buscar</strong> y <strong>Mostrar automáticamente el índice de contenidos</strong>, ambas activadas de forma predeterminada",
+        "collapse": "<strong>Contraer automáticamente la barra lateral de búsqueda al buscar</strong> (activada de forma predeterminada) y <strong>Mostrar automáticamente el índice de contenidos</strong> (desactivada de forma predeterminada)",
+        "experimental": "<strong>Mostrar funciones experimentales</strong> (desactivado por defecto)",
         "exactCounts": "<strong>Recuentos exactos</strong> (solo datos locales): las búsquedas que se detendrían en 20 000 coincidencias verificadas llegan hasta el final",
         "dataDir": "Dónde se encuentra el corpus en el disco"
       }
@@ -266,6 +289,7 @@
       "searchModes": "Superficie/Lema/Raíz",
       "wildcards": "Comodines",
       "nameSearch": "Búsqueda de nombres",
+      "variantSearch": "Búsqueda de variantes",
       "features": "Funciones",
       "mcp": "MCP"
     },

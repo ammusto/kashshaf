@@ -523,6 +523,43 @@ impl BoundaryIndex {
         Ok(())
     }
 
+    /// The lengths, in words, of pages that have a page after them in their
+    /// book, given their keys in reading order. `None` for a page this index
+    /// does not have as a left page.
+    pub fn left_page_lengths(&self, keys: &[OrderKey]) -> Result<Vec<Option<u32>>> {
+        let searcher = self.reader.searcher();
+        let cols = Columns::open(&searcher, 0, self.fields)?;
+        let max_doc = searcher.segment_reader(0).max_doc();
+        let key = |doc: u32| {
+            let left = cols.left_key(doc);
+            (cols.death.as_ref().map_or(crate::death::NO_DEATH, |c| c.key(doc)), left.id, left.part_index, left.page_id)
+        };
+        let mut at = 0u32;
+        Ok(keys
+            .iter()
+            .map(|k| {
+                // The documents are in the same order as the keys: look ahead
+                // from the last one found, in steps that double, then between.
+                let (mut lo, mut step) = (at, 1u32);
+                while lo.saturating_add(step) < max_doc && key(lo + step) < *k {
+                    lo += step;
+                    step = step.saturating_mul(2);
+                }
+                let mut hi = lo.saturating_add(step).saturating_add(1).min(max_doc);
+                while lo < hi {
+                    let mid = lo + (hi - lo) / 2;
+                    if key(mid) < *k {
+                        lo = mid + 1;
+                    } else {
+                        hi = mid;
+                    }
+                }
+                at = lo.min(max_doc.saturating_sub(1));
+                (lo < max_doc && key(lo) == *k).then(|| cols.page_len_l.first(lo)).flatten().map(|n| n as u32)
+            })
+            .collect())
+    }
+
     /// The boundary documents touching a page: `(left neighbour, right neighbour)`
     /// as `(PageKey, DocAddress)` — the page before it and the page after it.
     pub fn neighbours(&self, page: PageKey) -> Result<(Option<(PageKey, DocAddress)>, Option<(PageKey, DocAddress)>)> {

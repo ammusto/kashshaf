@@ -89,6 +89,28 @@
       "outro": "Die erzeugten Muster werden unter dem Formular angezeigt, sodass genau ersichtlich ist, wonach gesucht wird. Es wird jeweils ein Name gesucht; der Ergebnisbereich kann die gefundenen Varianten auflisten und jede einzelne erneut suchen."
     }
   },
+  "variantSearch": {
+    "about": {
+      "title": "Über die Variantensuche",
+      "body": "Finden Sie andere Fassungen einer Textstelle: Sie wählen die wichtigen Wörter, und die Suche findet Stellen, an denen sie nah beieinander vorkommen, gleich was dazwischen steht. Am besten eignet sich ein Satz oder mehr, etwa ein Ausspruch, eine Anekdote oder ein biographischer Eintrag."
+    },
+    "build": {
+      "title": "Die Wörter wählen"
+    },
+    "run": {
+      "title": "Suchen"
+    },
+    "items": {
+      "start": "Markieren Sie eine Stelle in einem der beiden Leser und wählen Sie <strong>Varianten finden</strong>: die Schaltfläche neben der Markierung, ein Rechtsklick oder Strg+Umschalt+F",
+      "search": "Nichts läuft, bevor Sie <strong>Suchen</strong> drücken. Nach einer Änderung bleiben die Ergebnisse stehen und werden als nicht mehr aktuell gekennzeichnet",
+      "beside": "Das erste Ergebnis öffnet sich neben der Stelle, die im zweiten Fenster steht; die Ergebnisse stehen unten, jeweils mit der Zahl der enthaltenen Begriffe",
+      "words": "Ein Klick macht ein Wort zum <strong>Begriff</strong>; Ziehen über benachbarte Wörter bildet eine <strong>Wendung</strong>, deren Wörter in dieser Reihenfolge zusammenstehen müssen",
+      "rows": "Öffnen Sie einen Begriff, um zu wählen, was übereinstimmt: <strong>Oberfläche</strong>, <strong>Lemma</strong> oder <strong>Wurzel</strong>, je nachdem, was angekreuzt ist. Alles ist bearbeitbar; schreiben Sie Wurzeln ohne Punkte",
+      "synonyms": "<strong>Synonym hinzufügen</strong> gibt einem Begriff bis zu zwei weitere Wörter, die als derselbe Begriff zählen; <strong>Ausfüllen</strong> ermittelt Lemma und Wurzel des Eingegebenen",
+      "needed": "<strong>Mindestens</strong> legt fest, wie viele Begriffe ein Ergebnis braucht; ein als <strong>erforderlich</strong> angekreuzter muss immer vorkommen",
+      "distance": "<strong>Innerhalb von</strong> legt fest, in wie vielen Wörtern alles liegen muss, auch über einen Seitenwechsel; oder wählen Sie <strong>Selbe Seite</strong>. <strong>Texte auswählen</strong> begrenzt diese Suche wie jede andere"
+    }
+  },
   "searchModes": {
     "about": {
       "title": "Suchmodi",
@@ -236,7 +258,8 @@
       "title": "Einstellungen",
       "intro": "Menü → Einstellungen:",
       "items": {
-        "collapse": "<strong>Seitenleiste bei der Suche automatisch einklappen</strong> und <strong>Inhaltsverzeichnis automatisch anzeigen</strong>, beide standardmäßig aktiviert",
+        "collapse": "<strong>Seitenleiste bei der Suche automatisch einklappen</strong> (standardmäßig aktiviert) und <strong>Inhaltsverzeichnis automatisch anzeigen</strong> (standardmäßig deaktiviert)",
+        "experimental": "<strong>Experimentelle Funktionen anzeigen</strong> (standardmäßig aus)",
         "exactCounts": "<strong>Exakte Zählung</strong> (nur lokale Daten): Suchen, die sonst bei 20.000 geprüften Treffern enden würden, laufen bis zum Ende",
         "dataDir": "Der Speicherort des Korpus auf dem Datenträger"
       }
@@ -266,6 +289,7 @@
       "searchModes": "Oberflächenform/Lemma/Wurzel",
       "wildcards": "Platzhalter",
       "nameSearch": "Namenssuche",
+      "variantSearch": "Variantensuche",
       "features": "Funktionen",
       "mcp": "MCP"
     },

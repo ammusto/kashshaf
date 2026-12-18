@@ -1,9 +1,8 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SearchResult } from '../../types';
 import { stripHtml, buildCharToTokenMap, getSnippetRange, getHighlightRanges, continuationLabel, secondaryIsAfter } from '@kashshaf/shared';
-import { MetadataTooltip } from '../ui';
+import { useTitleTooltip } from './useTitleTooltip';
 import { useBooks } from '../../contexts/BooksContext';
 
 /** Two panes side by side: what opening a text beside the main reader looks like. */
@@ -44,48 +43,7 @@ export function SearchResultRow({
     result.crosses_page && result.secondary
       ? continuationLabel(result.secondary, secondaryIsAfter(result, result.secondary), isMultiPart, tShared)
       : null;
-  const [showTooltip, setShowTooltip] = useState(false);
-  const [tooltipPosition, setTooltipPosition] = useState({ x: 0, y: 0 });
-  const titleRef = useRef<HTMLDivElement>(null);
-
-  // The tooltip follows the pointer and goes when it leaves the title. A
-  // row can move out from under a still pointer (the list scrolls, rows
-  // re-render) without a mouseleave ever arriving, and then it stayed up.
-  // While it shows, the document is watched: pointer movement outside the
-  // title, any scroll or wheel, a click, or Escape puts it away.
-  useEffect(() => {
-    if (!showTooltip) return;
-    const hide = () => setShowTooltip(false);
-    const onMove = (e: PointerEvent) => {
-      const el = titleRef.current;
-      if (!el || !(e.target instanceof Node) || !el.contains(e.target)) hide();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') hide();
-    };
-    document.addEventListener('pointermove', onMove, true);
-    document.addEventListener('scroll', hide, true);
-    document.addEventListener('wheel', hide, { capture: true, passive: true });
-    document.addEventListener('pointerdown', hide, true);
-    document.addEventListener('keydown', onKey, true);
-    window.addEventListener('blur', hide);
-    return () => {
-      document.removeEventListener('pointermove', onMove, true);
-      document.removeEventListener('scroll', hide, true);
-      document.removeEventListener('wheel', hide, true);
-      document.removeEventListener('pointerdown', hide, true);
-      document.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('blur', hide);
-    };
-  }, [showTooltip]);
-
-  const handleMouseEnter = (e: React.MouseEvent) => {
-    setShowTooltip(true);
-    setTooltipPosition({
-      x: e.clientX,
-      y: e.clientY,
-    });
-  };
+  const title = useTitleTooltip(book, authorsMap, genresMap);
 
   const matchedIndicesSet = useMemo(
     () => new Set(result.matched_token_indices || []),
@@ -209,11 +167,8 @@ export function SearchResultRow({
 
         <div className="w-56 flex-shrink-0 min-w-0 self-stretch flex items-center gap-1 border-l border-app-border-light pl-4">
           <div
-            ref={titleRef}
+            {...title.props}
             className="flex-1 min-w-0 cursor-pointer self-stretch flex items-center"
-            onMouseEnter={handleMouseEnter}
-            onMouseMove={(e) => setTooltipPosition({ x: e.clientX, y: e.clientY })}
-            onMouseLeave={() => setShowTooltip(false)}
           >
             <p
               dir="rtl"
@@ -243,10 +198,7 @@ export function SearchResultRow({
         </div>
       </div>
 
-      {showTooltip && book && createPortal(
-        <MetadataTooltip book={book} position={tooltipPosition} authorsMap={authorsMap} genresMap={genresMap} />,
-        document.body
-      )}
+      {title.tooltip}
     </>
   );
 }

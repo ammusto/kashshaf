@@ -116,18 +116,20 @@ export async function webAddToHistory(
     is_saved: isSaved,
   };
 
-  // Add to beginning and trim to max
-  entries.unshift(newEntry);
-  if (entries.length > MAX_HISTORY_ENTRIES) {
-    entries.splice(MAX_HISTORY_ENTRIES);
-  }
-
-  setStoredHistory(entries);
+  // Variants searches have their own list: they are counted apart from the
+  // others, and one run again moves to the front instead of being listed twice.
+  const isVariants = (e: StoredSearchHistoryEntry) => e.search_type === 'variants';
+  const again = (e: StoredSearchHistoryEntry) =>
+    isVariants(e) && isVariants(newEntry) && e.query_data === queryData && e.book_ids === newEntry.book_ids;
+  let kept = 0;
+  setStoredHistory(
+    [newEntry, ...entries.filter((e) => !again(e))].filter((e) => isVariants(e) !== isVariants(newEntry) || ++kept <= MAX_HISTORY_ENTRIES)
+  );
   return id;
 }
 
-export async function webGetSearchHistory(limit?: number): Promise<SearchHistoryEntry[]> {
-  const entries = getStoredHistory();
+export async function webGetSearchHistory(limit?: number, searchType?: string): Promise<SearchHistoryEntry[]> {
+  const entries = getStoredHistory().filter((e) => !searchType || e.search_type === searchType);
   const savedSearches = getStoredSavedSearches();
 
   // Update is_saved status
@@ -304,12 +306,13 @@ export async function addToHistory(
   return desktop!.addToHistory(searchType, queryData, displayLabel, bookFilterCount, bookIds);
 }
 
-export async function getSearchHistory(limit?: number): Promise<SearchHistoryEntry[]> {
+/** The latest searches, of one type if it is given. */
+export async function getSearchHistory(limit?: number, searchType?: string): Promise<SearchHistoryEntry[]> {
   if (isWebTarget) {
-    return webGetSearchHistory(limit);
+    return webGetSearchHistory(limit, searchType);
   }
   const desktop = await getDesktopStorage();
-  return desktop!.getSearchHistory(limit);
+  return desktop!.getSearchHistory(limit, searchType);
 }
 
 export async function clearHistory(): Promise<void> {

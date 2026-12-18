@@ -257,3 +257,14 @@ html[lang="ar"] body {
 span[data-heading].text-app-heading {
   font-size: 1.15em;
 }
+
+/* Selecting text in the reader: whole words in the colour of a marked passage, in
+   place of the browser's own selection (see useSelectionHighlight). */
+.reader-text::selection,
+.reader-text *::selection {
+  background-color: transparent;
+}
+.reader-text [data-picked] {
+  background-color: var(--color-amber-100);
+  color: var(--color-amber-800);
+}

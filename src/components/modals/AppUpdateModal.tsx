@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import type { AppUpdateStatus } from '../../types';
 
 interface AppUpdateModalProps {
@@ -19,6 +20,7 @@ export function AppUpdateModal({
   const [doNotShowAgain, setDoNotShowAgain] = useState(false);
 
   const isRequired = updateStatus.update_required;
+  useEscape(isRequired ? null : () => onSkip(doNotShowAgain));
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">

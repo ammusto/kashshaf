@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import i18n from '../../i18n';
 import type { SearchHistoryEntry } from '../../types';
 import { getSearchHistory, saveSearch, unsaveSearchByQuery, clearHistory } from '../../utils/storage';
@@ -8,6 +9,10 @@ interface SearchHistoryModalProps {
   isOpen: boolean;
   onClose: () => void;
   onLoadSearch: (entry: SearchHistoryEntry) => void;
+  /** Only the Variants searches, which go back into the form and wait for Search. */
+  variantsOnly?: boolean;
+  /** Off: Variants searches are left out. */
+  showVariants?: boolean;
 }
 
 function formatRelativeTime(isoString: string): string {
@@ -36,17 +41,20 @@ function getSearchTypeBadge(searchType: string): { label: string; color: string 
       return { label: i18n.t('common.badges.name', { ns: 'history' }), color: 'bg-green-100 text-green-700' };
     case 'wildcard':
       return { label: i18n.t('common.badges.wildcard', { ns: 'history' }), color: 'bg-orange-100 text-orange-700' };
+    case 'variants':
+      return { label: i18n.t('common.badges.variants', { ns: 'history' }), color: 'bg-teal-100 text-teal-700' };
     default:
       return { label: searchType, color: 'bg-gray-100 text-gray-700' };
   }
 }
 
-export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHistoryModalProps) {
+export function SearchHistoryModal({ isOpen, onClose, onLoadSearch, variantsOnly = false, showVariants = true }: SearchHistoryModalProps) {
   const { t } = useTranslation('history');
   const [entries, setEntries] = useState<SearchHistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  useEscape(isOpen ? onClose : null);
   useEffect(() => {
     if (isOpen) {
       loadHistory();
@@ -57,8 +65,9 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
     try {
       setLoading(true);
       setError(null);
-      const results = await getSearchHistory(100);
-      setEntries(results);
+      // At most 100 Variants searches are kept, so 200 hold 100 of the others.
+      const results = await getSearchHistory(showVariants ? 100 : 200, variantsOnly ? 'variants' : undefined);
+      setEntries(showVariants ? results : results.filter((e) => e.search_type !== 'variants').slice(0, 100));
     } catch (err) {
       setError(t('history.loadError', { error: String(err) }));
       console.error('Failed to load search history:', err);
@@ -124,9 +133,9 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
       <div className="bg-white rounded-xl shadow-2xl w-[600px] max-h-[80vh] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
-          <h2 className="text-lg font-semibold text-app-text-primary">{t('history.title')}</h2>
+          <h2 className="text-lg font-semibold text-app-text-primary">{t(variantsOnly ? 'variants.title' : 'history.title')}</h2>
           <div className="flex items-center gap-2">
-            {entries.length > 0 && (
+            {!variantsOnly && entries.length > 0 && (
               <button
                 onClick={handleClearHistory}
                 className="px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors"
@@ -159,7 +168,7 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
 
           {!loading && !error && entries.length === 0 && (
             <div className="text-app-text-secondary text-center py-8">
-              {t('history.empty')}
+              {t(variantsOnly ? 'variants.empty' : 'history.empty')}
             </div>
           )}
 
@@ -228,7 +237,7 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch }: SearchHist
         {/* Footer */}
         <div className="px-6 py-4 border-t border-app-border-light">
           <p className="text-xs text-app-text-tertiary text-center">
-            {t('history.footer')}
+            {t(variantsOnly ? 'variants.footer' : 'history.footer')}
           </p>
         </div>
       </div>

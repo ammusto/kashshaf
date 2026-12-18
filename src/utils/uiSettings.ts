@@ -2,25 +2,29 @@ import { useCallback, useEffect, useState } from 'react';
 import { getAppSetting, setAppSetting } from './storage';
 
 /**
- * The two behaviour preferences, persisted in the app settings (settings.db
+ * The behaviour preferences, persisted in the app settings (settings.db
  * on the desktop, localStorage on the web) and read once at startup.
  *
  * - `autoCollapseSidebar`: a search folds the search sidebar (the rule the
  *   app always had, now a choice). Default on.
- * - `autoShowToc`: opening a book from a result shows the table of contents
- *   the first time in a session. Default on.
+ * - `autoShowToc`: opening a text, from a result or with Open Text, shows its
+ *   table of contents. Default off.
+ * - `showExperimental`: features still under development are offered. Default
+ *   off: whatever is experimental must be absent without it. Now: Variants.
  */
 export interface UiSettings {
   autoCollapseSidebar: boolean;
   autoShowToc: boolean;
+  showExperimental: boolean;
 }
 
 export const UI_SETTING_KEYS: Record<keyof UiSettings, string> = {
   autoCollapseSidebar: 'ui.auto_collapse_sidebar',
   autoShowToc: 'ui.auto_show_toc',
+  showExperimental: 'ui.show_experimental',
 };
 
-export const UI_SETTING_DEFAULTS: UiSettings = { autoCollapseSidebar: true, autoShowToc: true };
+export const UI_SETTING_DEFAULTS: UiSettings = { autoCollapseSidebar: true, autoShowToc: false, showExperimental: false };
 
 /** Where the settings live; the app's store by default, a fake in tests. */
 export interface SettingsStore {

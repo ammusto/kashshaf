@@ -17,6 +17,7 @@
 /// Diagnostic instrumentation of the name search; nothing in the app calls it.
 #[doc(hidden)]
 pub mod name_probe;
+pub mod passages;
 
 use crate::alts::{Alternates, Readings};
 use crate::cache::TokenCache;
@@ -669,6 +670,11 @@ pub struct SearchEngine {
     boundary: Option<Arc<BoundaryIndex>>,
     /// Tied readings (`triple_alts`); `None` for a corpus before 5.0.0.
     alternates: Option<Arc<Alternates>>,
+    /// Page counts of every surface, lemma and root, read from the term
+    /// dictionary the first time a word form is checked (`lexicon.rs`).
+    lexicon: std::sync::OnceLock<Arc<crate::lexicon::Lexicon>>,
+    /// Finished passage searches, so paging and page highlights run nothing again.
+    passages: std::sync::Mutex<lru::LruCache<String, Arc<passages::Outcome>>>,
 }
 
 /// Reading-order key: (the death year's key or `NO_DEATH`, text_id, part_index, page_id).
@@ -885,6 +891,8 @@ impl SearchEngine {
             triples,
             cache: None,
             boundary,
+            lexicon: std::sync::OnceLock::new(),
+            passages: std::sync::Mutex::new(lru::LruCache::new(std::num::NonZeroUsize::new(passages::OUTCOMES_KEPT).unwrap())),
         })
     }
 

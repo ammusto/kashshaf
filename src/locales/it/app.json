@@ -56,7 +56,8 @@
     "terms": "Termini",
     "names": "Nomi",
     "boolean": "Booleana",
-    "proximity": "Prossimità"
+    "proximity": "Prossimità",
+    "variants": "Varianti"
   },
   "metadataTooltip": {
     "title": "Titolo",

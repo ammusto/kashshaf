@@ -80,6 +80,12 @@ export function describeLastSearch(last: LastSearch): string {
     case 'name':
       parts.push(`name, ${(ctx.displayPatterns ?? ctx.namePatterns ?? []).map((f) => f.join(' | ')).join(' ; ')}`);
       break;
+    case 'passage': {
+      const q = ctx.passageQuery;
+      const terms = (q?.terms ?? []).map((x) => x.forms.map((f) => Object.values(f).join('|')).join('|')).join(' + ');
+      parts.push(`variants, ${q?.min_terms ?? 0} of ${q?.terms.length ?? 0}, ${q?.distance === 'page' ? 'same page' : `within ${q?.window ?? 0} words`}, ${terms}`);
+      break;
+    }
     case 'wildcard':
       parts.push(`wildcard, ${ctx.wildcardQuery ?? ''}`);
       break;

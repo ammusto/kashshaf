@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import type { Collection } from '../../types/collections';
 import {
   getCollections,
@@ -37,6 +38,8 @@ export function CollectionsModal({
   const [editingDescriptionId, setEditingDescriptionId] = useState<number | null>(null);
   const [descriptionDraft, setDescriptionDraft] = useState('');
 
+  // A description being written is put away first.
+  useEscape(!isOpen ? null : editingDescriptionId !== null ? () => setEditingDescriptionId(null) : onClose);
   useEffect(() => {
     if (isOpen) {
       loadCollections();

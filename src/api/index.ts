@@ -21,6 +21,7 @@ import type {
 import type { NameSearchForm } from './tauri';
 import type { BookPerson, Person } from '@kashshaf/shared';
 import type { ProximitySearchQuery } from '../types/search';
+import type { FilledForm, FormCheck, PassagePageMatches, PassageQuery, PassageResults, WordField } from '../types/passage';
 
 /**
  * Operating mode for the application
@@ -43,6 +44,8 @@ export interface PageBundleRequest {
   namePatterns?: string[];
   /** A proximity search's page-level terms, highlighted apart from the chain. */
   pageTerms?: SearchTerm[];
+  /** A variants search, whose places on the page are highlighted. */
+  passage?: { query: PassageQuery; bookIds: number[] };
 }
 
 export interface PageBundle {
@@ -130,6 +133,33 @@ export interface SearchAPI {
     mode: SearchMode,
     filters: SearchFilters,
   ): Promise<VariantsResponse>;
+
+  /**
+   * Variants search: places that hold several terms close together. One row
+   * a book, its best place; or, given `book`, a row for each place in it.
+   */
+  passageSearch(
+    query: PassageQuery,
+    filters: SearchFilters,
+    book: number | null,
+    limit: number,
+    offset: number
+  ): Promise<PassageResults>;
+
+  /** The matched words of a variants search's places on a page. */
+  passagePageMatches(
+    query: PassageQuery,
+    filters: SearchFilters,
+    id: number,
+    partIndex: number,
+    pageId: number
+  ): Promise<PassagePageMatches>;
+
+  /** Whether the corpus has a typed form, on how many pages, and what it may be the start of. Never a search. */
+  checkWordForm(field: WordField, value: string, complete: boolean): Promise<FormCheck>;
+
+  /** The other rows of a typed form: the word's commonest reading. */
+  fillWordForm(field: WordField, value: string): Promise<FilledForm>;
 
   proximitySearch(
     query: ProximitySearchQuery,

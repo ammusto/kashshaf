@@ -12,8 +12,8 @@ import App from './App';
  * Open Text and Search in Text, through the whole app.
  *
  * Open Text (corpus browser → detail view) mounts the reader at the book's
- * first page in reading order with the contents pane open and the results
- * pane at its minimum height; the selection and the loaded results stay,
+ * first page in reading order, the contents pane closed unless the setting
+ * is on, and the results pane at its minimum height; the selection and the loaded results stay,
  * and dragging the pane back up shows the results. Search in Text with no
  * selection sets this text and asks nothing; with a selection it asks, and
  * each answer does what it says, a text already selected is not added twice,
@@ -132,14 +132,12 @@ async function openText(title: string) {
 const readerTitle = () => within(screen.getByTestId('reader-pane')).getByTitle('View book details');
 
 describe('Open Text', () => {
-  it('opens the text in a tab of its own, at its first page with the contents pane open and the results pane at its minimum, and leaves the search tab as it was', async () => {
+  it('opens the text in a tab of its own, at its first page with the contents pane closed and the results pane at its minimum, and leaves the search tab as it was', async () => {
     await boot();
     // A selection to keep: this text (no selection → set, no modal).
     fireEvent.click(screen.getByRole('button', { name: 'Search in Text' }));
     expect(status()).toHaveTextContent('Searching: 1 Texts');
-    // The pane opened with the result; close it, so Open Text is seen to open it.
-    await waitFor(() => expect(screen.queryByTestId('toc-pane')).toBeInTheDocument());
-    fireEvent.keyDown(window, { key: 't', ctrlKey: true });
+    // The contents pane does not open with the result.
     expect(screen.queryByTestId('toc-pane')).not.toBeInTheDocument();
     expect(readerFlex()).toBe('0.6');
 
@@ -155,8 +153,8 @@ describe('Open Text', () => {
     const tabs = () => screen.getAllByTestId('search-tab');
     expect(tabs().map((el) => el.getAttribute('title'))).toEqual(['نص', 'كتاب ثمانية']);
     expect(tabs()[1].dataset.active).toBe('true');
-    // The contents pane is open, whatever the session had.
-    expect(within(front()).getByTestId('toc-pane')).toBeInTheDocument();
+    // Nor does it open here.
+    expect(within(front()).queryByTestId('toc-pane')).not.toBeInTheDocument();
     // The results pane is at its minimum height, the reader has the rest.
     expect(readerFlex()).toBe('0.8');
     // The browser closed; no search ran.

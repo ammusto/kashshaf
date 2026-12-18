@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import type { BookMetadata } from '../../types';
 import { useBooks, useFullBook } from '../../contexts/BooksContext';
 import { exportBooks, exportAuthors, type ExportFormat } from '../../utils/exportData';
@@ -456,20 +457,8 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide }: Metad
     enabled: activeTab === 'authors',
   });
 
-  // Keyboard navigation
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
-        if (view === 'detail' || view === 'authorBooks') {
-          handleBack();
-        } else {
-          onClose();
-        }
-      }
-    }
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [view, handleBack, onClose]);
+  // Escape goes back from a book or an author, and closes from the list.
+  useEscape(view === 'detail' || view === 'authorBooks' ? handleBack : onClose);
 
   // Book detail view
   if (view === 'detail' && selectedBook) {

@@ -16,7 +16,8 @@
       "boolean": "Booleana",
       "proximity": "Prossimità",
       "name": "Nome",
-      "wildcard": "Carattere jolly"
+      "wildcard": "Carattere jolly",
+      "variants": "Varianti"
     },
     "textCount_one": "{{count}} testo",
     "textCount_many": "{{count}} testi",
@@ -39,5 +40,10 @@
     "empty": "Ancora nessuna ricerca in cronologia. Le tue ricerche compariranno qui automaticamente.",
     "saveThis": "Salva questa ricerca",
     "footer": "Fai clic per caricare una ricerca. Contrassegnala con la stella per salvarla in modo permanente. La cronologia conserva le ultime 100 ricerche."
+  },
+  "variants": {
+    "title": "Ricerche di varianti recenti",
+    "empty": "Nessuna ricerca di varianti. Appariranno qui automaticamente.",
+    "footer": "Fai clic per rimettere una ricerca nel modulo; parte quando premi Cerca. Si conservano le ultime 100."
   }
 }

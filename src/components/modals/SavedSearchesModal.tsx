@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
 import i18n from '../../i18n';
 import type { SavedSearchEntry } from '../../types';
 import { getSavedSearches, unsaveSearch } from '../../utils/storage';
@@ -8,6 +9,8 @@ interface SavedSearchesModalProps {
   isOpen: boolean;
   onClose: () => void;
   onLoadSearch: (search: SavedSearchEntry) => void;
+  /** Off: Variants searches are left out; they stay saved. */
+  showVariants?: boolean;
 }
 
 function formatRelativeTime(isoString: string): string {
@@ -36,17 +39,20 @@ function getSearchTypeBadge(searchType: string): { label: string; color: string 
       return { label: i18n.t('common.badges.name', { ns: 'history' }), color: 'bg-green-100 text-green-700' };
     case 'wildcard':
       return { label: i18n.t('common.badges.wildcard', { ns: 'history' }), color: 'bg-orange-100 text-orange-700' };
+    case 'variants':
+      return { label: i18n.t('common.badges.variants', { ns: 'history' }), color: 'bg-teal-100 text-teal-700' };
     default:
       return { label: searchType, color: 'bg-gray-100 text-gray-700' };
   }
 }
 
-export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearchesModalProps) {
+export function SavedSearchesModal({ isOpen, onClose, onLoadSearch, showVariants = true }: SavedSearchesModalProps) {
   const { t } = useTranslation('history');
   const [searches, setSearches] = useState<SavedSearchEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  useEscape(isOpen ? onClose : null);
   useEffect(() => {
     if (isOpen) {
       loadSearches();
@@ -57,8 +63,8 @@ export function SavedSearchesModal({ isOpen, onClose, onLoadSearch }: SavedSearc
     try {
       setLoading(true);
       setError(null);
-      const results = await getSavedSearches(100);
-      setSearches(results);
+      const results = await getSavedSearches(showVariants ? 100 : 1000);
+      setSearches(showVariants ? results : results.filter((s) => s.search_type !== 'variants').slice(0, 100));
     } catch (err) {
       setError(t('saved.loadError', { error: String(err) }));
       console.error('Failed to load saved searches:', err);

@@ -16,7 +16,8 @@
       "boolean": "Booleana",
       "proximity": "Proximidad",
       "name": "Nombre",
-      "wildcard": "Comodín"
+      "wildcard": "Comodín",
+      "variants": "Variantes"
     },
     "textCount_one": "{{count}} texto",
     "textCount_many": "{{count}} textos",
@@ -39,5 +40,10 @@
     "empty": "Aún no hay historial de búsqueda. Las búsquedas aparecerán aquí automáticamente.",
     "saveThis": "Guardar esta búsqueda",
     "footer": "Clic para cargar una búsqueda; la estrella la guarda de forma permanente. El historial conserva las últimas 100 búsquedas."
+  },
+  "variants": {
+    "title": "Búsquedas de variantes recientes",
+    "empty": "Aún no hay búsquedas de variantes. Aparecerán aquí automáticamente.",
+    "footer": "Clic para volver a poner una búsqueda en el formulario; se ejecuta al pulsar Buscar. Se conservan las últimas 100."
   }
 }

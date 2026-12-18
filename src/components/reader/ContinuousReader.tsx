@@ -520,7 +520,8 @@ export const ContinuousReader = forwardRef<ContinuousReaderHandle, ContinuousRea
     const el = elements.current.get(target);
     if (!c || !el || !pages.has(target) || !heights.has(target)) return;
     reveal.current = null;
-    const hl = el.querySelector<HTMLElement>('[data-highlight="true"]');
+    // A match, or the passage a variants search is made from.
+    const hl = el.querySelector<HTMLElement>('[data-highlight="true"]') ?? el.querySelector<HTMLElement>('[data-highlight="page"]');
     if (!hl) return;
     const cTop = c.getBoundingClientRect().top;
     const r = hl.getBoundingClientRect();

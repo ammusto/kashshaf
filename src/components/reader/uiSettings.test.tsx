@@ -90,7 +90,7 @@ describe('auto-show table of contents', () => {
 describe('the Settings dialog', () => {
   it('shows both preferences and reports a change', () => {
     const onUiChange = vi.fn();
-    render(<SettingsModal onClose={() => {}} isOnlineMode ui={{ autoCollapseSidebar: true, autoShowToc: false }} onUiChange={onUiChange} />);
+    render(<SettingsModal onClose={() => {}} isOnlineMode ui={{ autoCollapseSidebar: true, autoShowToc: false, showExperimental: false }} onUiChange={onUiChange} />);
     const collapse = screen.getByTestId('setting-auto-collapse') as HTMLInputElement;
     const toc = screen.getByTestId('setting-auto-toc') as HTMLInputElement;
     expect(collapse.checked).toBe(true);

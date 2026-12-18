@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { useEscape } from '../../hooks/useEscape';
+import { ExperimentalModal } from './ExperimentalModal';
 import { LANGUAGES, setLanguage, type Language } from '../../i18n';
 import { useOperatingMode } from '../../contexts/OperatingModeContext';
 import type { DataDirInfo } from '../../types';
@@ -31,6 +33,9 @@ interface SettingsModalProps {
  */
 export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: SettingsModalProps) {
   const { t, i18n } = useTranslation('system');
+  useEscape(onClose);
+  /** Asking before the experimental features are shown; hiding them asks nothing. */
+  const [askExperimental, setAskExperimental] = useState(false);
   const { capabilities, refreshCapabilities } = useOperatingMode();
   const [exactCounts, setExactCounts] = useState<boolean>(capabilities?.exact_counts ?? false);
   const [saving, setSaving] = useState(false);
@@ -80,6 +85,7 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
   const cap = capabilities?.max_verified_hits ?? 20000;
 
   return (
+    <>
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
       <div className="bg-white rounded-xl shadow-2xl w-[480px] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="px-6 py-4 border-b border-app-border-light flex items-center justify-between">
@@ -113,6 +119,19 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
               <span>
                 <span className="block text-sm font-medium text-app-text-primary">{t('settings.autoShowToc.label')}</span>
                 <span className="block text-xs text-app-text-secondary mt-1">{t('settings.autoShowToc.description')}</span>
+              </span>
+            </label>
+            <label className="flex items-start gap-3 cursor-pointer">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={ui.showExperimental}
+                onChange={(e) => (e.target.checked ? setAskExperimental(true) : onUiChange('showExperimental', false))}
+                data-testid="setting-experimental"
+              />
+              <span>
+                <span className="block text-sm font-medium text-app-text-primary">{t('settings.experimental.label')}</span>
+                <span className="block text-xs text-app-text-secondary mt-1">{t('settings.experimental.description')}</span>
               </span>
             </label>
           </div>
@@ -211,5 +230,15 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
         </div>
       </div>
     </div>
+    {askExperimental && (
+      <ExperimentalModal
+        onCancel={() => setAskExperimental(false)}
+        onConfirm={() => {
+          setAskExperimental(false);
+          onUiChange('showExperimental', true);
+        }}
+      />
+    )}
+    </>
   );
 }

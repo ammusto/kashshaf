@@ -89,6 +89,28 @@
       "outro": "The generated patterns are shown below the form so you can see exactly what will be searched. One name is searched at a time; the results panel can list the variants found and re-run any one of them."
     }
   },
+  "variantSearch": {
+    "about": {
+      "title": "About Variant Search",
+      "body": "Find other versions of a passage: you choose the words that matter, and the search finds places where they occur close together, in any wording between them. It works best on a sentence or more, such as a saying, an anecdote or a biographical entry."
+    },
+    "build": {
+      "title": "Choosing the Words"
+    },
+    "run": {
+      "title": "Searching"
+    },
+    "items": {
+      "start": "Highlight a passage in either reader and choose <strong>Find variants</strong>: the button beside the selection, a right click, or Ctrl+Shift+F",
+      "search": "Nothing runs until you press <strong>Search</strong>. After a change, the results stay as they were, marked out of date",
+      "beside": "The first result opens beside the passage, which stands in the second window; the results run along the bottom, each saying how many of the terms it has",
+      "words": "Click a word to make it a <strong>term</strong>; drag over neighbouring words to make a <strong>phrase</strong>, whose words must stand together and in order",
+      "rows": "Open a term to choose what matches: its <strong>surface</strong>, <strong>lemma</strong> or <strong>root</strong>, any that are ticked. Each can be edited; write a root without periods",
+      "synonyms": "<strong>Add synonym</strong> gives a term up to two other words that count as the same term; <strong>Fill in</strong> looks up the lemma and root of what you typed",
+      "needed": "<strong>At least</strong> sets how many of the terms a result needs; a term ticked <strong>required</strong> must always be there",
+      "distance": "<strong>Within</strong> sets how many words the matches must all fit in, across a page break too; or choose <strong>Same page</strong>. <strong>Select Texts</strong> limits the search as it does any other"
+    }
+  },
   "searchModes": {
     "about": {
       "title": "Search Modes",
@@ -236,7 +258,8 @@
       "title": "Settings",
       "intro": "Menu → Settings:",
       "items": {
-        "collapse": "<strong>Auto-collapse search sidebar on search</strong> and <strong>Auto-show table of contents</strong>, both on by default",
+        "collapse": "<strong>Auto-collapse search sidebar on search</strong> (on by default) and <strong>Auto-show table of contents</strong> (off by default)",
+        "experimental": "<strong>Show experimental features</strong> (off by default)",
         "exactCounts": "<strong>Exact counts</strong> (local data only): searches that would stop at 20,000 verified hits run to the end",
         "dataDir": "Where the corpus lives on disk"
       }
@@ -266,6 +289,7 @@
       "searchModes": "Surface/Lemma/Root",
       "wildcards": "Wildcards",
       "nameSearch": "Name Search",
+      "variantSearch": "Variant Search",
       "features": "Features",
       "mcp": "MCP"
     },

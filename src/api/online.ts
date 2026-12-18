@@ -30,6 +30,7 @@ import i18n from '../i18n';
 import { expandDisplayPatterns } from '../utils/namePatterns';
 import type { PageBundle, PageBundleRequest, PersonsData } from './index';
 import type { Person } from '@kashshaf/shared';
+import type { FilledForm, FormCheck, PassagePageMatches, PassageQuery, PassageResults, WordField } from '../types/passage';
 
 // VITE_API_URL at build time points a web build at another server, as the
 // rate-limit test does with a local API.
@@ -87,7 +88,7 @@ async function fetchAPI<T>(
     }
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({ error: i18n.t('app:online.unknownError') }));
-      throw new Error(errorData.error || i18n.t('app:online.http', { status: response.status }));
+      throw Object.assign(new Error(errorData.error || i18n.t('app:online.http', { status: response.status })), { status: response.status });
     }
     return response.json();
   }
@@ -101,6 +102,18 @@ function buildBookIdsParam(filters: SearchFilters): string {
     return filters.book_ids.join(',');
   }
   return '';
+}
+
+/** A route added with the Variants search: an older server has none of them, and answers 404. */
+async function fetchVariants<T>(endpoint: string, body?: object): Promise<T> {
+  try {
+    return await fetchAPI<T>(endpoint, body ? { method: 'POST', body: JSON.stringify(body) } : {});
+  } catch (err) {
+    if ((err as { status?: number }).status === 404) {
+      throw new Error(i18n.t('variants:search.needsNewerServer'));
+    }
+    throw err;
+  }
 }
 
 /**
@@ -190,6 +203,28 @@ export class OnlineAPI implements SearchAPI {
         offset,
       }),
     });
+  }
+
+  async passageSearch(query: PassageQuery, filters: SearchFilters, book: number | null, limit: number, offset: number): Promise<PassageResults> {
+    return fetchVariants('/search/passage', { query, filters: { book_ids: filters.book_ids || [] }, book, limit, offset });
+  }
+
+  async passagePageMatches(query: PassageQuery, filters: SearchFilters, id: number, partIndex: number, pageId: number): Promise<PassagePageMatches> {
+    return fetchVariants('/page/matches/passage', {
+      query,
+      filters: { book_ids: filters.book_ids || [] },
+      id,
+      part_index: partIndex,
+      page_id: pageId,
+    });
+  }
+
+  async checkWordForm(field: WordField, value: string, complete: boolean): Promise<FormCheck> {
+    return fetchVariants(`/forms/check?${new URLSearchParams({ field, value, complete: String(complete) })}`);
+  }
+
+  async fillWordForm(field: WordField, value: string): Promise<FilledForm> {
+    return fetchVariants(`/forms/fill?${new URLSearchParams({ field, value })}`);
   }
 
   async nameSearch(
@@ -288,6 +323,15 @@ export class OnlineAPI implements SearchAPI {
     pageId: number,
     request: PageBundleRequest
   ): Promise<PageBundle | null> {
+    if (request.passage) {
+      // Two requests: the page, and the search's places on it.
+      const { passage, ...plain } = request;
+      const [bundle, marks] = await Promise.all([
+        this.getPageBundle(id, partIndex, pageId, plain),
+        this.passagePageMatches(passage.query, { book_ids: passage.bookIds }, id, partIndex, pageId),
+      ]);
+      return bundle && { ...bundle, matches: marks.indices, continues_prev: marks.continues_prev, continues_next: marks.continues_next };
+    }
     const params = new URLSearchParams({
       id: String(id),
       part_index: String(partIndex),

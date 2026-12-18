@@ -89,6 +89,28 @@
       "outro": "Les motifs générés s'affichent sous le formulaire : vous voyez ainsi exactement ce qui sera recherché. Un seul nom est recherché à la fois ; le panneau des résultats peut lister les variantes trouvées et relancer la recherche sur l'une d'elles."
     }
   },
+  "variantSearch": {
+    "about": {
+      "title": "À propos de la recherche de variantes",
+      "body": "Trouvez d’autres versions d’un passage : vous choisissez les mots qui comptent, et la recherche trouve les endroits où ils apparaissent proches les uns des autres, quel que soit le texte entre eux. Elle convient surtout à une phrase ou plus : un dit, une anecdote, une notice biographique."
+    },
+    "build": {
+      "title": "Choisir les mots"
+    },
+    "run": {
+      "title": "Rechercher"
+    },
+    "items": {
+      "start": "Surlignez un passage dans l’un des lecteurs et choisissez <strong>Trouver des variantes</strong> : le bouton à côté de la sélection, un clic droit, ou Ctrl+Shift+F",
+      "search": "Rien ne s’exécute avant que vous appuyiez sur <strong>Rechercher</strong>. Après une modification, les résultats restent tels quels, signalés comme n’étant plus à jour",
+      "beside": "Le premier résultat s’ouvre à côté du passage, placé dans la seconde fenêtre ; les résultats occupent le bas, chacun indiquant combien de termes il contient",
+      "words": "Cliquez sur un mot pour en faire un <strong>terme</strong> ; faites glisser sur des mots voisins pour former une <strong>expression</strong>, dont les mots doivent se suivre dans l’ordre",
+      "rows": "Ouvrez un terme pour choisir ce qui correspond : sa <strong>surface</strong>, son <strong>lemme</strong> ou sa <strong>racine</strong>, selon ce qui est coché. Chacun est modifiable ; écrivez la racine sans points",
+      "synonyms": "<strong>Ajouter un synonyme</strong> donne au terme jusqu’à deux autres mots qui comptent comme le même terme ; <strong>Compléter</strong> trouve le lemme et la racine de ce que vous avez saisi",
+      "needed": "<strong>Au moins</strong> fixe le nombre de termes requis ; un terme coché <strong>obligatoire</strong> doit toujours être présent",
+      "distance": "<strong>Dans un espace de</strong> fixe le nombre de mots où tout doit tenir, même à cheval sur deux pages ; ou choisissez <strong>Même page</strong>. <strong>Sélectionner des textes</strong> limite cette recherche comme les autres"
+    }
+  },
   "searchModes": {
     "about": {
       "title": "Modes de recherche",
@@ -236,7 +258,8 @@
       "title": "Paramètres",
       "intro": "Menu → Paramètres :",
       "items": {
-        "collapse": "<strong>Réduire automatiquement le panneau de recherche lors d'une recherche</strong> et <strong>Afficher automatiquement la table des matières</strong>, tous deux activés par défaut",
+        "collapse": "<strong>Réduire automatiquement le panneau de recherche lors d'une recherche</strong> (activé par défaut) et <strong>Afficher automatiquement la table des matières</strong> (désactivé par défaut)",
+        "experimental": "<strong>Afficher les fonctions expérimentales</strong> (désactivé par défaut)",
         "exactCounts": "<strong>Décomptes exacts</strong> (données locales uniquement) : les recherches qui s'arrêteraient à 20 000 occurrences vérifiées vont jusqu'au bout",
         "dataDir": "L'emplacement du corpus sur le disque"
       }
@@ -266,6 +289,7 @@
       "searchModes": "Surface/Lemme/Racine",
       "wildcards": "Caractères génériques",
       "nameSearch": "Recherche de noms",
+      "variantSearch": "Recherche de variantes",
       "features": "Fonctionnalités",
       "mcp": "MCP"
     },

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { PageEntry, SearchResult } from '../types';
 import type { SearchAPI } from '../api';
 import type { SearchTab, SearchContext } from '../types/search';
+import type { PassageSource } from '../types/passage';
 import { ErrorBoundary } from '@kashshaf/shared';
 import { ReaderPanel, ResultsPanel } from './panels';
 import { DraggableSplitter } from './ui';
@@ -50,6 +51,8 @@ interface TabPanesProps {
   autoShowToc: boolean;
   tocOpenRequest: number;
   remote: boolean;
+  sources?: ReaderPanelProps['sources'];
+  onFindVariants?: (source: PassageSource) => void;
   updateTab: (id: string, patch: Partial<SearchTab>) => void;
   onSearchInText: ReaderPanelProps['onSearchInText'];
   onNavigateToLabel: ReaderPanelProps['onNavigateToLabel'];
@@ -87,6 +90,8 @@ export const TabPanes = memo(function TabPanes({
   autoShowToc,
   tocOpenRequest,
   remote,
+  sources,
+  onFindVariants,
   updateTab,
   onSearchInText,
   onNavigateToLabel,
@@ -147,6 +152,8 @@ export const TabPanes = memo(function TabPanes({
     [tab?.clickedMatches, tab?.currentBookId]
   );
 
+  const nothingFound = tab != null && !tab.loading && !tab.errorMessage && tab.searchResults?.results.length === 0;
+
   return (
     <div
       className={`absolute inset-0 flex flex-col ${active ? '' : 'invisible pointer-events-none'}`}
@@ -156,8 +163,8 @@ export const TabPanes = memo(function TabPanes({
       <div
         style={{ flex: ratio, marginInlineEnd: readerInset }}
         data-testid={active ? 'reader-pane' : undefined}
-        // With no text open the pane is the app's own background, nothing more.
-        className={`overflow-hidden flex flex-col ${tab?.currentBookId != null ? 'shadow-app-md bg-white' : 'bg-app-bg'}`}
+        // White under its tab, with a text or without; before any tab, the app's own background.
+        className={`overflow-hidden flex flex-col ${tab ? 'shadow-app-md bg-white' : 'bg-app-bg'}`}
       >
         {/* A fault in the reader shows a message here, not a white app. */}
         <ErrorBoundary what={t('reader.boundaryName')} onError={(e) => console.error('reader failed', e)}>
@@ -175,6 +182,9 @@ export const TabPanes = memo(function TabPanes({
             remote={remote}
             linkRef={active ? mainLinkRef : undefined}
             onUserScroll={active ? onMainUserScroll : undefined}
+            sources={sources}
+            onFindVariants={onFindVariants}
+            emptyMessage={nothingFound ? t('panel.noResults', { ns: 'results' }) : undefined}
           />
         </ErrorBoundary>
       </div>

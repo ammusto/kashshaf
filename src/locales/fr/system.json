@@ -86,7 +86,15 @@
     },
     "autoShowToc": {
       "label": "Afficher automatiquement la table des matières",
-      "description": "L'ouverture d'un livre depuis un résultat affiche le volet du sommaire, la première fois de la session ; Ctrl+T l'affiche ou le masque."
+      "description": "L'ouverture d'un texte affiche le volet du sommaire, la première fois de la session ; Ctrl+T l'affiche ou le masque."
+    },
+    "experimental": {
+      "label": "Afficher les fonctions expérimentales",
+      "description": "Affiche des fonctions encore en chantier. Pour l'instant : Variantes, une recherche d'autres versions d'un passage.",
+      "title": "Fonctions expérimentales",
+      "notice": "Les fonctions expérimentales vont s'afficher ; elles sont encore en développement et n'ont pas été entièrement testées.",
+      "ok": "OK",
+      "badge": "Expérimental"
     },
     "language": {
       "label": "Langue"

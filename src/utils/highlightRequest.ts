@@ -1,5 +1,6 @@
 import type { SearchTerm } from '../api';
 import type { SearchContext } from '../types/search';
+import type { PassageQuery } from '../types/passage';
 import { getSearchTermsFromContext, pageTermsOf } from '../hooks/useReaderNavigation';
 
 /**
@@ -14,10 +15,17 @@ export interface HighlightRequest {
   namePatterns?: string[];
   /** A proximity search's page-level terms, shown in a second colour. */
   pageTerms?: SearchTerm[];
+  /** A variants search: its places on the page are what is marked. */
+  passage?: { query: PassageQuery; bookIds: number[] };
 }
 
 export function highlightRequestOf(context: SearchContext | null): HighlightRequest | null {
   if (!context) return null;
+  if (context.type === 'passage') {
+    if (!context.passageQuery) return null;
+    const passage = { query: context.passageQuery, bookIds: context.passageBookIds ?? [] };
+    return { key: `passage|${JSON.stringify(passage)}`, passage };
+  }
   if (context.type === 'name') {
     // The displayed patterns; the server expands them for the page.
     const patterns = context.namePatterns?.flat() ?? [];
