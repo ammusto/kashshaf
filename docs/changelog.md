@@ -1,12 +1,8 @@
 # Changelog
 
-## Unreleased
+## [0.9.11] — 2026-12-26
 
-**Tags.** With a corpus that has them, Select Texts and Browse Texts filter by subject, form, affiliation and region in place of genre. A book's page shows its tags and the work it is built on.
-
-**Select Texts** is at the top of the search panel, with the size of the selection.
-
-**The search panel** stays open after a search.
+**Tags.** Genres replaced with tags for better filtering
 
 **Requires corpus 6.6.0.** An older corpus is replaced on first start.
 
