@@ -7,7 +7,8 @@
       "title": "Título",
       "author": "Autor",
       "death": "Muerte",
-      "genre": "Género"
+      "genre": "Género",
+      "subject": "Materia"
     },
     "filters": {
       "death": "Muerte:",
@@ -184,13 +185,16 @@
     "textCount_many": "{{count}} textos",
     "textCount_other": "{{count}} textos",
     "delete": "Eliminar colección",
-    "expand": "Expandir",
-    "collapse": "Contraer",
     "descriptionPlaceholder": "Añadir una descripción",
     "save": "Guardar",
     "noDescription": "Sin descripción",
     "editDescription": "Editar descripción",
-    "hint": "Clic en una colección para editar sus textos."
+    "hint": "Clic en una colección para ver su descripción.",
+    "searchThis": "Buscar en esta",
+    "searchPrompt": "¿Añadir los textos de esta colección a la selección actual, o borrar la selección y buscar solo en esta colección?",
+    "edit": "Editar textos",
+    "gone_one": "{{count}} texto ya no está en el corpus",
+    "gone_other": "{{count}} textos ya no están en el corpus"
   },
   "saveCollection": {
     "title": "Guardar colección",
@@ -207,5 +211,46 @@
     "prompt": "¿Añadir este texto a la selección actual, o borrar la selección y buscar solo en este texto?",
     "clearSelection": "Borrar selección",
     "addToSelection": "Añadir a la selección"
+  },
+  "tags": {
+    "button": "Filtros",
+    "buttonActive": "Filtros ({{n}})",
+    "dimensions": {
+      "subject": "Materia",
+      "form": "Forma",
+      "affiliation": "Afiliación",
+      "region": "Región"
+    },
+    "any": "alguna",
+    "all": "todas",
+    "matchTitle": "Alguna: textos con al menos una de las etiquetas elegidas. Todas: solo los textos que las tienen todas.",
+    "untagged": "Ninguna",
+    "clearAll": "Borrar todo",
+    "remove": "Quitar {{label}}",
+    "expand": "Mostrar las etiquetas de {{label}}",
+    "collapse": "Ocultar las etiquetas de {{label}}",
+    "heading": "Etiquetas",
+    "primary": "principal",
+    "fromAuthor": "del autor",
+    "notice": "Las etiquetas son provisionales y proceden de los metadatos del texto.",
+    "builtOn": "Basado en",
+    "relations": {
+      "commentary_on": "Comentario de {{title}}",
+      "gloss_on": "Glosa de {{title}}",
+      "abridgement_of": "Compendio de {{title}}",
+      "versification_of": "Versificación de {{title}}",
+      "continuation_of": "Continuación de {{title}}",
+      "critique_of": "Crítica de {{title}}",
+      "recension_of": "Recensión de {{title}}",
+      "other": "Basado en {{title}}"
+    },
+    "baseAuthor": "de {{author}}",
+    "openBase": "Abrir esta obra",
+    "selectBuiltOn_one": "Seleccionar el {{count}} texto basado en esta obra",
+    "selectBuiltOn_other": "Seleccionar los {{count}} textos basados en esta obra",
+    "builtOnTitle": "Textos basados en {{title}}",
+    "builtOnPrompt": "¿Añadir los textos basados en esta obra a la selección actual, o borrar la selección y buscar solo en estos?",
+    "personHeading": "Afiliación y región",
+    "otherTags": "Otras etiquetas: {{tags}}"
   }
 }

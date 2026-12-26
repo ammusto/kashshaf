@@ -7,12 +7,13 @@ import { NameSearchForm } from './name-search';
 import { Toast } from './ui';
 import { BooleanSearchPanel } from './sidebar/BooleanSearchPanel';
 import { ProximitySearchPanel } from './sidebar/ProximitySearchPanel';
+import { SelectionBar, type SelectionBarProps } from './SelectionBar';
 import { VariantsPanel } from './variants/VariantsPanel';
 import type { SearchAPI } from '../api';
 import type { VariantsForm } from '../types/passage';
 import { SIDEBAR_MIN_WIDTH, SIDEBAR_MAX_WIDTH } from '../constants/search';
 
-interface SidebarProps {
+interface SidebarProps extends SelectionBarProps {
   isOpen: boolean;
   onToggle: () => void;
   onSearch: (combined: CombinedSearchQuery) => void;
@@ -56,6 +57,7 @@ export function Sidebar({
   onVariantsSearch,
   onVariantsRecent,
   onVariantsHelp,
+  ...selection
 }: SidebarProps) {
   const { t } = useTranslation('app');
   // Term search mode: 'boolean' or 'proximity' (only used when appSearchMode === 'terms').
@@ -117,7 +119,18 @@ export function Sidebar({
   if (!isOpen) {
     return (
       <div className="w-14 bg-white border-e border-app-border-light flex flex-col items-stretch p-2 shadow-sm">
-        {/* The whole strip opens the sidebar: one tall button. */}
+        {/* Folded, a limited search still shows: how many texts, and the way to change them. */}
+        {selection.selectedTextsCount > 0 && (
+          <button
+            onClick={selection.onSelectTexts}
+            data-testid="selection-count"
+            title={`${t('toolbar.searching')} ${t('toolbar.textsCount', { total: selection.selectedTextsCount.toLocaleString() })}`}
+            className="mb-2 h-7 rounded-md bg-app-brand hover:bg-app-brand-hover text-white text-[11px] font-semibold"
+          >
+            {selection.selectedTextsCount > 999 ? '999+' : selection.selectedTextsCount}
+          </button>
+        )}
+        {/* The rest of the strip opens the sidebar: one tall button. */}
         <button
           onClick={onToggle}
           className="flex-1 bg-app-surface-variant rounded-md hover:bg-app-accent-light transition-colors flex items-center justify-center"
@@ -145,6 +158,8 @@ export function Sidebar({
       />
 
       <div className="p-5 space-y-4 flex flex-col h-full overflow-hidden">
+        <SelectionBar {...selection} />
+
         {/* Header with Mode Selector */}
         <div className="flex items-center gap-2 h-10 flex-shrink-0">
           <button

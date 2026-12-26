@@ -2,8 +2,11 @@ import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 
 interface SearchInTextModalProps {
-  /** The text in the reader, for the heading. */
+  /** The text in the reader, or the collection, for the heading. */
   bookTitle: string;
+  /** The heading and the question, when they are not Search in Text's own. */
+  title?: string;
+  prompt?: string;
   /** Adds this text to the selection as it stands. */
   onAdd: () => void;
   /** Replaces the selection with this text alone. */
@@ -17,7 +20,7 @@ interface SearchInTextModalProps {
  * this text joins it or replaces it. Shown only when there is a selection;
  * with none, the reader sets the text as the selection and asks nothing.
  */
-export function SearchInTextModal({ bookTitle, onAdd, onClear, onClose }: SearchInTextModalProps) {
+export function SearchInTextModal({ bookTitle, title, prompt, onAdd, onClear, onClose }: SearchInTextModalProps) {
   const { t } = useTranslation('catalog');
   useEscape(onClose);
 
@@ -36,15 +39,15 @@ export function SearchInTextModal({ bookTitle, onAdd, onClear, onClose }: Search
       >
         <div className="px-6 py-4 border-b border-app-border-light">
           <h2 id="search-in-text-title" className="text-lg font-semibold text-app-text-primary">
-            {t('searchInText.title')}
+            {title ?? t('searchInText.title')}
           </h2>
-          <p className="text-2xl leading-relaxed text-app-text-primary font-arabic text-center mt-3 line-clamp-2" dir="rtl">
+          <p className="text-2xl leading-relaxed text-app-text-primary font-arabic text-center mt-3 line-clamp-2" dir="auto">
             {bookTitle}
           </p>
         </div>
         <div className="px-6 py-5">
           <p className="text-app-text-primary leading-relaxed">
-            {t('searchInText.prompt')}
+            {prompt ?? t('searchInText.prompt')}
           </p>
         </div>
         <div className="px-6 py-4 border-t border-app-border-light flex justify-end gap-2">

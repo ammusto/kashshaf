@@ -23,12 +23,6 @@ interface ToolbarProps {
   /** The behaviour preferences shown in Settings, and their setter. */
   uiSettings?: UiSettings;
   onUiSettingChange?: (name: keyof UiSettings, value: boolean) => void;
-  /** Opens the text selection dialog. */
-  onSelectTexts: () => void;
-  /** How many texts the searches are confined to; 0 is all of them. */
-  selectedTextsCount: number;
-  /** Saves the selection as a collection; shown once there is a selection. */
-  onSaveCollection?: () => void;
   /** Whether the app is in online mode */
   isOnlineMode?: boolean;
   /** Callback when user wants to download corpus (from online mode button) */
@@ -49,9 +43,6 @@ export function Toolbar({
   onAbout,
   uiSettings = UI_SETTING_DEFAULTS,
   onUiSettingChange = () => {},
-  onSelectTexts,
-  selectedTextsCount,
-  onSaveCollection,
   isOnlineMode,
   onDownloadCorpus,
   onDataDeleted,
@@ -346,38 +337,6 @@ export function Toolbar({
                        bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light"
           >
             {t('toolbar.settings')}
-          </button>
-        )}
-
-        <div className="w-px h-5 bg-app-border-medium mx-1" aria-hidden="true" />
-
-        {/* Text selection: which texts the searches run over. */}
-        <button
-          onClick={onSelectTexts}
-          className="px-3 py-1.5 rounded text-sm font-medium transition-colors
-                     bg-app-brand text-white hover:bg-app-brand-hover shadow-sm
-                     flex items-center gap-1.5"
-        >
-          {t('toolbar.selectTexts')}
-        </button>
-        <span className="text-sm text-app-text-primary" data-testid="text-selection-status">
-          {t('toolbar.searching')}{' '}
-          <span className="text-app-accent font-medium">
-            {selectedTextsCount > 0 ? t('toolbar.textsCount', { total: selectedTextsCount.toLocaleString() }) : t('toolbar.allTexts')}
-          </span>
-        </span>
-        {selectedTextsCount > 0 && onSaveCollection && (
-          <button
-            onClick={onSaveCollection}
-            className="h-8 w-8 bg-white border border-app-border-strong hover:bg-app-surface-variant text-app-text-primary rounded
-                     flex items-center justify-center transition-colors"
-            title={t('toolbar.saveAsCollection')}
-            aria-label={t('toolbar.saveAsCollection')}
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
-            </svg>
           </button>
         )}
 

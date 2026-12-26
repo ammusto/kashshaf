@@ -19,7 +19,7 @@ import type {
   TocNode,
 } from '../types';
 import type { NameSearchForm } from './tauri';
-import type { BookPerson, Person } from '@kashshaf/shared';
+import type { BookPerson, BookTagDetail, Person, SourcedTag, TagCatalogData } from '@kashshaf/shared';
 import type { ProximitySearchQuery } from '../types/search';
 import type { FilledForm, FormCheck, PassagePageMatches, PassageQuery, PassageResults, WordField } from '../types/passage';
 
@@ -294,6 +294,16 @@ export interface SearchAPI {
    * Both empty for a corpus from before persons.
    */
   getPersons?(): Promise<PersonsData>;
+  /**
+   * The tag vocabulary, every book's effective tags and the works books are
+   * built on, loaded once beside the books. Empty (no `tags`) for a corpus
+   * or a server without tags: the app then keeps its genre filter.
+   */
+  getTagCatalog?(): Promise<TagCatalogData>;
+  /** One book's tags with their origin and evidence, for its detail view. */
+  getBookTagDetail?(bookId: number): Promise<BookTagDetail>;
+  /** One person's affiliation and region with their evidence. */
+  getPersonTags?(personId: number): Promise<SourcedTag[]>;
 }
 
 export interface PersonsData {

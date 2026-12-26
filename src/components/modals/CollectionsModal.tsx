@@ -1,6 +1,8 @@
+import { fullTextOnHover } from '../../utils/fullTextOnHover';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
+import { useBooksOptional } from '../../contexts/BooksContext';
 import type { Collection } from '../../types/collections';
 import {
   getCollections,
@@ -12,6 +14,8 @@ interface CollectionsModalProps {
   isOpen: boolean;
   onClose: () => void;
   onEditCollection: (collection: Collection) => void;
+  /** Search this: the collection's texts become the selection. */
+  onSearchCollection: (collection: Collection) => void;
   onCreateCollection: () => void;
 }
 
@@ -28,6 +32,7 @@ export function CollectionsModal({
   isOpen,
   onClose,
   onEditCollection,
+  onSearchCollection,
   onCreateCollection,
 }: CollectionsModalProps) {
   const { t } = useTranslation('catalog');
@@ -60,6 +65,12 @@ export function CollectionsModal({
     }
   }
 
+  // How many of a collection's texts the corpus no longer has. Nothing is
+  // counted gone until the catalogue has loaded.
+  const booksMap = useBooksOptional()?.booksMap;
+  const goneFrom = (collection: Collection): number =>
+    booksMap && booksMap.size > 0 ? collection.book_ids.filter((id) => !booksMap.has(id)).length : 0;
+
   async function handleDelete(id: number, e: React.MouseEvent) {
     e.stopPropagation();
     if (!confirm(t('collections.confirmDelete'))) return;
@@ -71,13 +82,8 @@ export function CollectionsModal({
     }
   }
 
-  function handleRowClick(collection: Collection) {
-    onEditCollection(collection);
-    onClose();
-  }
-
-  function handleToggleExpand(id: number, e: React.MouseEvent) {
-    e.stopPropagation();
+  /** The whole row shows or hides the collection's note. */
+  function handleToggleExpand(id: number) {
     setExpandedId(expandedId === id ? null : id);
     setEditingDescriptionId(null);
   }
@@ -161,8 +167,9 @@ export function CollectionsModal({
                 return (
                   <div
                     key={collection.id}
-                    className="rounded-lg bg-app-surface-variant hover:bg-app-accent-light cursor-pointer transition-colors"
-                    onClick={() => handleRowClick(collection)}
+                    className="rounded-lg bg-app-bg hover:bg-app-surface-variant border border-app-border-light cursor-pointer transition-colors"
+                    aria-expanded={isExpanded}
+                    onClick={() => handleToggleExpand(collection.id)}
                   >
                     {/* Main row */}
                     <div className="flex items-center gap-3 p-3">
@@ -176,7 +183,7 @@ export function CollectionsModal({
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
-                        <div className="font-medium text-app-text-primary truncate">
+                        <div className="font-medium text-app-text-primary truncate" onMouseEnter={fullTextOnHover}>
                           {collection.name}
                         </div>
                         <div className="text-xs text-app-text-tertiary">
@@ -185,35 +192,54 @@ export function CollectionsModal({
                       </div>
 
                       {/* Text count badge */}
-                      <span className="text-sm text-app-text-secondary px-2 py-0.5 bg-white/50 rounded">
-                        {t('collections.textCount', { count: collection.book_ids.length })}
+                      <span className="text-sm text-app-text-secondary px-2 py-0.5 bg-white rounded">
+                        {t('collections.textCount', { count: collection.book_ids.length - goneFrom(collection) })}
                       </span>
+                      {/* Texts the corpus has since dropped: said, not hidden. */}
+                      {goneFrom(collection) > 0 && (
+                        <span className="text-xs text-amber-800 bg-amber-100 px-2 py-0.5 rounded" data-testid="collection-gone">
+                          {t('collections.gone', { count: goneFrom(collection) })}
+                        </span>
+                      )}
+
+                      {/* Search this: its texts become the selection */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSearchCollection(collection);
+                          onClose();
+                        }}
+                        className="h-7 px-2.5 rounded text-xs font-medium bg-app-brand text-white hover:bg-app-brand-hover transition-colors shadow-sm"
+                      >
+                        {t('collections.searchThis')}
+                      </button>
+
+                      {/* Edit its texts */}
+                      <button
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onEditCollection(collection);
+                          onClose();
+                        }}
+                        className="p-1.5 rounded hover:bg-white text-app-text-tertiary hover:text-app-text-primary transition-colors"
+                        title={t('collections.edit')}
+                        aria-label={t('collections.edit')}
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                        </svg>
+                      </button>
 
                       {/* Delete button */}
                       <button
                         onClick={(e) => handleDelete(collection.id, e)}
                         className="p-1.5 rounded hover:bg-red-100 text-app-text-tertiary hover:text-red-500 transition-colors"
                         title={t('collections.delete')}
+                        aria-label={t('collections.delete')}
                       >
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
                             d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                        </svg>
-                      </button>
-
-                      {/* Expand/collapse button */}
-                      <button
-                        onClick={(e) => handleToggleExpand(collection.id, e)}
-                        className="p-1.5 rounded hover:bg-white/50 text-app-text-tertiary transition-colors"
-                        title={isExpanded ? t('collections.collapse') : t('collections.expand')}
-                      >
-                        <svg
-                          className={`w-4 h-4 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                          fill="none"
-                          stroke="currentColor"
-                          viewBox="0 0 24 24"
-                        >
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                         </svg>
                       </button>
                     </div>
@@ -224,7 +250,7 @@ export function CollectionsModal({
                         className="px-3 pb-3 pt-0"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="p-2 bg-white/50 rounded-lg border border-app-border-light">
+                        <div className="p-2 bg-white rounded-lg border border-app-border-light">
                           {isEditingDesc ? (
                             <div className="space-y-2">
                               <textarea
@@ -262,13 +288,9 @@ export function CollectionsModal({
                               </p>
                               <button
                                 onClick={(e) => handleEditDescription(collection, e)}
-                                className="p-1 rounded hover:bg-app-surface-variant text-app-text-tertiary"
-                                title={t('collections.editDescription')}
+                                className="flex-shrink-0 text-xs text-app-text-secondary hover:text-app-text-primary underline underline-offset-2"
                               >
-                                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                                </svg>
+                                {t('collections.editDescription')}
                               </button>
                             </div>
                           )}

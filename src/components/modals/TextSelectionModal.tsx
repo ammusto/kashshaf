@@ -1,3 +1,4 @@
+import { fullTextOnHover } from '../../utils/fullTextOnHover';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from 'react-i18next';
@@ -7,6 +8,8 @@ import type { Collection } from '../../types/collections';
 import { useBooks } from '../../contexts/BooksContext';
 import { bookMatchesQuery, normalizeForCatalogSearch } from '../../utils/catalog';
 import { compareYears, formatYear, parseYearInput, yearInRange } from '../../utils/years';
+import { countTags, emptyTagFilter, matchesTags, tagFilterSize, type TagFilter } from '../../utils/tags';
+import { TagPanel, TagPanelButton } from '../shared/TagPanel';
 
 export type TextSelectionMode = 'select' | 'create-collection' | 'edit-collection';
 
@@ -66,7 +69,7 @@ export function TextSelectionModal({
 }: TextSelectionModalProps) {
   const { t } = useTranslation('catalog');
   // Get cached books from context - no loading needed!
-  const { books: allBooks, genres, authorsMap, authorEntries, genresMap, loading } = useBooks();
+  const { books: allBooks, genres, authorsMap, authorEntries, genresMap, tagIndex, loading } = useBooks();
 
   const [activeTab, setActiveTab] = useState<'all' | 'selected'>('all');
   // The Selected Texts tab is hidden while nothing is selected, so clearing
@@ -80,6 +83,13 @@ export function TextSelectionModal({
   const [deathAhMax, setDeathAhMax] = useState<string>('');
   const [selectedGenreIds, setSelectedGenreIds] = useState<Set<number>>(new Set());
   const [searchQuery, setSearchQuery] = useState('');
+  // Tags take the genre dropdown's place where the corpus has them.
+  const [tagFilter, setTagFilter] = useState<TagFilter>(emptyTagFilter);
+  // Closed every time the window opens.
+  const [tagsOpen, setTagsOpen] = useState(false);
+  const toggleTagsOpen = useCallback(() => {
+    setTagsOpen((open) => !open);
+  }, []);
 
   // Genre dropdown open state
   const [genreDropdownOpen, setGenreDropdownOpen] = useState(false);
@@ -184,12 +194,13 @@ export function TextSelectionModal({
     setDeathAhMin('');
     setDeathAhMax('');
     setSelectedGenreIds(new Set());
+    setTagFilter((f) => ({ ...emptyTagFilter(), allOf: f.allOf }));
     setSelectedCollectionIds(new Set());
     setSearchQuery('');
   }, []);
 
   // Check if any filters are active
-  const hasActiveFilters = deathAhMin || deathAhMax || selectedGenreIds.size > 0 || selectedCollectionIds.size > 0 || searchQuery;
+  const hasActiveFilters = deathAhMin || deathAhMax || selectedGenreIds.size > 0 || tagFilterSize(tagFilter) > 0 || selectedCollectionIds.size > 0 || searchQuery;
 
   // Get book IDs from selected collections (union/OR logic)
   const collectionBookIds = useMemo(() => {
@@ -203,8 +214,9 @@ export function TextSelectionModal({
     return ids;
   }, [collections, selectedCollectionIds]);
 
-  // Filter books - ALL client-side, instant!
-  const filteredBooks = useMemo(() => {
+  // Filter books - ALL client-side, instant! First by everything but tags:
+  // the tag counts are taken over what these leave.
+  const baseFilteredBooks = useMemo(() => {
     let result = allBooks;
 
     // Date range filter
@@ -215,8 +227,8 @@ export function TextSelectionModal({
       result = result.filter(book => yearInRange(book.death_ah, min, max));
     }
 
-    // Genre filter
-    if (selectedGenreIds.size > 0) {
+    // Genre filter (a corpus without tags)
+    if (!tagIndex.present && selectedGenreIds.size > 0) {
       result = result.filter(book => book.genre_id !== undefined && selectedGenreIds.has(book.genre_id));
     }
 
@@ -233,7 +245,19 @@ export function TextSelectionModal({
     }
 
     return result;
-  }, [allBooks, deathAhMin, deathAhMax, selectedGenreIds, collectionBookIds, searchQuery, authorEntries]);
+  }, [allBooks, deathAhMin, deathAhMax, selectedGenreIds, collectionBookIds, searchQuery, authorEntries, tagIndex.present]);
+
+  const filteredBooks = useMemo(() => {
+    if (!tagIndex.present || tagFilterSize(tagFilter) === 0) return baseFilteredBooks;
+    return baseFilteredBooks.filter((book) => matchesTags(tagIndex, book.id, tagFilter));
+  }, [baseFilteredBooks, tagIndex, tagFilter]);
+
+  const tagCounts = useMemo(
+    () => (tagIndex.present && tagsOpen ? countTags(tagIndex, baseFilteredBooks, tagFilter) : new Map<number, number>()),
+    [tagIndex, tagsOpen, baseFilteredBooks, tagFilter]
+  );
+
+  // How much text the selection holds, beside how many texts.
 
   // Toggle book selection
   const toggleBook = useCallback((bookId: number) => {
@@ -327,12 +351,12 @@ export function TextSelectionModal({
 
   return (
     <div
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm flex items-center justify-center z-50"
+      className="fixed inset-0 bg-app-bg z-50 flex"
       onClick={cancel}
       data-testid="text-selection-backdrop"
     >
       <div
-        className="bg-white rounded-xl shadow-app-lg w-[1000px] h-[85vh] flex flex-col"
+        className="bg-white w-full h-full flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -343,7 +367,7 @@ export function TextSelectionModal({
           <div className="flex gap-2">
           <button
             onClick={() => setActiveTab('all')}
-            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`h-9 px-5 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'all'
                 ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
                 : 'text-app-text-secondary hover:bg-app-row-hover'
@@ -355,7 +379,7 @@ export function TextSelectionModal({
           {selectedBookIds.size > 0 && (
           <button
             onClick={() => setActiveTab('selected')}
-            className={`px-5 py-2 rounded-md text-sm font-medium transition-colors ${
+            className={`h-9 px-5 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'selected'
                 ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
                 : 'text-app-text-secondary hover:bg-app-row-hover'
@@ -373,7 +397,7 @@ export function TextSelectionModal({
             <>
               <button
                 onClick={onSaveCollection}
-                className="px-4 py-2 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors flex items-center gap-2"
+                className="h-9 px-4 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors flex items-center gap-2"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
@@ -423,7 +447,10 @@ export function TextSelectionModal({
                 />
               </div>
 
-              {/* Genre Multi-Select Dropdown */}
+              {tagIndex.present && <TagPanelButton filter={tagFilter} open={tagsOpen} onToggle={toggleTagsOpen} />}
+
+              {/* Genre Multi-Select Dropdown: a corpus without tags */}
+              {!tagIndex.present && (
               <div className="flex items-center gap-1.5 relative" ref={genreDropdownRef}>
                 <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
                   {t('common.filters.genre')}
@@ -464,6 +491,7 @@ export function TextSelectionModal({
                   </div>
                 )}
               </div>
+              )}
 
               {/* Collection Multi-Select Dropdown */}
               {collections.length > 0 && (
@@ -539,12 +567,13 @@ export function TextSelectionModal({
               )}
             </div>
 
+            <TagPanel index={tagIndex} filter={tagFilter} onChange={setTagFilter} counts={tagCounts} open={tagsOpen} />
+
             {/* Action Buttons */}
-            <div className="px-8 py-2 border-b border-app-border-light flex items-center gap-3 bg-app-surface-variant/50">
+            <div className="px-8 py-2 border-b border-app-border-light flex items-center gap-3 bg-white">
               <button
                 onClick={selectAllShowing}
-                className="px-3 py-1.5 text-xs font-medium rounded bg-app-accent-light text-app-accent
-                         hover:bg-app-surface-variant transition-colors"
+                className="px-3 py-1.5 text-xs font-medium rounded bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light transition-colors"
               >
                 {t('textSelection.actions.selectShowing', { n: filteredBooks.length })}
               </button>
@@ -700,7 +729,7 @@ export function TextSelectionModal({
         {/* The bar at the foot: what is selected, and the way out either way. */}
         {mode === 'select' && (
           <div
-            className="px-8 py-4 border-t border-app-border-light flex items-center gap-3 flex-shrink-0 rounded-b-xl"
+            className="px-8 py-4 border-t border-app-border-light flex items-center gap-3 flex-shrink-0"
             data-testid="selection-bar"
           >
             <span className="text-sm font-medium text-app-text-primary tabular-nums" aria-live="polite">
@@ -727,10 +756,17 @@ export function TextSelectionModal({
 
         {/* Footer for collection modes */}
         {(mode === 'create-collection' || mode === 'edit-collection') && (
-          <div className="px-8 py-4 border-t border-app-border-light flex items-center justify-end gap-3 bg-app-surface-variant">
+          <div className="px-8 py-4 border-t border-app-border-light flex items-center gap-3 flex-shrink-0">
+            <span className="text-sm font-medium text-app-text-primary tabular-nums" aria-live="polite">
+              {t('textSelection.footer.selected', {
+                count: selectedBookIds.size,
+                formatted: selectedBookIds.size.toLocaleString(),
+              })}
+            </span>
+            <div className="flex-1" />
             <button
               onClick={cancel}
-              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-white rounded-md transition-colors"
+              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-app-surface-variant rounded-md transition-colors"
             >
               {t('common.cancel')}
             </button>
@@ -738,7 +774,7 @@ export function TextSelectionModal({
               <button
                 onClick={onSaveCollection}
                 disabled={selectedBookIds.size === 0}
-                className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors disabled:bg-app-surface-variant disabled:border-app-border-light disabled:text-app-text-secondary disabled:cursor-not-allowed"
               >
                 {t('textSelection.saveCollection')}
               </button>
@@ -747,7 +783,7 @@ export function TextSelectionModal({
               <button
                 onClick={handleUpdateCollection}
                 disabled={!hasChanges || updating}
-                className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+                className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors disabled:bg-app-surface-variant disabled:border-app-border-light disabled:text-app-text-secondary disabled:cursor-not-allowed flex items-center gap-2"
               >
                 {updating && (
                   <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-app-text-primary"></div>
@@ -778,7 +814,7 @@ function SelectTableHeader({
   return (
     <div
       className="sticky top-0 z-10 bg-app-surface border-b border-app-border-light
-                 h-9 px-6 flex items-center gap-3 text-xs font-semibold text-app-text-tertiary
+                 h-9 px-6 flex items-center gap-3 text-sm font-semibold text-app-text-secondary
                  select-none"
     >
       {/* Spacer aligning with the checkbox column in each row */}
@@ -871,7 +907,7 @@ function BookRow({
 
       {/* 4-column row, RTL: title (right) | author | death | genre (left) */}
       <div className="flex-1 min-w-0 flex items-center" dir="rtl">
-        <SelectCell width={50} arabic accent>
+        <SelectCell width={50} arabic>
           {book.title}
         </SelectCell>
         <SelectCell width={35} arabic muted>
@@ -886,26 +922,24 @@ function BookRow({
 function SelectCell({
   width,
   arabic,
-  accent,
   muted,
   capitalize,
   children,
 }: {
   width: number;
   arabic?: boolean;
-  accent?: boolean;
   muted?: boolean;
   capitalize?: boolean;
   children: React.ReactNode;
 }) {
-  let textColor = 'text-app-text-primary';
-  if (accent) textColor = 'text-app-accent';
-  else if (muted) textColor = 'text-app-text-secondary';
+  // The sizes and colours of the corpus browser's rows.
+  const textColor = muted ? 'text-app-text-secondary' : 'text-app-text-primary';
   return (
     <div
       style={{ width: `${width}%` }}
-      className={`px-2 truncate ${textColor} ${
-        arabic ? 'text-lg font-arabic leading-loose' : 'text-sm'
+      onMouseEnter={fullTextOnHover}
+      className={`px-3 truncate ${textColor} ${
+        arabic ? 'text-2xl font-arabic leading-loose' : 'text-base'
       } ${capitalize ? 'capitalize' : ''}`}
       dir="auto"
     >

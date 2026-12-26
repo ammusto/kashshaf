@@ -3,6 +3,7 @@
 use anyhow;
 use kashshaf_lib::error::KashshafError;
 use kashshaf_engine::metadata::{self, BookPerson, Person};
+use kashshaf_engine::tags::{self, BookTagDetail, SourcedTag, TagCatalog};
 use kashshaf_engine::{process_memory, WalkStatus};
 use kashshaf_lib::search::{
     validate_wildcard_query, EngineCapabilities, PageWithMatches, SearchFilters, SearchMode,
@@ -333,6 +334,38 @@ pub fn get_book_persons(state: State<'_, ManagedAppState>) -> Result<Vec<BookPer
         .get_metadata_db_connection()
         .map_err(|e: anyhow::Error| KashshafError::Database(e.to_string()))?;
     metadata::book_persons(&conn).map_err(|e| KashshafError::Database(e.to_string()))
+}
+
+/// The tag vocabulary, each book's effective tags and the works books are
+/// built on: the desktop twin of the API's `/tags`. All empty from a
+/// metadata.db without the tag tables.
+#[tauri::command]
+pub fn get_tag_catalog(state: State<'_, ManagedAppState>) -> Result<TagCatalog, KashshafError> {
+    let app_state = require_state(&state)?;
+    let conn = app_state
+        .get_metadata_db_connection()
+        .map_err(|e: anyhow::Error| KashshafError::Database(e.to_string()))?;
+    tags::catalog(&conn).map_err(|e| KashshafError::Database(e.to_string()))
+}
+
+/// One book's tags with their origin and evidence, and what it is built on.
+#[tauri::command]
+pub fn get_book_tag_detail(state: State<'_, ManagedAppState>, book_id: i64) -> Result<BookTagDetail, KashshafError> {
+    let app_state = require_state(&state)?;
+    let conn = app_state
+        .get_metadata_db_connection()
+        .map_err(|e: anyhow::Error| KashshafError::Database(e.to_string()))?;
+    tags::book_detail(&conn, book_id).map_err(|e| KashshafError::Database(e.to_string()))
+}
+
+/// One person's affiliation and region tags with their evidence.
+#[tauri::command]
+pub fn get_person_tags(state: State<'_, ManagedAppState>, person_id: i64) -> Result<Vec<SourcedTag>, KashshafError> {
+    let app_state = require_state(&state)?;
+    let conn = app_state
+        .get_metadata_db_connection()
+        .map_err(|e: anyhow::Error| KashshafError::Database(e.to_string()))?;
+    tags::person_tags(&conn, person_id).map_err(|e| KashshafError::Database(e.to_string()))
 }
 
 /// The export's columns for many books: the desktop twin of the API's

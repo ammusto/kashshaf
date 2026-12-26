@@ -43,6 +43,12 @@ export function formatYearArabic(year: Year, uncertain = false): string {
   return `${uncertain ? 'نحو ' : ''}${Math.abs(y)}${y < 0 ? ' ق.هـ' : ''}`;
 }
 
+/** The death date set beside an Arabic name, in Arabic-Indic numerals: "ت ٤٥٠", "ت نحو ٢٧٥". Empty when not known. */
+export function formatDeathArabic(year: Year, uncertain = false): string {
+  const text = formatYearArabic(year, uncertain);
+  return text ? `ت ${text.replace(/[0-9]/g, (d) => String.fromCharCode(0x0660 + Number(d)))}` : '';
+}
+
 /** "d. 450 AH", "d. c. 275 AH" for an estimate or a floruit. Empty when not known. */
 export function formatDeath(year: Year, uncertain = false): string {
   const text = formatYear(year, uncertain);

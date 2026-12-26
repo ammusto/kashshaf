@@ -7,7 +7,8 @@
       "title": "Title",
       "author": "Author",
       "death": "Death",
-      "genre": "Genre"
+      "genre": "Genre",
+      "subject": "Subject"
     },
     "filters": {
       "death": "Death:",
@@ -181,13 +182,16 @@
     "textCount_one": "{{count}} text",
     "textCount_other": "{{count}} texts",
     "delete": "Delete collection",
-    "expand": "Expand",
-    "collapse": "Collapse",
     "descriptionPlaceholder": "Add a description",
     "save": "Save",
     "noDescription": "No description",
     "editDescription": "Edit description",
-    "hint": "Click a collection to edit its texts."
+    "hint": "Click a collection to see its description.",
+    "searchThis": "Search this",
+    "searchPrompt": "Add this collection's texts to your current selection, or clear your selection and search just this collection?",
+    "edit": "Edit texts",
+    "gone_one": "{{count}} text is no longer in the corpus",
+    "gone_other": "{{count}} texts are no longer in the corpus"
   },
   "saveCollection": {
     "title": "Save Collection",
@@ -204,5 +208,46 @@
     "prompt": "Add this text to your current selection, or clear your selection and search just this text?",
     "clearSelection": "Clear Selection",
     "addToSelection": "Add to Selection"
+  },
+  "tags": {
+    "button": "Filters",
+    "buttonActive": "Filters ({{n}})",
+    "dimensions": {
+      "subject": "Subject",
+      "form": "Form",
+      "affiliation": "Affiliation",
+      "region": "Region"
+    },
+    "any": "any",
+    "all": "all",
+    "matchTitle": "Any: texts with at least one of the selected tags. All: only texts with every one of them.",
+    "untagged": "None",
+    "clearAll": "Clear all",
+    "remove": "Remove {{label}}",
+    "expand": "Show the tags under {{label}}",
+    "collapse": "Hide the tags under {{label}}",
+    "heading": "Tags",
+    "primary": "primary",
+    "fromAuthor": "from the author",
+    "notice": "Tags are provisional and are taken from the text's metadata.",
+    "builtOn": "Built on",
+    "relations": {
+      "commentary_on": "Commentary on {{title}}",
+      "gloss_on": "Gloss on {{title}}",
+      "abridgement_of": "Abridgement of {{title}}",
+      "versification_of": "Versification of {{title}}",
+      "continuation_of": "Continuation of {{title}}",
+      "critique_of": "Critique of {{title}}",
+      "recension_of": "Recension of {{title}}",
+      "other": "Based on {{title}}"
+    },
+    "baseAuthor": "by {{author}}",
+    "openBase": "Open this work",
+    "selectBuiltOn_one": "Select the {{count}} text built on this work",
+    "selectBuiltOn_other": "Select all {{count}} texts built on this work",
+    "builtOnTitle": "Texts built on {{title}}",
+    "builtOnPrompt": "Add the texts built on this work to your current selection, or clear your selection and search just these?",
+    "personHeading": "Affiliation and region",
+    "otherTags": "Other tags: {{tags}}"
   }
 }

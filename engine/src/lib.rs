@@ -25,6 +25,7 @@ pub mod positional;
 pub mod probe;
 pub mod search;
 pub mod snippet;
+pub mod tags;
 pub mod toc;
 pub mod tokens;
 pub mod triples;

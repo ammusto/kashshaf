@@ -108,7 +108,7 @@ async function boot() {
       </SearchFormProvider>
     </SearchTabsProvider>
   );
-  await waitFor(() => expect(status()).toHaveTextContent('Searching: All Texts'));
+  await waitFor(() => expect(status()).toHaveTextContent('All Texts'));
   fireEvent.change(screen.getByPlaceholderText('ابحث'), { target: { value: 'نص' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await waitFor(() => expect(resultRows().length).toBe(2));
@@ -197,7 +197,7 @@ describe('the second text', () => {
         </SearchFormProvider>
       </SearchTabsProvider>
     );
-    await waitFor(() => expect(status()).toHaveTextContent('Searching: All Texts'));
+    await waitFor(() => expect(status()).toHaveTextContent('All Texts'));
     fireEvent.click(screen.getByRole('button', { name: 'Browse Texts' }));
     fireEvent.click(await screen.findByText('كتاب ثمانية'));
     expect(await screen.findByRole('button', { name: 'Open Text' })).toBeInTheDocument();

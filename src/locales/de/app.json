@@ -32,6 +32,8 @@
     "textsCount": "{{total}} Texte",
     "allTexts": "Alle Texte",
     "saveAsCollection": "Als Sammlung speichern",
+    "clearSelection": "Aufheben",
+    "clearSelectionTitle": "Wieder in allen Texten suchen",
     "onlineMode": "Online-Modus",
     "onlineModeTitle": "Der Online-Modus ist aktiv. Klicken, um das Korpus für die Offline-Nutzung herunterzuladen.",
     "webBadge": "Web v{{version}}",

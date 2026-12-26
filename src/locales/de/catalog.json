@@ -7,7 +7,8 @@
       "title": "Titel",
       "author": "Autor",
       "death": "Todesjahr",
-      "genre": "Gattung"
+      "genre": "Gattung",
+      "subject": "Thema"
     },
     "filters": {
       "death": "Todesjahr:",
@@ -178,13 +179,16 @@
     "textCount_one": "{{count}} Text",
     "textCount_other": "{{count}} Texte",
     "delete": "Sammlung löschen",
-    "expand": "Ausklappen",
-    "collapse": "Einklappen",
     "descriptionPlaceholder": "Beschreibung hinzufügen",
     "save": "Speichern",
     "noDescription": "Keine Beschreibung",
     "editDescription": "Beschreibung bearbeiten",
-    "hint": "Auf eine Sammlung klicken, um ihre Texte zu bearbeiten."
+    "hint": "Auf eine Sammlung klicken, um ihre Beschreibung zu sehen.",
+    "searchThis": "Hierin suchen",
+    "searchPrompt": "Die Texte dieser Sammlung zur aktuellen Auswahl hinzufügen oder die Auswahl aufheben und nur in dieser Sammlung suchen?",
+    "edit": "Texte bearbeiten",
+    "gone_one": "{{count}} Text ist nicht mehr im Korpus",
+    "gone_other": "{{count}} Texte sind nicht mehr im Korpus"
   },
   "saveCollection": {
     "title": "Sammlung speichern",
@@ -201,5 +205,46 @@
     "prompt": "Diesen Text zur aktuellen Auswahl hinzufügen oder die Auswahl aufheben und nur in diesem Text suchen?",
     "clearSelection": "Auswahl aufheben",
     "addToSelection": "Zur Auswahl hinzufügen"
+  },
+  "tags": {
+    "button": "Filter",
+    "buttonActive": "Filter ({{n}})",
+    "dimensions": {
+      "subject": "Thema",
+      "form": "Form",
+      "affiliation": "Zugehörigkeit",
+      "region": "Region"
+    },
+    "any": "eines",
+    "all": "alle",
+    "matchTitle": "Eines: Texte mit mindestens einem der gewählten Schlagwörter. Alle: nur Texte, die jedes davon tragen.",
+    "untagged": "Keines",
+    "clearAll": "Alle löschen",
+    "remove": "{{label}} entfernen",
+    "expand": "Schlagwörter unter {{label}} anzeigen",
+    "collapse": "Schlagwörter unter {{label}} ausblenden",
+    "heading": "Schlagwörter",
+    "primary": "Hauptthema",
+    "fromAuthor": "vom Autor",
+    "notice": "Die Schlagwörter sind vorläufig und stammen aus den Metadaten des Textes.",
+    "builtOn": "Beruht auf",
+    "relations": {
+      "commentary_on": "Kommentar zu {{title}}",
+      "gloss_on": "Glosse zu {{title}}",
+      "abridgement_of": "Kurzfassung von {{title}}",
+      "versification_of": "Versifikation von {{title}}",
+      "continuation_of": "Fortsetzung von {{title}}",
+      "critique_of": "Kritik an {{title}}",
+      "recension_of": "Redaktion von {{title}}",
+      "other": "Beruht auf {{title}}"
+    },
+    "baseAuthor": "von {{author}}",
+    "openBase": "Dieses Werk öffnen",
+    "selectBuiltOn_one": "Den {{count}} Text auswählen, der auf diesem Werk beruht",
+    "selectBuiltOn_other": "Alle {{count}} Texte auswählen, die auf diesem Werk beruhen",
+    "builtOnTitle": "Texte, die auf {{title}} beruhen",
+    "builtOnPrompt": "Die Texte, die auf diesem Werk beruhen, zur aktuellen Auswahl hinzufügen oder die Auswahl löschen und nur diese durchsuchen?",
+    "personHeading": "Zugehörigkeit und Region",
+    "otherTags": "Weitere Schlagwörter: {{tags}}"
   }
 }

@@ -218,12 +218,14 @@ fn version_meets_minimum(app_version: &str, min_version: &str) -> bool {
     }
 }
 
-/// The oldest corpus the app reads (the engine's `MIN_SUPPORTED_CORPUS_MAJOR`).
-pub const MIN_CORPUS_MAJOR: u32 = 5;
+/// The oldest corpus the desktop app accepts: 6.6.0, the first with tags.
+/// The engine itself still opens anything from its `MIN_SUPPORTED_CORPUS_MAJOR`;
+/// this is the app asking for the corpus its interface is built around.
+pub const MIN_CORPUS_VERSION: (u32, u32, u32) = (6, 6, 0);
 
-/// True when a local corpus of this version can be read: 5.0.0 or later.
+/// True when a local corpus of this version is one the app accepts: 6.6.0 or later.
 pub fn corpus_version_readable(version: &str) -> bool {
-    parse_version(version.trim().trim_start_matches(['v', 'V'])).map_or(false, |(major, _, _)| major >= MIN_CORPUS_MAJOR)
+    parse_version(version.trim().trim_start_matches(['v', 'V'])).map_or(false, |v| v >= MIN_CORPUS_VERSION)
 }
 
 /// `corpus_manifest.json`'s `min_app_version` is the minimum app version that
@@ -326,7 +328,7 @@ pub async fn check_corpus_status(data_dir: &Path, app_version: &str) -> CorpusSt
     let (update_required, update_available) = if let Some(ref local_manifest) = local {
         let schema_changed = remote.schema_version != local_manifest.schema_version;
         let version_changed = remote.corpus_version != local_manifest.corpus_version;
-        // A corpus from before 5.0.0 cannot be read at all: its words are cut by other rules.
+        // A corpus from before `MIN_CORPUS_VERSION` is replaced, not offered an update.
         let must = schema_changed || !corpus_version_readable(&local_manifest.corpus_version);
         (must, !must && version_changed)
     } else {
@@ -595,6 +597,17 @@ mod tests {
         assert!(!corpus_ready(None, true, true, false, || true));
         // interrupted first download: manifest present, files missing, same version
         assert!(!corpus_ready(Some(false), false, false, false, || false));
+    }
+
+    #[test]
+    fn the_oldest_corpus_accepted_is_6_6_0() {
+        assert!(corpus_version_readable("6.6.0"));
+        assert!(corpus_version_readable("v6.7.1"));
+        assert!(corpus_version_readable("7.0.0"));
+        assert!(!corpus_version_readable("6.5.9"));
+        assert!(!corpus_version_readable("6.0.0"));
+        assert!(!corpus_version_readable("5.0.0"));
+        assert!(!corpus_version_readable(""));
     }
 
     fn manifest(corpus: &str, min_app: &str) -> RemoteManifest {

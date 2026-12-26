@@ -144,6 +144,60 @@ export interface BookPerson {
   position: number;
 }
 
+// ------------------------------------------------------------------ tags ---
+
+/** The four dimensions a tag can be in: the only fixed names; the tags themselves come from the corpus. */
+export type TagDimension = 'subject' | 'form' | 'affiliation' | 'region';
+
+/** One tag of the vocabulary (`tags` in `metadata.db`). Two levels at most, within one dimension. */
+export interface Tag {
+  id: number;
+  dimension: string;
+  slug: string;
+  label: string;
+  label_ar?: string | null;
+  parent_id?: number | null;
+  position?: number | null;
+}
+
+/** One row of `book_relations`: the book, the relation, then the base work's title, author (a person id) and book id. */
+export type BookRelationRow = [number, string, string, number | null, number | null];
+
+/**
+ * What the catalogue loads once to filter, count and export by tag. `books`
+ * has one row a tagged book: its id, its primary subject (0 for none), then
+ * its effective tag ids (its own, its authors', and the parent of each).
+ */
+export interface TagCatalogData {
+  tags: Tag[];
+  books: number[][];
+  relations: BookRelationRow[];
+}
+
+/** One of a book's effective tags: `origin` is `book`, `author` or `implied`. */
+export interface EffectiveTag {
+  tag_id: number;
+  is_primary: boolean;
+  origin: string;
+}
+
+/** A tag set on a book or a person, with where it came from. */
+export interface SourcedTag {
+  tag_id: number;
+  is_primary: boolean;
+  is_override: boolean;
+  source?: string | null;
+  confidence?: string | null;
+  note?: string | null;
+}
+
+/** What a book's detail view shows about its tags. */
+export interface BookTagDetail {
+  effective: EffectiveTag[];
+  own: SourcedTag[];
+  relations: BookRelationRow[];
+}
+
 // ---------------------------------------------------------------- corpus ---
 
 export interface CorpusStatus {

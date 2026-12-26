@@ -1,7 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
 import type { FilledForm, FormCheck, PassagePageMatches, PassageQuery, PassageResults, WordField } from '../types/passage';
 import type { PageBundle, PageBundleRequest, SearchTerm, BookExportFields } from './index';
-import type { BookPerson, Person } from '@kashshaf/shared';
+import type { BookPerson, BookTagDetail, Person, SourcedTag, TagCatalogData } from '@kashshaf/shared';
 import type { ProximitySearchQuery, ProximityTerm } from '../types/search';
 import { readingsToSend } from '../types/search';
 import type {
@@ -178,6 +178,21 @@ export async function getPersons(): Promise<Person[]> {
 /** Who wrote each book and whose work it is built on (5.0.0); empty before it. */
 export async function getBookPersons(): Promise<BookPerson[]> {
   return invoke('get_book_persons');
+}
+
+/** The tag vocabulary, each book's effective tags and the base works; all empty without tags. */
+export async function getTagCatalog(): Promise<TagCatalogData> {
+  return invoke('get_tag_catalog');
+}
+
+/** One book's tags with their origin and evidence. */
+export async function getBookTagDetail(bookId: number): Promise<BookTagDetail> {
+  return invoke('get_book_tag_detail', { bookId });
+}
+
+/** One person's affiliation and region with their evidence. */
+export async function getPersonTags(personId: number): Promise<SourcedTag[]> {
+  return invoke('get_person_tags', { personId });
 }
 
 export async function getCenturies(): Promise<[number, number][]> {

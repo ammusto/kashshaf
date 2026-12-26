@@ -10,7 +10,7 @@
         "sidebar": "Suchanfragen werden in der <strong>Seitenleiste</strong> links eingegeben",
         "modes": "Über die Registerkarten zwischen den Modi <strong>Begriffe</strong> und <strong>Namen</strong> wechseln",
         "results": "Die Ergebnisse erscheinen im unteren Bereich; ein Klick auf ein Ergebnis zeigt darüber die ganze Seite",
-        "folding": "Bei einer Suche klappt die Seitenleiste ein; <strong>Strg+B</strong> blendet sie mit unveränderter Anfrage wieder ein (das Einklappen lässt sich in den Einstellungen abschalten)",
+        "folding": "<strong>Strg+B</strong> klappt die Seitenleiste ein und wieder aus, die Abfrage bleibt erhalten (in den Einstellungen lässt sich das Einklappen bei jeder Suche einschalten)",
         "browse": "<strong>Textkatalog</strong> in der Symbolleiste öffnet die Metadaten des Korpus",
         "select": "<strong>Texte auswählen</strong> in der Symbolleiste beschränkt jede Suche auf ausgewählte Texte; „Suche in:“ daneben zeigt, wie viele es sind",
         "bugAbout": "<strong>Fehler?</strong> neben dem Titel dieser Hilfe meldet ein Problem; <strong>Über</strong> im Menü zeigt Version und Korpus"
@@ -204,7 +204,7 @@
       "intro": "Aufruf über <strong>Textkatalog</strong> in der Symbolleiste. Im Metadaten-Browser können Sie:",
       "items": {
         "viewAll": "Alle Texte des Korpus mit ihren Metadaten ansehen",
-        "filter": "Nach Autor, Todesjahr, Gattung und Titel filtern",
+        "filter": "Nach Autor, Todesjahr, Titel und Schlagwörtern filtern: Thema, Form, Zugehörigkeit und Region (nach Gattung in einem Korpus ohne Schlagwörter)",
         "sort": "Nach jeder Spalte sortieren",
         "cite": "Eine Literaturangabe im Chicago- oder MLA-Stil kopieren",
         "export": "Gefilterte oder vollständige Metadaten als CSV oder Excel exportieren",
@@ -213,7 +213,7 @@
     },
     "textSelection": {
       "title": "Textauswahl",
-      "body": "<strong>Texte auswählen</strong> in der Symbolleiste beschränkt die Suche auf bestimmte Texte, Autoren, Zeiträume oder Gattungen. „Suche in:“ daneben zeigt, wie viele Texte ausgewählt sind. Die Auswahl bleibt über mehrere Suchen hinweg bestehen, bis Sie sie aufheben; „Abbrechen“ stellt den vorherigen Stand wieder her."
+      "body": "<strong>Texte auswählen</strong> oben im Suchbereich beschränkt die Suche auf bestimmte Texte, Autoren, Zeiträume oder Schlagwörter: Thema, Form, Zugehörigkeit und Region. Schlagwörter in einer Spalte sind Alternativen; die Spalten werden kombiniert. „Suche in:“ daneben zeigt, wie viele Texte ausgewählt sind und wie viel Text sie enthalten. Die Auswahl bleibt über mehrere Suchen hinweg bestehen, bis Sie sie aufheben; „Abbrechen“ stellt den vorherigen Stand wieder her."
     },
     "collections": {
       "title": "Sammlungen",
@@ -258,7 +258,7 @@
       "title": "Einstellungen",
       "intro": "Menü → Einstellungen:",
       "items": {
-        "collapse": "<strong>Seitenleiste bei der Suche automatisch einklappen</strong> (standardmäßig aktiviert) und <strong>Inhaltsverzeichnis automatisch anzeigen</strong> (standardmäßig deaktiviert)",
+        "collapse": "<strong>Seitenleiste bei der Suche automatisch einklappen</strong> und <strong>Inhaltsverzeichnis automatisch anzeigen</strong>, beide standardmäßig deaktiviert",
         "experimental": "<strong>Experimentelle Funktionen anzeigen</strong> (standardmäßig aus)",
         "exactCounts": "<strong>Exakte Zählung</strong> (nur lokale Daten): Suchen, die sonst bei 20.000 geprüften Treffern enden würden, laufen bis zum Ende",
         "dataDir": "Der Speicherort des Korpus auf dem Datenträger"

@@ -10,7 +10,7 @@
         "sidebar": "Use the <strong>sidebar</strong> on the left to enter search queries",
         "modes": "Switch between <strong>Terms</strong> and <strong>Names</strong> modes using the tabs",
         "results": "Results appear in the bottom panel; click any result to view the full page above",
-        "folding": "The sidebar folds away when you search; <strong>Ctrl+B</strong> brings it back with your query intact (Settings can turn the folding off)",
+        "folding": "<strong>Ctrl+B</strong> folds the sidebar away and brings it back with your query intact (Settings can make it fold on every search)",
         "browse": "<strong>Browse Texts</strong> in the top bar opens the corpus metadata",
         "select": "<strong>Select Texts</strong> in the top bar limits every search to chosen texts; \"Searching:\" beside it shows how many",
         "bugAbout": "<strong>Bug?</strong>, beside the title of this Help panel, reports a problem; <strong>About</strong>, in the Menu, shows the version and corpus"
@@ -204,7 +204,7 @@
       "intro": "Access via <strong>Browse Texts</strong> in the toolbar. The metadata browser lets you:",
       "items": {
         "viewAll": "View all texts in the corpus with their metadata",
-        "filter": "Filter by author, death date, genre, and title",
+        "filter": "Filter by author, death date, title and tags: subject, form, affiliation and region (by genre, in a corpus without tags)",
         "sort": "Sort by any column",
         "cite": "Copy a citation in Chicago or MLA style",
         "export": "Export filtered or complete metadata to CSV or Excel",
@@ -213,7 +213,7 @@
     },
     "textSelection": {
       "title": "Text Selection",
-      "body": "Click <strong>Select Texts</strong> in the top bar to limit your searches to specific texts, authors, time periods, or genres. \"Searching:\" beside it shows how many texts are selected. The selection persists across searches until you clear it; Cancel restores what you had."
+      "body": "Click <strong>Select Texts</strong> at the top of the search panel to limit your searches to specific texts, authors, time periods, or tags: subject, form, affiliation and region. Tags within one column are alternatives; the columns combine. \"Searching:\" beside it shows how many texts are selected and how much text they hold. The selection persists across searches until you clear it; Cancel restores what you had."
     },
     "collections": {
       "title": "Collections",
@@ -258,7 +258,7 @@
       "title": "Settings",
       "intro": "Menu → Settings:",
       "items": {
-        "collapse": "<strong>Auto-collapse search sidebar on search</strong> (on by default) and <strong>Auto-show table of contents</strong> (off by default)",
+        "collapse": "<strong>Auto-collapse search sidebar on search</strong> and <strong>Auto-show table of contents</strong>, both off by default",
         "experimental": "<strong>Show experimental features</strong> (off by default)",
         "exactCounts": "<strong>Exact counts</strong> (local data only): searches that would stop at 20,000 verified hits run to the end",
         "dataDir": "Where the corpus lives on disk"

@@ -109,7 +109,7 @@ let layout: FakeLayout;
 beforeEach(() => {
   resetTocPaneMemory();
   localStorage.clear();
-  localStorage.setItem('kashshaf_app_settings', JSON.stringify({ 'ui.show_experimental': 'true' }));
+  localStorage.setItem('kashshaf_app_settings', JSON.stringify({ 'ui.show_experimental': 'true', 'ui.auto_collapse_sidebar': 'true' }));
   installResizeObserver(() => 900);
   layout = installLayout({ viewportHeight: 600, pageHeight: () => 900 });
   vi.stubGlobal(
@@ -143,7 +143,7 @@ const app = () =>
 /** The app with a text open in the main reader, from a Terms search. */
 async function boot() {
   app();
-  await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('Searching: All Texts'));
+  await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('All Texts'));
   fireEvent.change(screen.getByPlaceholderText('ابحث'), { target: { value: 'رسول' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await waitFor(() => expect(screen.getByTestId('reader-pane').querySelector('[data-page-index="0"] [data-token="4"]')).toBeTruthy());
@@ -187,7 +187,7 @@ async function searched() {
   click(words()[0]);
   click(words()[4]);
   fireEvent.click(searchButton());
-  // The sidebar folds for a search, as for any other: open it again.
+  // With that setting on, the sidebar folds for a search, as for any other: open it again.
   fireEvent.click(await screen.findByTitle(/Open sidebar/));
   await waitFor(() => expect(screen.getAllByTestId('passage-row')).toHaveLength(2));
 }
@@ -484,7 +484,7 @@ describe('a search that finds nothing', () => {
   it('says so in the reader as well as in the results', async () => {
     vi.mocked(api.combinedSearch).mockResolvedValueOnce({ query: 'x', mode: 'surface', total_hits: 0, results: [], elapsed_ms: 1 } as unknown as SearchResults);
     app();
-    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('Searching: All Texts'));
+    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('All Texts'));
     expect(screen.getByTestId('reader-pane')).toHaveClass('bg-app-bg');
     fireEvent.change(screen.getByPlaceholderText('ابحث'), { target: { value: 'رسول' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));

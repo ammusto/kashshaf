@@ -10,7 +10,7 @@
         "sidebar": "Saisissez vos requêtes dans le <strong>panneau latéral</strong>, à gauche",
         "modes": "Passez du mode <strong>Termes</strong> au mode <strong>Noms</strong> à l'aide des onglets",
         "results": "Les résultats s'affichent dans le panneau inférieur ; cliquez sur un résultat pour afficher la page entière au-dessus",
-        "folding": "Le panneau latéral se replie lors d'une recherche ; <strong>Ctrl+B</strong> le rouvre avec votre requête intacte (ce repli se désactive dans les paramètres)",
+        "folding": "<strong>Ctrl+B</strong> replie le panneau latéral et le rouvre avec votre requête intacte (les Paramètres permettent de le replier à chaque recherche)",
         "browse": "<strong>Parcourir les textes</strong>, dans la barre supérieure, ouvre les métadonnées du corpus",
         "select": "<strong>Sélectionner des textes</strong>, dans la barre supérieure, limite toutes les recherches aux textes choisis ; « Recherche dans : », à côté, en indique le nombre",
         "bugAbout": "<strong>Bug ?</strong>, à côté du titre de ce panneau d'aide, signale un problème ; <strong>À propos</strong>, dans le menu, affiche la version et le corpus"
@@ -204,7 +204,7 @@
       "intro": "Accessible par <strong>Parcourir les textes</strong>, dans la barre d'outils. L'explorateur de métadonnées permet de :",
       "items": {
         "viewAll": "Consulter tous les textes du corpus avec leurs métadonnées",
-        "filter": "Filtrer par auteur, date de décès, genre et titre",
+        "filter": "Filtrer par auteur, date de décès, titre et étiquettes : sujet, forme, appartenance et région (par genre dans un corpus sans étiquettes)",
         "sort": "Trier selon n'importe quelle colonne",
         "cite": "Copier une citation au format Chicago ou MLA",
         "export": "Exporter les métadonnées, filtrées ou complètes, en CSV ou en Excel",
@@ -213,7 +213,7 @@
     },
     "textSelection": {
       "title": "Sélection de textes",
-      "body": "Cliquez sur <strong>Sélectionner des textes</strong>, dans la barre supérieure, pour limiter vos recherches à certains textes, auteurs, périodes ou genres. « Recherche dans : », à côté, indique le nombre de textes sélectionnés. La sélection est conservée d'une recherche à l'autre jusqu'à ce que vous l'effaciez ; Annuler rétablit la sélection précédente."
+      "body": "Cliquez sur <strong>Sélectionner des textes</strong>, en haut du panneau de recherche, pour limiter vos recherches à certains textes, auteurs ou périodes, ou à des étiquettes : sujet, forme, appartenance et région. Les étiquettes d'une même colonne sont des alternatives ; les colonnes se combinent. « Recherche dans : », à côté, indique le nombre de textes sélectionnés et la quantité de texte qu'ils contiennent. La sélection est conservée d'une recherche à l'autre jusqu'à ce que vous l'effaciez ; Annuler rétablit la sélection précédente."
     },
     "collections": {
       "title": "Collections",
@@ -258,7 +258,7 @@
       "title": "Paramètres",
       "intro": "Menu → Paramètres :",
       "items": {
-        "collapse": "<strong>Réduire automatiquement le panneau de recherche lors d'une recherche</strong> (activé par défaut) et <strong>Afficher automatiquement la table des matières</strong> (désactivé par défaut)",
+        "collapse": "<strong>Réduire automatiquement le panneau de recherche lors d'une recherche</strong> et <strong>Afficher automatiquement la table des matières</strong>, tous deux désactivés par défaut",
         "experimental": "<strong>Afficher les fonctions expérimentales</strong> (désactivé par défaut)",
         "exactCounts": "<strong>Décomptes exacts</strong> (données locales uniquement) : les recherches qui s'arrêteraient à 20 000 occurrences vérifiées vont jusqu'au bout",
         "dataDir": "L'emplacement du corpus sur le disque"

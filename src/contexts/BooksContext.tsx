@@ -3,6 +3,7 @@ import type { BookMetadata } from '../types';
 import i18n from '../i18n';
 import type { SearchAPI } from '../api';
 import { buildCatalogue, fetchFullBook, isLightRow, keyedAs, type AuthorEntry } from '../utils/catalog';
+import { buildTagIndex, EMPTY_TAG_INDEX, type TagIndex } from '../utils/tags';
 
 interface BooksContextValue {
   /** All books loaded at startup */
@@ -24,6 +25,11 @@ interface BooksContextValue {
   genres: [number, string][];
   /** Map of genre ID to genre name for O(1) lookups */
   genresMap: Map<number, string>;
+  /**
+   * The tags of the corpus, indexed for filtering and counting in the
+   * client. Not `present` for a corpus or a server without them.
+   */
+  tagIndex: TagIndex;
   /** Loading state */
   loading: boolean;
   /** Error message if loading failed */
@@ -48,6 +54,7 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
   const [genres, setGenres] = useState<[number, string][]>([]);
   const [authorEntries, setAuthorEntries] = useState<Map<number, AuthorEntry>>(new Map());
   const [authorsByPerson, setAuthorsByPerson] = useState(false);
+  const [tagIndex, setTagIndex] = useState<TagIndex>(EMPTY_TAG_INDEX);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +63,7 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
     try {
       setLoading(true);
       console.log('[BooksContext] Loading metadata from API...');
-      const [booksData, authorsData, genresData, personsData] = await Promise.all([
+      const [booksData, authorsData, genresData, personsData, tagData] = await Promise.all([
         api.getAllBooks(),
         api.getAuthors(),
         api.getGenres(),
@@ -65,6 +72,11 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
         (api.getPersons?.() ?? Promise.resolve({ persons: [], links: [] })).catch((err) => {
           console.warn('[BooksContext] persons unavailable:', err);
           return { persons: [], links: [] };
+        }),
+        // Tags are an addition too: without them the genre filter stays.
+        (api.getTagCatalog?.() ?? Promise.resolve(null)).catch((err) => {
+          console.warn('[BooksContext] tags unavailable:', err);
+          return null;
         }),
       ]);
       // The light catalogue (online) is in-corpus only and carries no
@@ -77,6 +89,7 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
       setAuthorEntries(catalogue.entries);
       setAuthorsByPerson(catalogue.byPerson);
       setGenres(genresData);
+      setTagIndex(buildTagIndex(tagData));
       setError(null);
     } catch (err) {
       console.error('[BooksContext] Failed to load books:', err);
@@ -127,6 +140,7 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
     authorsByPerson,
     genres,
     genresMap,
+    tagIndex,
     loading,
     error,
     reload: loadData,
@@ -138,6 +152,11 @@ export function BooksProvider({ children, api }: BooksProviderProps) {
       {children}
     </BooksContext.Provider>
   );
+}
+
+/** The catalogue where there is one, `null` outside a provider: for a component that can do without it. */
+export function useBooksOptional(): BooksContextValue | null {
+  return useContext(BooksContext);
 }
 
 export function useBooks(): BooksContextValue {

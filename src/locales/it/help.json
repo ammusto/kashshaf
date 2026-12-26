@@ -10,7 +10,7 @@
         "sidebar": "Usa la <strong>barra laterale</strong> a sinistra per inserire le ricerche",
         "modes": "Passa dalla modalità <strong>Termini</strong> alla modalità <strong>Nomi</strong> con le schede",
         "results": "I risultati compaiono nel pannello inferiore; fai clic su un risultato per vedere la pagina intera in alto",
-        "folding": "La barra laterale si ripiega quando avvii una ricerca; <strong>Ctrl+B</strong> la riapre con la ricerca intatta (il ripiegamento si può disattivare nelle Impostazioni)",
+        "folding": "<strong>Ctrl+B</strong> ripiega la barra laterale e la riapre con la ricerca intatta (dalle Impostazioni si può farla ripiegare a ogni ricerca)",
         "browse": "<strong>Sfoglia testi</strong> nella barra superiore apre i metadati del corpus",
         "select": "<strong>Seleziona testi</strong> nella barra superiore limita ogni ricerca ai testi scelti; «Ricerca in:» lì accanto indica quanti sono",
         "bugAbout": "<strong>Bug?</strong>, accanto al titolo di questa guida, segnala un problema; <strong>Informazioni</strong>, nel menu, mostra la versione e il corpus"
@@ -204,7 +204,7 @@
       "intro": "Si apre da <strong>Sfoglia testi</strong> nella barra degli strumenti. Permette di:",
       "items": {
         "viewAll": "Vedere tutti i testi del corpus con i relativi metadati",
-        "filter": "Filtrare per autore, data di morte, genere e titolo",
+        "filter": "Filtrare per autore, data di morte, titolo ed etichette: argomento, forma, appartenenza e regione (per genere in un corpus senza etichette)",
         "sort": "Ordinare per qualsiasi colonna",
         "cite": "Copiare una citazione in stile Chicago o MLA",
         "export": "Esportare i metadati filtrati o completi in CSV o Excel",
@@ -213,7 +213,7 @@
     },
     "textSelection": {
       "title": "Selezione dei testi",
-      "body": "Fai clic su <strong>Seleziona testi</strong> nella barra superiore per limitare le ricerche a testi, autori, periodi o generi specifici. «Ricerca in:» lì accanto indica quanti testi sono selezionati. La selezione resta valida da una ricerca all'altra finché non la azzeri; Annulla ripristina quella precedente."
+      "body": "Fai clic su <strong>Seleziona testi</strong> in cima al pannello di ricerca per limitare le ricerche a testi, autori o periodi specifici, o a etichette: argomento, forma, appartenenza e regione. Le etichette di una stessa colonna sono alternative; le colonne si combinano. «Ricerca in:» lì accanto indica quanti testi sono selezionati e quanto testo contengono. La selezione resta valida da una ricerca all'altra finché non la azzeri; Annulla ripristina quella precedente."
     },
     "collections": {
       "title": "Raccolte",
@@ -258,7 +258,7 @@
       "title": "Impostazioni",
       "intro": "Menu → Impostazioni:",
       "items": {
-        "collapse": "<strong>Comprimi automaticamente la barra laterale di ricerca a ogni ricerca</strong> (attiva per impostazione predefinita) e <strong>Mostra automaticamente l'indice</strong> (disattivata per impostazione predefinita)",
+        "collapse": "<strong>Comprimi automaticamente la barra laterale di ricerca a ogni ricerca</strong> e <strong>Mostra automaticamente l'indice</strong>, entrambe disattivate per impostazione predefinita",
         "experimental": "<strong>Mostra le funzioni sperimentali</strong> (disattivato per impostazione predefinita)",
         "exactCounts": "<strong>Conteggi esatti</strong> (solo dati locali): le ricerche che si fermerebbero a 20.000 risultati verificati proseguono fino alla fine",
         "dataDir": "La posizione del corpus sul disco"

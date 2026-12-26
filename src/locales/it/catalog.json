@@ -7,7 +7,8 @@
       "title": "Titolo",
       "author": "Autore",
       "death": "Morte",
-      "genre": "Genere"
+      "genre": "Genere",
+      "subject": "Argomento"
     },
     "filters": {
       "death": "Morte:",
@@ -185,13 +186,16 @@
     "textCount_many": "{{count}} testi",
     "textCount_other": "{{count}} testi",
     "delete": "Elimina raccolta",
-    "expand": "Espandi",
-    "collapse": "Comprimi",
     "descriptionPlaceholder": "Aggiungi una descrizione",
     "save": "Salva",
     "noDescription": "Nessuna descrizione",
     "editDescription": "Modifica descrizione",
-    "hint": "Fai clic su una raccolta per modificarne i testi."
+    "hint": "Fai clic su una raccolta per vederne la descrizione.",
+    "searchThis": "Cerca in questa",
+    "searchPrompt": "Aggiungere i testi di questa raccolta alla selezione corrente, oppure azzerare la selezione e cercare solo in questa raccolta?",
+    "edit": "Modifica testi",
+    "gone_one": "{{count}} testo non è più nel corpus",
+    "gone_other": "{{count}} testi non sono più nel corpus"
   },
   "saveCollection": {
     "title": "Salva raccolta",
@@ -208,5 +212,46 @@
     "prompt": "Aggiungere questo testo alla selezione corrente, oppure azzerare la selezione e cercare solo in questo testo?",
     "clearSelection": "Azzera selezione",
     "addToSelection": "Aggiungi alla selezione"
+  },
+  "tags": {
+    "button": "Filtri",
+    "buttonActive": "Filtri ({{n}})",
+    "dimensions": {
+      "subject": "Argomento",
+      "form": "Forma",
+      "affiliation": "Appartenenza",
+      "region": "Regione"
+    },
+    "any": "una",
+    "all": "tutte",
+    "matchTitle": "Una: i testi con almeno una delle etichette scelte. Tutte: solo i testi che le hanno tutte.",
+    "untagged": "Nessuna",
+    "clearAll": "Cancella tutto",
+    "remove": "Rimuovi {{label}}",
+    "expand": "Mostra le etichette sotto {{label}}",
+    "collapse": "Nascondi le etichette sotto {{label}}",
+    "heading": "Etichette",
+    "primary": "principale",
+    "fromAuthor": "dall'autore",
+    "notice": "Le etichette sono provvisorie e sono tratte dai metadati del testo.",
+    "builtOn": "Basato su",
+    "relations": {
+      "commentary_on": "Commento a {{title}}",
+      "gloss_on": "Glossa a {{title}}",
+      "abridgement_of": "Compendio di {{title}}",
+      "versification_of": "Versificazione di {{title}}",
+      "continuation_of": "Continuazione di {{title}}",
+      "critique_of": "Critica a {{title}}",
+      "recension_of": "Recensione di {{title}}",
+      "other": "Basato su {{title}}"
+    },
+    "baseAuthor": "di {{author}}",
+    "openBase": "Apri quest'opera",
+    "selectBuiltOn_one": "Seleziona il {{count}} testo basato su quest'opera",
+    "selectBuiltOn_other": "Seleziona tutti i {{count}} testi basati su quest'opera",
+    "builtOnTitle": "Testi basati su {{title}}",
+    "builtOnPrompt": "Aggiungere i testi basati su quest'opera alla selezione attuale, oppure cancellare la selezione e cercare solo in questi?",
+    "personHeading": "Appartenenza e regione",
+    "otherTags": "Altre etichette: {{tags}}"
   }
 }

@@ -5,8 +5,8 @@ import { getAppSetting, setAppSetting } from './storage';
  * The behaviour preferences, persisted in the app settings (settings.db
  * on the desktop, localStorage on the web) and read once at startup.
  *
- * - `autoCollapseSidebar`: a search folds the search sidebar (the rule the
- *   app always had, now a choice). Default on.
+ * - `autoCollapseSidebar`: a search folds the search sidebar. Default off:
+ *   the sidebar stays as it is.
  * - `autoShowToc`: opening a text, from a result or with Open Text, shows its
  *   table of contents. Default off.
  * - `showExperimental`: features still under development are offered. Default
@@ -24,7 +24,7 @@ export const UI_SETTING_KEYS: Record<keyof UiSettings, string> = {
   showExperimental: 'ui.show_experimental',
 };
 
-export const UI_SETTING_DEFAULTS: UiSettings = { autoCollapseSidebar: true, autoShowToc: false, showExperimental: false };
+export const UI_SETTING_DEFAULTS: UiSettings = { autoCollapseSidebar: false, autoShowToc: false, showExperimental: false };
 
 /** Where the settings live; the app's store by default, a fake in tests. */
 export interface SettingsStore {

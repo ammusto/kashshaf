@@ -16,6 +16,7 @@ use kashshaf_engine::{
 };
 use kashshaf_engine::memory::process_memory;
 use kashshaf_engine::metadata;
+use kashshaf_engine::tags;
 use axum::response::IntoResponse;
 use std::net::SocketAddr;
 use tower_governor::{governor::GovernorConfigBuilder, key_extractor::SmartIpKeyExtractor, GovernorError, GovernorLayer};
@@ -1118,6 +1119,41 @@ async fn get_all_book_persons(State(state): State<Arc<AppState>>) -> Result<Json
     .await
 }
 
+/// The tag vocabulary, each book's effective tags (`[book_id, primary
+/// subject or 0, tag ids...]`) and the works books are built on, in one
+/// answer the web app loads once. All empty from a corpus without tags.
+async fn get_tag_catalog(State(state): State<Arc<AppState>>) -> Result<Json<tags::TagCatalog>, ApiError> {
+    blocking(&state, move |state| {
+        let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
+        Ok(Json(tags::catalog(&conn).map_err(internal)?))
+    })
+    .await
+}
+
+/// One book's tags with their origin and evidence, and what it is built on.
+async fn get_book_tag_detail(
+    State(state): State<Arc<AppState>>,
+    axum::extract::Path(id): axum::extract::Path<i64>,
+) -> Result<Json<tags::BookTagDetail>, ApiError> {
+    blocking(&state, move |state| {
+        let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
+        Ok(Json(tags::book_detail(&conn, id).map_err(internal)?))
+    })
+    .await
+}
+
+/// One person's affiliation and region tags with their evidence.
+async fn get_person_tags(
+    State(state): State<Arc<AppState>>,
+    axum::extract::Path(id): axum::extract::Path<i64>,
+) -> Result<Json<Vec<tags::SourcedTag>>, ApiError> {
+    blocking(&state, move |state| {
+        let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
+        Ok(Json(tags::person_tags(&conn, id).map_err(internal)?))
+    })
+    .await
+}
+
 async fn get_all_genres(State(state): State<Arc<AppState>>) -> Result<Json<Vec<(i64, String)>>, ApiError> {
     blocking(&state, move |state| {
         let conn = rusqlite::Connection::open(&state.metadata_db_path).map_err(internal)?;
@@ -1333,7 +1369,10 @@ async fn async_main(blocking_threads: usize) -> anyhow::Result<()> {
         .route("/authors", get(get_all_authors))
         .route("/persons", get(get_all_persons))
         .route("/book-persons", get(get_all_book_persons))
-        .route("/genres", get(get_all_genres));
+        .route("/genres", get(get_all_genres))
+        .route("/tags", get(get_tag_catalog))
+        .route("/book/:id/tags", get(get_book_tag_detail))
+        .route("/person/:id/tags", get(get_person_tags));
     let reader = Router::new()
         .route("/page", get(get_page).post(post_page))
         .route("/page/by-label", get(get_page_by_label))

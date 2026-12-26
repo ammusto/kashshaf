@@ -32,6 +32,8 @@
     "textsCount": "{{total}} من النصوص",
     "allTexts": "كل النصوص",
     "saveAsCollection": "حفظ كمجموعة",
+    "clearSelection": "مسح",
+    "clearSelectionTitle": "العودة إلى البحث في جميع النصوص",
     "onlineMode": "الوضع المتصل",
     "onlineModeTitle": "تعمل الآن في الوضع المتصل. انقر لتنزيل المدوّنة والعمل دون اتصال.",
     "webBadge": "ويب v{{version}}",

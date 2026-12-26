@@ -10,7 +10,7 @@
         "sidebar": "Las consultas se introducen en la <strong>barra lateral</strong> de la izquierda",
         "modes": "Las pestañas cambian entre los modos <strong>Términos</strong> y <strong>Nombres</strong>",
         "results": "Los resultados aparecen en el panel inferior; al hacer clic en uno se muestra arriba la página completa",
-        "folding": "La barra lateral se pliega al buscar; <strong>Ctrl+B</strong> la recupera con la consulta intacta (el plegado se puede desactivar en Configuración)",
+        "folding": "<strong>Ctrl+B</strong> pliega la barra lateral y la recupera con la consulta intacta (en Ajustes se puede hacer que se pliegue en cada búsqueda)",
         "browse": "<strong>Explorar textos</strong>, en la barra superior, abre los metadatos del corpus",
         "select": "<strong>Seleccionar textos</strong>, en la barra superior, limita todas las búsquedas a los textos elegidos; «Buscando en:», a su lado, indica cuántos son",
         "bugAbout": "<strong>¿Error?</strong>, junto al título de este panel de ayuda, permite informar de un problema; <strong>Acerca de</strong>, en el menú, muestra la versión y el corpus"
@@ -204,7 +204,7 @@
       "intro": "Se abre con <strong>Explorar textos</strong> en la barra de herramientas. El explorador de metadatos permite:",
       "items": {
         "viewAll": "Ver todos los textos del corpus con sus metadatos",
-        "filter": "Filtrar por autor, fecha de muerte, género y título",
+        "filter": "Filtrar por autor, fecha de muerte, título y etiquetas: materia, forma, afiliación y región (por género en un corpus sin etiquetas)",
         "sort": "Ordenar por cualquier columna",
         "cite": "Copiar una cita en estilo Chicago o MLA",
         "export": "Exportar los metadatos filtrados o completos a CSV o Excel",
@@ -213,7 +213,7 @@
     },
     "textSelection": {
       "title": "Selección de textos",
-      "body": "<strong>Seleccionar textos</strong>, en la barra superior, limita las búsquedas a textos, autores, periodos o géneros concretos. «Buscando en:», a su lado, indica cuántos textos están seleccionados. La selección se mantiene de una búsqueda a otra hasta que se borra; Cancelar restaura la que había."
+      "body": "<strong>Seleccionar textos</strong>, en la parte superior del panel de búsqueda, limita las búsquedas a textos, autores o periodos concretos, o a etiquetas: materia, forma, afiliación y región. Las etiquetas de una misma columna son alternativas; las columnas se combinan. «Buscando en:», a su lado, indica cuántos textos están seleccionados y cuánto texto contienen. La selección se mantiene de una búsqueda a otra hasta que se borra; Cancelar restaura la que había."
     },
     "collections": {
       "title": "Colecciones",
@@ -258,7 +258,7 @@
       "title": "Configuración",
       "intro": "Menú → Configuración:",
       "items": {
-        "collapse": "<strong>Contraer automáticamente la barra lateral de búsqueda al buscar</strong> (activada de forma predeterminada) y <strong>Mostrar automáticamente el índice de contenidos</strong> (desactivada de forma predeterminada)",
+        "collapse": "<strong>Contraer automáticamente la barra lateral de búsqueda al buscar</strong> y <strong>Mostrar automáticamente el índice de contenidos</strong>, ambas desactivadas de forma predeterminada",
         "experimental": "<strong>Mostrar funciones experimentales</strong> (desactivado por defecto)",
         "exactCounts": "<strong>Recuentos exactos</strong> (solo datos locales): las búsquedas que se detendrían en 20 000 coincidencias verificadas llegan hasta el final",
         "dataDir": "Dónde se encuentra el corpus en el disco"

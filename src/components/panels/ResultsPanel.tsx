@@ -48,7 +48,7 @@ export function ResultsPanel({
   onOpenSecond,
 }: ResultsPanelProps) {
   const { t } = useTranslation('results');
-  const { booksMap, authorsMap, genresMap } = useBooks();
+  const { booksMap, authorsMap, genresMap, tagIndex } = useBooks();
   const [exportDropdownOpen, setExportDropdownOpen] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [exportProgress, setExportProgress] = useState<ExportProgress | null>(null);
@@ -111,14 +111,14 @@ export function ResultsPanel({
     setExportProgress(null);
     try {
       const exportResults = await onExport((p) => setExportProgress(p));
-      await exportSearchResults(exportResults, format, booksMap, authorsMap, genresMap);
+      await exportSearchResults(exportResults, format, booksMap, authorsMap, genresMap, tagIndex);
     } catch (err) {
       console.error('Export failed:', err);
     } finally {
       setExporting(false);
       setExportProgress(null);
     }
-  }, [results, onExport, booksMap, authorsMap, genresMap]);
+  }, [results, onExport, booksMap, authorsMap, genresMap, tagIndex]);
 
   const hasResults = results && results.results.length > 0;
   const exportCount = results ? Math.min(results.total_hits, EXPORT_MAX_RESULTS) : 0;

@@ -32,6 +32,8 @@
     "textsCount": "{{total}} textes",
     "allTexts": "Tous les textes",
     "saveAsCollection": "Enregistrer comme collection",
+    "clearSelection": "Effacer",
+    "clearSelectionTitle": "Rechercher à nouveau dans tous les textes",
     "onlineMode": "Mode en ligne",
     "onlineModeTitle": "Mode en ligne actif. Cliquez pour télécharger le corpus et travailler hors ligne.",
     "webBadge": "Web v{{version}}",

@@ -3,6 +3,13 @@ import type { BookMetadata, SearchResult } from '../types';
 import { centuryOf } from './catalog';
 import { isWebTarget } from './platform';
 import i18n from '../i18n';
+import { TAG_EXPORT_HEADERS, tagExportValues, type TagIndex } from './tags';
+
+/** The tag columns as an object, for a sheet row; empty for a corpus without tags. */
+function tagColumns(tagIndex: TagIndex | undefined, bookId: number): Record<string, string> {
+  const values = tagExportValues(tagIndex, bookId);
+  return Object.fromEntries(values.map((value, i) => [TAG_EXPORT_HEADERS[i], value]));
+}
 
 // BOM for UTF-8 Excel compatibility with Arabic
 const UTF8_BOM = '\uFEFF';
@@ -35,12 +42,14 @@ function escapeCSV(value: string | number | undefined | null): string {
 export function generateBooksCSV(
   books: BookMetadata[],
   authorsMap?: Map<number, string>,
-  genresMap?: Map<number, string>
+  genresMap?: Map<number, string>,
+  tagIndex?: TagIndex
 ): string {
   const headers = [
     'ID', 'Title', 'Author', 'Author ID', 'Death Year (AH)', 'Century (AH)',
     'Genre', 'Genre ID', 'Page Count', 'Token Count', 'Corpus', 'Original ID',
-    'Paginated', 'Citation JSON'
+    'Paginated', 'Citation JSON',
+    ...(tagIndex?.present ? TAG_EXPORT_HEADERS : []),
   ];
 
   const rows = books.map(book => {
@@ -60,7 +69,8 @@ export function generateBooksCSV(
       escapeCSV(book.corpus),
       escapeCSV(book.original_id),
       escapeCSV(book.paginated ? 'Yes' : 'No'),
-      escapeCSV(book.citation_json)
+      escapeCSV(book.citation_json),
+      ...tagExportValues(tagIndex, book.id).map(escapeCSV),
     ].join(',');
   });
 
@@ -94,9 +104,13 @@ export function generateSearchResultsCSV(
   results: SearchResult[],
   booksMap?: Map<number, BookMetadata>,
   authorsMap?: Map<number, string>,
-  _genresMap?: Map<number, string>
+  _genresMap?: Map<number, string>,
+  tagIndex?: TagIndex
 ): string {
-  const headers = ['Book ID', 'Title', 'Author', 'Death Year (AH)', 'Volume', 'Page', 'Context'];
+  const headers = [
+    'Book ID', 'Title', 'Author', 'Death Year (AH)', 'Volume', 'Page', 'Context',
+    ...(tagIndex?.present ? TAG_EXPORT_HEADERS : []),
+  ];
 
   const rows = results.map(result => {
     const book = booksMap?.get(result.id);
@@ -110,7 +124,8 @@ export function generateSearchResultsCSV(
       escapeCSV(death),
       escapeCSV(result.part_label),
       escapeCSV(result.page_number),
-      escapeCSV(stripHtmlForExport(result.body || '').slice(0, 500)) // Limit context to 500 chars
+      escapeCSV(stripHtmlForExport(result.body || '').slice(0, 500)), // Limit context to 500 chars
+      ...tagExportValues(tagIndex, result.id).map(escapeCSV),
     ].join(',');
   });
 
@@ -142,7 +157,8 @@ function workbookToUint8Array(workbook: XLSX.WorkBook): Uint8Array {
 export function generateBooksXLSX(
   books: BookMetadata[],
   authorsMap?: Map<number, string>,
-  genresMap?: Map<number, string>
+  genresMap?: Map<number, string>,
+  tagIndex?: TagIndex
 ): Uint8Array {
   const data = books.map(book => {
     const authorName = book.author_id !== undefined && authorsMap ? authorsMap.get(book.author_id) : undefined;
@@ -161,7 +177,8 @@ export function generateBooksXLSX(
       'Corpus': book.corpus ?? '',
       'Original ID': book.original_id ?? '',
       'Paginated': book.paginated ? 'Yes' : 'No',
-      'Citation JSON': book.citation_json ?? ''
+      'Citation JSON': book.citation_json ?? '',
+      ...tagColumns(tagIndex, book.id),
     };
   });
 
@@ -199,7 +216,8 @@ export function generateSearchResultsXLSX(
   results: SearchResult[],
   booksMap?: Map<number, BookMetadata>,
   authorsMap?: Map<number, string>,
-  _genresMap?: Map<number, string>
+  _genresMap?: Map<number, string>,
+  tagIndex?: TagIndex
 ): Uint8Array {
   const data = results.map(result => {
     const book = booksMap?.get(result.id);
@@ -213,7 +231,8 @@ export function generateSearchResultsXLSX(
       'Death Year (AH)': death ?? '',
       'Volume': result.part_label,
       'Page': result.page_number,
-      'Context': stripHtmlForExport(result.body || '').slice(0, 500)
+      'Context': stripHtmlForExport(result.body || '').slice(0, 500),
+      ...tagColumns(tagIndex, result.id),
     };
   });
 
@@ -308,17 +327,18 @@ export async function exportBooks(
   books: BookMetadata[],
   format: ExportFormat,
   authorsMap?: Map<number, string>,
-  genresMap?: Map<number, string>
+  genresMap?: Map<number, string>,
+  tagIndex?: TagIndex
 ): Promise<boolean> {
   const date = new Date().toISOString().split('T')[0];
 
   if (format === 'csv') {
     const fileName = `texts_metadata_${date}.csv`;
-    const content = generateBooksCSV(books, authorsMap, genresMap);
+    const content = generateBooksCSV(books, authorsMap, genresMap, tagIndex);
     return exportCSVWithDialog(content, fileName);
   } else {
     const fileName = `texts_metadata_${date}.xlsx`;
-    const data = generateBooksXLSX(books, authorsMap, genresMap);
+    const data = generateBooksXLSX(books, authorsMap, genresMap, tagIndex);
     return exportXLSXWithDialog(data, fileName);
   }
 }
@@ -351,17 +371,18 @@ export async function exportSearchResults(
   format: ExportFormat,
   booksMap?: Map<number, BookMetadata>,
   authorsMap?: Map<number, string>,
-  genresMap?: Map<number, string>
+  genresMap?: Map<number, string>,
+  tagIndex?: TagIndex
 ): Promise<boolean> {
   const date = new Date().toISOString().split('T')[0];
 
   if (format === 'csv') {
     const fileName = `search_results_${date}.csv`;
-    const content = generateSearchResultsCSV(results, booksMap, authorsMap, genresMap);
+    const content = generateSearchResultsCSV(results, booksMap, authorsMap, genresMap, tagIndex);
     return exportCSVWithDialog(content, fileName);
   } else {
     const fileName = `search_results_${date}.xlsx`;
-    const data = generateSearchResultsXLSX(results, booksMap, authorsMap, genresMap);
+    const data = generateSearchResultsXLSX(results, booksMap, authorsMap, genresMap, tagIndex);
     return exportXLSXWithDialog(data, fileName);
   }
 }

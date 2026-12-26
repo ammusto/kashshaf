@@ -29,7 +29,7 @@ import { noteRateLimited, retryAfterMs, waitIfThrottled } from './rateLimit';
 import i18n from '../i18n';
 import { expandDisplayPatterns } from '../utils/namePatterns';
 import type { PageBundle, PageBundleRequest, PersonsData } from './index';
-import type { Person } from '@kashshaf/shared';
+import type { BookTagDetail, Person, SourcedTag, TagCatalogData } from '@kashshaf/shared';
 import type { FilledForm, FormCheck, PassagePageMatches, PassageQuery, PassageResults, WordField } from '../types/passage';
 
 // VITE_API_URL at build time points a web build at another server, as the
@@ -585,6 +585,30 @@ export class OnlineAPI implements SearchAPI {
     } catch {
       return none;
     }
+  }
+
+  /**
+   * The tags of the corpus, from the API's `/tags`. A server from before
+   * tags has no such route: that, like any other failure, is a corpus
+   * without tags, and the app keeps its genre filter.
+   */
+  async getTagCatalog(): Promise<TagCatalogData> {
+    const none: TagCatalogData = { tags: [], books: [], relations: [] };
+    try {
+      const data = await fetchAPI<Partial<TagCatalogData>>('/tags');
+      if (!data || !Array.isArray(data.tags) || !Array.isArray(data.books)) return none;
+      return { tags: data.tags, books: data.books, relations: Array.isArray(data.relations) ? data.relations : [] };
+    } catch {
+      return none;
+    }
+  }
+
+  async getBookTagDetail(bookId: number): Promise<BookTagDetail> {
+    return fetchAPI<BookTagDetail>(`/book/${bookId}/tags`);
+  }
+
+  async getPersonTags(personId: number): Promise<SourcedTag[]> {
+    return fetchAPI<SourcedTag[]>(`/person/${personId}/tags`);
   }
 }
 

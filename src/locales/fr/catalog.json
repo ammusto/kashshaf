@@ -7,7 +7,8 @@
       "title": "Titre",
       "author": "Auteur",
       "death": "Décès",
-      "genre": "Genre"
+      "genre": "Genre",
+      "subject": "Sujet"
     },
     "filters": {
       "death": "Décès :",
@@ -185,13 +186,16 @@
     "textCount_many": "{{count}} textes",
     "textCount_other": "{{count}} textes",
     "delete": "Supprimer la collection",
-    "expand": "Développer",
-    "collapse": "Réduire",
     "descriptionPlaceholder": "Ajouter une description",
     "save": "Enregistrer",
     "noDescription": "Aucune description",
     "editDescription": "Modifier la description",
-    "hint": "Cliquez sur une collection pour modifier ses textes."
+    "hint": "Cliquez sur une collection pour voir sa description.",
+    "searchThis": "Chercher ici",
+    "searchPrompt": "Ajouter les textes de cette collection à votre sélection actuelle, ou effacer la sélection et rechercher dans cette seule collection ?",
+    "edit": "Modifier les textes",
+    "gone_one": "{{count}} texte n'est plus dans le corpus",
+    "gone_other": "{{count}} textes ne sont plus dans le corpus"
   },
   "saveCollection": {
     "title": "Enregistrer la collection",
@@ -208,5 +212,46 @@
     "prompt": "Ajouter ce texte à votre sélection actuelle, ou effacer la sélection et rechercher dans ce seul texte ?",
     "clearSelection": "Effacer la sélection",
     "addToSelection": "Ajouter à la sélection"
+  },
+  "tags": {
+    "button": "Filtres",
+    "buttonActive": "Filtres ({{n}})",
+    "dimensions": {
+      "subject": "Sujet",
+      "form": "Forme",
+      "affiliation": "Appartenance",
+      "region": "Région"
+    },
+    "any": "l'une",
+    "all": "toutes",
+    "matchTitle": "L'une : les textes portant au moins une des étiquettes choisies. Toutes : seulement ceux qui les portent toutes.",
+    "untagged": "Aucune",
+    "clearAll": "Tout effacer",
+    "remove": "Retirer {{label}}",
+    "expand": "Afficher les étiquettes sous {{label}}",
+    "collapse": "Masquer les étiquettes sous {{label}}",
+    "heading": "Étiquettes",
+    "primary": "principal",
+    "fromAuthor": "de l'auteur",
+    "notice": "Les étiquettes sont provisoires et proviennent des métadonnées du texte.",
+    "builtOn": "Fondé sur",
+    "relations": {
+      "commentary_on": "Commentaire de {{title}}",
+      "gloss_on": "Glose sur {{title}}",
+      "abridgement_of": "Abrégé de {{title}}",
+      "versification_of": "Versification de {{title}}",
+      "continuation_of": "Continuation de {{title}}",
+      "critique_of": "Critique de {{title}}",
+      "recension_of": "Recension de {{title}}",
+      "other": "Fondé sur {{title}}"
+    },
+    "baseAuthor": "de {{author}}",
+    "openBase": "Ouvrir cet ouvrage",
+    "selectBuiltOn_one": "Sélectionner le {{count}} texte fondé sur cet ouvrage",
+    "selectBuiltOn_other": "Sélectionner les {{count}} textes fondés sur cet ouvrage",
+    "builtOnTitle": "Textes fondés sur {{title}}",
+    "builtOnPrompt": "Ajouter les textes fondés sur cet ouvrage à la sélection actuelle, ou effacer la sélection et chercher dans ceux-ci seulement ?",
+    "personHeading": "Appartenance et région",
+    "otherTags": "Autres étiquettes : {{tags}}"
   }
 }

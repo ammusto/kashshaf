@@ -7,7 +7,8 @@
       "title": "العنوان",
       "author": "المؤلف",
       "death": "الوفاة",
-      "genre": "التصنيف"
+      "genre": "التصنيف",
+      "subject": "الموضوع"
     },
     "filters": {
       "death": "الوفاة:",
@@ -202,13 +203,16 @@
     "textCount_many": "{{count}} نصًا",
     "textCount_other": "{{count}} نص",
     "delete": "حذف المجموعة",
-    "expand": "توسيع",
-    "collapse": "طيّ",
     "descriptionPlaceholder": "أضف وصفًا",
     "save": "حفظ",
     "noDescription": "لا وصف",
     "editDescription": "تعديل الوصف",
-    "hint": "انقر مجموعةً لتعديل نصوصها."
+    "hint": "انقر مجموعةً لعرض وصفها.",
+    "searchThis": "ابحث في هذه",
+    "searchPrompt": "أتريد إضافة نصوص هذه المجموعة إلى تحديدك الحالي، أم إلغاء التحديد والبحث في هذه المجموعة وحدها؟",
+    "edit": "تعديل النصوص",
+    "gone_one": "نص واحد لم يعد في المدونة",
+    "gone_other": "{{count}} نصوص لم تعد في المدونة"
   },
   "saveCollection": {
     "title": "حفظ المجموعة",
@@ -225,5 +229,46 @@
     "prompt": "أتريد إضافة هذا النص إلى تحديدك الحالي، أم إلغاء التحديد والبحث في هذا النص وحده؟",
     "clearSelection": "إلغاء التحديد",
     "addToSelection": "إضافة إلى التحديد"
+  },
+  "tags": {
+    "button": "عوامل التصفية",
+    "buttonActive": "عوامل التصفية ({{n}})",
+    "dimensions": {
+      "subject": "الموضوع",
+      "form": "الشكل",
+      "affiliation": "الانتماء",
+      "region": "الإقليم"
+    },
+    "any": "أيّها",
+    "all": "كلّها",
+    "matchTitle": "أيّها: النصوص التي تحمل واحدًا على الأقل من الوسوم المختارة. كلّها: النصوص التي تحملها جميعًا فقط.",
+    "untagged": "بلا وسم",
+    "clearAll": "مسح الكل",
+    "remove": "إزالة {{label}}",
+    "expand": "إظهار الوسوم تحت {{label}}",
+    "collapse": "إخفاء الوسوم تحت {{label}}",
+    "heading": "الوسوم",
+    "primary": "رئيسي",
+    "fromAuthor": "من المؤلف",
+    "notice": "الوسوم مؤقتة ومأخوذة من البيانات الوصفية للنص.",
+    "builtOn": "مبني على",
+    "relations": {
+      "commentary_on": "شرح {{title}}",
+      "gloss_on": "حاشية على {{title}}",
+      "abridgement_of": "مختصر {{title}}",
+      "versification_of": "نظم {{title}}",
+      "continuation_of": "ذيل {{title}}",
+      "critique_of": "ردّ على {{title}}",
+      "recension_of": "تحرير {{title}}",
+      "other": "مبني على {{title}}"
+    },
+    "baseAuthor": "لـ{{author}}",
+    "openBase": "فتح هذا العمل",
+    "selectBuiltOn_one": "اختيار النص المبني على هذا العمل ({{count}})",
+    "selectBuiltOn_other": "اختيار كل النصوص المبنية على هذا العمل ({{count}})",
+    "builtOnTitle": "النصوص المبنية على {{title}}",
+    "builtOnPrompt": "أتضيف النصوص المبنية على هذا العمل إلى اختيارك الحالي، أم تمسح اختيارك وتبحث في هذه وحدها؟",
+    "personHeading": "الانتماء والإقليم",
+    "otherTags": "وسوم أخرى: {{tags}}"
   }
 }

@@ -9,6 +9,7 @@ import type { Collection } from './types/collections';
 import { useSearchTabsContext } from './contexts/SearchTabsContext';
 import { useOperatingMode, saveOnlineModePreference } from './contexts/OperatingModeContext';
 import { BooksProvider } from './contexts/BooksContext';
+import { SelectionPruner } from './components/SelectionPruner';
 import { useSearch } from './hooks/useSearch';
 import { useVariantsSearch } from './hooks/useVariantsSearch';
 import { PassagePanes } from './components/variants/PassagePanes';
@@ -76,7 +77,7 @@ function App() {
   const [showAnnouncementsModal, setShowAnnouncementsModal] = useState(false);
   const [announcementsChecked, setAnnouncementsChecked] = useState(false);
 
-  // Open by default; every search folds it so the results and the reader
+  // Open by default; with that setting on, a search folds it so the results and the reader
   // take the width. The toggle or Ctrl/Cmd+B opens it again.
   const sidebar = useSidebarForSearch();
   const sidebarOpen = sidebar.open;
@@ -768,6 +769,34 @@ function App() {
     setNotice(t('notices.addedToSelection', { total: next.size.toLocaleString() }));
   }, [searchInTextBook, selectedBookIds]);
 
+  /** Search this, on a collection: with no selection its texts become it; otherwise ask, as Search in Text does. */
+  // Texts offered as the selection (a collection, everything built on one
+  // work): taken at once when nothing is selected, asked about otherwise.
+  const [selectionOffer, setSelectionOffer] = useState<{ name: string; ids: number[]; title: string; prompt: string } | null>(null);
+  const offerSelection = useCallback((offer: { name: string; ids: number[]; title: string; prompt: string }) => {
+    const same = offer.ids.length === selectedBookIds.size && offer.ids.every((id) => selectedBookIds.has(id));
+    if (selectedBookIds.size === 0 || same) setSelectedBookIds(new Set(offer.ids));
+    else setSelectionOffer(offer);
+  }, [selectedBookIds]);
+  const handleSearchCollection = useCallback((collection: Collection) => {
+    offerSelection({
+      name: collection.name,
+      ids: collection.book_ids,
+      title: t('collections.searchThis', { ns: 'catalog' }),
+      prompt: t('collections.searchPrompt', { ns: 'catalog' }),
+    });
+  }, [offerSelection, t]);
+  // From a book's detail view: everything built on one work. The browser closes, as Search this does.
+  const handleSelectBuiltOn = useCallback((ids: number[], title: string) => {
+    setTextBrowserOpen(false);
+    offerSelection({
+      name: title,
+      ids,
+      title: t('tags.builtOnTitle', { ns: 'catalog', title }),
+      prompt: t('tags.builtOnPrompt', { ns: 'catalog' }),
+    });
+  }, [offerSelection, t]);
+
   const handleClearToText = useCallback(() => {
     if (!searchInTextBook) return;
     setSelectedBookIds(new Set([searchInTextBook.id]));
@@ -842,12 +871,6 @@ function App() {
           onAbout={() => setAboutOpen(true)}
           uiSettings={uiSettings}
           onUiSettingChange={setUiSetting}
-          onSelectTexts={() => {
-            setTextSelectionMode('select');
-            setTextSelectionModalOpen(true);
-          }}
-          selectedTextsCount={selectedBookIds.size}
-          onSaveCollection={selectedBookIds.size > 0 ? handleOpenSaveCollectionModal : undefined}
           isOnlineMode={mode === 'online'}
           onDownloadCorpus={isWebTarget() ? undefined : handleDownloadCorpus}
           isWebTarget={isWebTarget()}
@@ -857,6 +880,13 @@ function App() {
         <Sidebar
           isOpen={sidebarOpen}
           onToggle={sidebar.toggle}
+          onSelectTexts={() => {
+            setTextSelectionMode('select');
+            setTextSelectionModalOpen(true);
+          }}
+          selectedTextsCount={selectedBookIds.size}
+          onSaveCollection={selectedBookIds.size > 0 ? handleOpenSaveCollectionModal : undefined}
+          onClearSelection={() => setSelectedBookIds(new Set())}
           onSearch={(q) => {
             foldForSearch();
             return handleSearch(q);
@@ -1011,6 +1041,7 @@ function App() {
             onOpenText={handleOpenText}
             // Beside a main text only: with none open there is nothing to read it next to.
             onOpenSideBySide={activeTab?.currentBookId != null ? handleOpenSecondFromBook : undefined}
+            onSelectBooks={handleSelectBuiltOn}
           />
         )}
 
@@ -1038,6 +1069,25 @@ function App() {
             onClose={() => setSearchInTextBook(null)}
           />
         )}
+
+        {selectionOffer && (
+          <SearchInTextModal
+            bookTitle={selectionOffer.name}
+            title={selectionOffer.title}
+            prompt={selectionOffer.prompt}
+            onAdd={() => {
+              setSelectedBookIds(new Set([...selectedBookIds, ...selectionOffer.ids]));
+              setSelectionOffer(null);
+            }}
+            onClear={() => {
+              setSelectedBookIds(new Set(selectionOffer.ids));
+              setSelectionOffer(null);
+            }}
+            onClose={() => setSelectionOffer(null)}
+          />
+        )}
+
+        <SelectionPruner selectedBookIds={selectedBookIds} onChange={setSelectedBookIds} />
 
         {notice && <Toast message={notice} type="info" onClose={() => setNotice(null)} />}
 
@@ -1084,6 +1134,7 @@ function App() {
           isOpen={collectionsModalOpen}
           onClose={() => setCollectionsModalOpen(false)}
           onEditCollection={handleEditCollection}
+          onSearchCollection={handleSearchCollection}
           onCreateCollection={handleCreateCollectionFromModal}
         />
 

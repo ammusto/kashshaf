@@ -21,6 +21,7 @@ import type {
   TocNode,
 } from '../types';
 import * as tauri from './tauri';
+import type { BookTagDetail, SourcedTag, TagCatalogData } from '@kashshaf/shared';
 
 /**
  * Offline API implementation using Tauri commands
@@ -194,6 +195,18 @@ export class OfflineAPI implements SearchAPI {
   async getPersons(): Promise<PersonsData> {
     const [persons, links] = await Promise.all([tauri.getPersons(), tauri.getBookPersons()]);
     return { persons, links };
+  }
+
+  async getTagCatalog(): Promise<TagCatalogData> {
+    return tauri.getTagCatalog();
+  }
+
+  async getBookTagDetail(bookId: number): Promise<BookTagDetail> {
+    return tauri.getBookTagDetail(bookId);
+  }
+
+  async getPersonTags(personId: number): Promise<SourcedTag[]> {
+    return tauri.getPersonTags(personId);
   }
 }
 
