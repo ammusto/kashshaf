@@ -1,6 +1,6 @@
 # Kashshāf
 
-Desktop application for searching  Arabic texts (pre-1930) with token-level morphological data. Currently in testing. Features and documentation at [kashshaf.com](https://www.kashshaf.com/).
+Desktop application for searching Arabic texts (pre-1930) with token-level morphological data. Currently in testing. Features and documentation at [kashshaf.com](https://www.kashshaf.com/).
 
 ## Features
 
@@ -9,11 +9,14 @@ Desktop application for searching  Arabic texts (pre-1930) with token-level morp
 - **Surface search**: exact forms, with optional clitic expansion
 - **Proximity search**: terms within N words of each other
 - **Name search**: pattern generation for kunya, nasab, and nisba
+- **Variants (experimental)**: other passages that share the words of a highlighted one
 - **Wildcards**: prefix, suffix, and infix patterns (`أب*`, `*رف`, `أح*مد`)
 - **Boolean queries**: AND/OR combinations
 - **Token overlay**: click any word for lemma, root, POS, and features
 - **Table of contents**: chapter structure for every text that has one
-- **Filtering**: period, author, genre, or chosen texts
+- **Two texts side by side**, with linked scrolling
+- **Filtering**: period, chosen texts or saved collections, and tags for subject, form, affiliation and region
+- **MCP server**: lets an AI assistant search the local corpus (see `mcp/`)
 - **Export**: results and metadata to CSV
 
 Morphological analysis uses CAMeL Tools with the MSA database. Archaic vocabulary and rare classical forms may receive inaccurate lemmas or tags.
@@ -27,7 +30,7 @@ Morphological analysis uses CAMeL Tools with the MSA database. Archaic vocabular
 | Search | Tantivy (local) or REST API (remote), sharing one engine crate |
 | Storage | SQLite (tokens, metadata, contents), Tantivy index |
 
-**Offline**: full corpus on disk (8.8 GB). **Online**: queries go to the API; no download.
+**Offline**: full corpus on disk (10.7 GB). **Online**: queries go to the API; no download.
 
 ## Platforms
 
@@ -35,7 +38,7 @@ Windows, macOS (Intel and Apple Silicon), Linux (AppImage, deb).
 
 ## Reporting a problem
 
-Open **Help** and press **Bug?** beside its title. Open a GitHub issue with the details prefilled, or e-mail antonio@kashshaf.com with the subject `[Bug] Kashshāf Issue`; copy the details block from the dialog into either. **About** shows the version and corpus. Settings hold two preferences: fold the search sidebar on a search, and show the table of contents when a book opens.
+Open **Help** and press **Bug?** beside its title. Open a GitHub issue with the details prefilled, or e-mail antonio@kashshaf.com with the subject `[Bug] Kashshāf Issue`; copy the details block from the dialog into either. **About** shows the version and corpus. 
 
 ## Development
 
@@ -47,21 +50,22 @@ npm run tauri dev
 npm run tauri build
 ```
 
-The workspace also contains `api/` (the server), `engine/` (shared search) and `common/` (data directory, manifests, download).
+The workspace also contains `api/` (the server), `mcp/` (the MCP server), `engine/` (shared search) and `common/` (data directory, manifests, download).
 
 ## Corpus
 
-Version 4.2.0.
+Version 6.6.0, the oldest the app accepts.
 
 | | |
 |---|---|
-| Texts | 7,199 |
-| Pages | 5,728,205 |
-| Tokens | 991,616,029 |
-| Distinct surface/lemma/root triples | 2,993,181 |
-| Download | 8.8 GB |
+| Texts | 8,197 |
+| Pages | 6,547,586 |
+| Tokens | 1,173,230,938 |
+| Distinct surface/lemma/root triples | 2,812,329 |
+| Tags | 119, in four dimensions |
+| Download | 10.7 GB |
 
-Sources: al-Maktaba al-Shāmila (4,679 texts), OpenITI/KITAB (2,451), Nuṣūṣ (69). All texts are from authors who died before 1348/1930.
+Sources: al-Maktaba al-Shāmila (4,642 texts), OpenITI/KITAB (1,769), Maktabat Ahl al-Bayt (1,717), Nuṣūṣ (69). All texts are from authors who died before 1348/1930.
 
 ### Pipeline
 
@@ -80,12 +84,12 @@ Pipeline code and metadata will be available at launch.
 
 | File | Size | Contents |
 |---|---|---|
-| `corpus.db` | 2.9 GB | token streams, definitions, triples |
-| `tantivy_index/` | 6.0 GB | full-text index and page bodies |
-| `toc.db` | 253 MB | chapter structure |
-| `triples.bin` | 168 MB | surface/lemma/root maps |
-| `metadata.db` | 41 MB | texts, authors, genres |
-| `lemma_freq.bin`, `root_freq.bin` | 30 MB | corpus frequencies |
+| `corpus.db` | 2.8 GB | token streams, definitions, triples |
+| `tantivy_index/` | 6.4 GB | full-text index and page bodies |
+| `boundary_index/` | 1.0 GB | page boundaries, for searches that cross pages |
+| `toc.db` | 335 MB | chapter structure |
+| `triples.bin` | 146 MB | surface/lemma/root maps |
+| `metadata.db` | 57 MB | texts, authors, tags, genres |
 
 ## License
 
@@ -93,4 +97,4 @@ MIT
 
 ## Acknowledgments
 
-[Shamela](https://shamela.ws/), [OpenITI](https://openiti.org/), and [Nuṣūṣ](https://www.nusus.net/) for the texts. [CAMeL Lab](https://camel-lab.com/) for the Arabic NLP tools.
+[Shamela](https://shamela.ws/), [OpenITI](https://openiti.org/), Maktabat Ahl al-Bayt, and [Nuṣūṣ](https://www.nusus.net/) for the texts. [CAMeL Lab](https://camel-lab.com/) for the Arabic NLP tools.
