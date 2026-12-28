@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.9.12] — 2026-12-27
+
+**Display settings.** A new Display tab in Settings sets the text size of the interface, reader, results, table of contents and text browser separately, the Arabic font of the reader and contents (Scheherazade New, Amiri, Noto Naskh Arabic, Noto Sans Arabic), and the reader's line height.
+
+**Editors' marks.** Footnote markers and rule lines that printed editions left in the text are drawn small in the reader and in results, and can be hidden or shown as in the source.
+
+**Name search.** A laqab field and an optional death year, which leaves out texts written more than 100 years earlier. Each result shows how many elements of the name it has, and results that contradict the name (a different grandfather, a different kunya, a name that is part of someone else's nasab) are marked and can be hidden. The looser forms are together under Advanced options.
+
+**Results.** Long volume and page labels such as المقدمة 15 are shortened (م15), with the full label on hover. A match inside a page and one running on to the next page are one row.
+
+**Select Texts and Browse Texts.** Confirm, Cancel, Select Showing and Clear Selected are at the foot of the dialog, Enter confirms, the search field has a clear button, and the tag filters read any / only. The Authors tab has a Region column.
+
+**Search panel.** Select Texts shows how many texts are searched, and Clear Form appears once a form has been changed.
+
+**Export.** TSV replaces CSV; Excel is unchanged.
+
+**Reader.** Copying a selection takes whole words, as highlighted.
+
+**Help.** Running a search closes Help and reopening it returns to the same place; its tabs scroll when the panel is narrow.
+
+**macOS.** The disk image has an Applications shortcut to drag the app onto.
+
 ## [0.9.11] — 2026-12-26
 
 **Tags.** Genres replaced with tags for better filtering
