@@ -43,8 +43,8 @@ describe('the tag panel', () => {
     expect(screen.getByLabelText(/Never used/)).toBeDisabled();
     expect(screen.getByTestId('tag-count-22')).toHaveTextContent('0');
     // Any/all is offered for subject and form only.
-    expect(within(screen.getByTestId('tag-column-subject')).getByRole('button', { name: 'all' })).toBeInTheDocument();
-    expect(within(screen.getByTestId('tag-column-region')).queryByRole('button', { name: 'all' })).toBeNull();
+    expect(within(screen.getByTestId('tag-column-subject')).getByRole('button', { name: 'only' })).toBeInTheDocument();
+    expect(within(screen.getByTestId('tag-column-region')).queryByRole('button', { name: 'only' })).toBeNull();
   });
 
   it('folds the tags under a parent until it is opened, and keeps it open while one is selected', () => {
@@ -73,7 +73,7 @@ describe('the tag panel', () => {
     render(<Harness />);
     fireEvent.click(screen.getByLabelText(/^Commentary/));
     fireEvent.click(screen.getByLabelText(/^Iraq/));
-    fireEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }));
     expect(screen.getByLabelText(/^Commentary/)).not.toBeChecked();
   });
 

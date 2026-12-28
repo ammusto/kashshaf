@@ -207,7 +207,7 @@
         "filter": "Filtrare per autore, data di morte, titolo ed etichette: argomento, forma, appartenenza e regione (per genere in un corpus senza etichette)",
         "sort": "Ordinare per qualsiasi colonna",
         "cite": "Copiare una citazione in stile Chicago o MLA",
-        "export": "Esportare i metadati filtrati o completi in CSV o Excel",
+        "export": "Esportare i metadati filtrati o completi in TSV o Excel",
         "counts": "Vedere il numero di parole e di pagine di ogni testo"
       }
     },
@@ -233,7 +233,7 @@
       "intro": "Esporta i risultati di ricerca per analizzarli con altri strumenti:",
       "items": {
         "button": "Fai clic sul pulsante di esportazione nell'intestazione del pannello dei risultati",
-        "limits": "Fino a 2.000 righe, in CSV o Excel, con metadati, volume e pagina, e il testo corrispondente"
+        "limits": "Fino a 2.000 righe, in TSV o Excel, con metadati, volume e pagina, e il testo corrispondente"
       }
     },
     "sideBySide": {
@@ -294,7 +294,9 @@
       "mcp": "MCP"
     },
     "title": "Guida e documentazione",
-    "close": "Chiudi la guida"
+    "close": "Chiudi la guida",
+    "scrollTabsBack": "Scorri alle schede precedenti",
+    "scrollTabsOn": "Scorri alle altre schede"
   },
   "mcp": {
     "os": {

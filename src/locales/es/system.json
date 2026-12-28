@@ -80,6 +80,47 @@
   },
   "settings": {
     "title": "Configuración",
+    "tabs": {
+      "general": "General",
+      "display": "Pantalla"
+    },
+    "display": {
+      "areas": {
+        "ui": "Tamaño de letra de la interfaz",
+        "reader": "Tamaño de letra del lector",
+        "results": "Tamaño de letra de los resultados",
+        "toc": "Tamaño de letra del índice",
+        "browser": "Tamaño de letra del explorador de textos"
+      },
+      "sizes": {
+        "smaller": "Más pequeña",
+        "normal": "Predeterminada",
+        "larger": "Más grande",
+        "muchLarger": "Mucho más grande"
+      },
+      "apply": "Aplicar",
+      "unapplied": {
+        "title": "¿Aplicar los ajustes sin guardar?",
+        "yes": "Sí",
+        "no": "No"
+      },
+      "arabicFont": "Fuente árabe",
+      "arabicFontScope": "Lector e índice",
+      "lineHeight": "Interlineado del lector",
+      "lineHeights": {
+        "compact": "Compacto",
+        "normal": "Predeterminado",
+        "relaxed": "Holgado",
+        "loose": "Amplio"
+      },
+      "editorMarks": {
+        "label": "Marcas de los editores en el lector",
+        "description": "Llamadas de nota, referencias de folio y líneas de separación que las ediciones impresas añadieron al texto.",
+        "small": "Pequeñas",
+        "hidden": "Ocultas",
+        "source": "Como en la fuente"
+      }
+    },
     "autoCollapseSidebar": {
       "label": "Contraer automáticamente la barra lateral de búsqueda al buscar",
       "description": "Al buscar, la barra lateral se pliega para que los resultados y el lector ocupen todo el ancho; Ctrl+B la recupera."

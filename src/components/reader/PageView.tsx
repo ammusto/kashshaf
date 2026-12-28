@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Token } from '../../types';
 import { readBody, buildCharToTokenMap, getHighlightRanges, type HeadingRange } from '@kashshaf/shared';
+import { useFontSizes } from '../../utils/fontSizes';
+import { markCodes } from '../../utils/editorMarks';
 
 /**
  * One page of the continuous reader.
@@ -18,6 +20,11 @@ import { readBody, buildCharToTokenMap, getHighlightRanges, type HeadingRange } 
  * either side of four headings in five, and where it does not (`*<title>`,
  * a heading inside a sentence) the text must read as written. Neither
  * changes the string the token map is built from.
+ *
+ * The editors' marks (footnote markers, folio references, rule lines) are
+ * drawn small, left out or as written, by a setting. That too is drawing
+ * only: a mark is a range of characters that belong to no word, and one
+ * that held a word would not be taken.
  */
 
 interface PageViewProps {
@@ -52,7 +59,11 @@ interface Run {
   secondary: boolean;
   /** The id of the `<title>` heading this run is part of, when it is. */
   heading?: number;
+  /** An editors' mark, and how it is drawn; a hidden run is not drawn at all. */
+  mark?: 'note' | 'rule' | 'hidden';
 }
+
+const MARK_OF = [undefined, 'note', 'rule', 'hidden'] as const;
 
 /**
  * Split the display text into runs of constant token index, highlight state
@@ -63,7 +74,8 @@ export function toRuns(
   charToToken: (number | null)[],
   highlighted: Set<number>,
   secondary: Set<number> = new Set(),
-  headings: HeadingRange[] = []
+  headings: HeadingRange[] = [],
+  marks: Uint8Array | null = null
 ): Run[] {
   const runs: Run[] = [];
   if (plain.length === 0) return runs;
@@ -79,11 +91,13 @@ export function toRuns(
       i === plain.length ||
       charToToken[i] !== charToToken[i - 1] ||
       state(i) !== state(i - 1) ||
-      headingAtChar[i] !== headingAtChar[i - 1];
+      headingAtChar[i] !== headingAtChar[i - 1] ||
+      (marks !== null && marks[i] !== marks[i - 1]);
     if (boundary) {
       const s = state(start);
       const run: Run = { text: plain.slice(start, i), token: charToToken[start], highlighted: s === 1, secondary: s === 2 };
       if (headingAtChar[start] !== undefined) run.heading = headingAtChar[start];
+      if (marks !== null && marks[start] !== 0) run.mark = MARK_OF[marks[start]];
       runs.push(run);
       start = i;
     }
@@ -119,6 +133,21 @@ function renderRun(
   tokenByIdx: Map<number, Token>,
   onWordClick: (e: React.MouseEvent, token: Token) => void
 ) {
+  if (run.mark === 'hidden') return null;
+  if (run.mark === 'note') {
+    return (
+      <sup key={key} data-mark="note">
+        {run.text}
+      </sup>
+    );
+  }
+  if (run.mark === 'rule') {
+    return (
+      <span key={key} data-mark="rule">
+        {run.text}
+      </span>
+    );
+  }
   if (run.token === null) return <span key={key}>{run.text}</span>;
   const token = tokenByIdx.get(run.token);
   return (
@@ -160,6 +189,7 @@ export function PageView({
   // (`runs` below is what the measure effect keys on.)
   const matchedKey = matched.join(',');
   const pageTermsKey = pageTerms ? pageTerms.join(',') : '';
+  const editorMarks = useFontSizes().editorMarks;
 
   const { runs, groups, tokenByIdx } = useMemo(() => {
     const { plain, headings } = readBody(body);
@@ -177,11 +207,11 @@ export function PageView({
     }
     const byIdx = new Map<number, Token>();
     for (const t of tokens) byIdx.set(t.idx, t);
-    const runs = toRuns(plain, charToToken, highlighted, secondary, headings);
+    const runs = toRuns(plain, charToToken, highlighted, secondary, headings, markCodes(plain, charToToken, headings, editorMarks));
     return { runs, groups: groupRuns(runs), tokenByIdx: byIdx };
     // The lists are read through their content keys.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [body, tokens, matchedKey, pageTermsKey]);
+  }, [body, tokens, matchedKey, pageTermsKey, editorMarks]);
 
   // Measure after layout, and again when the text or the window width change
   // the wrapping. The spacer that replaces this page uses the last height
@@ -209,7 +239,7 @@ export function PageView({
   return (
     // The gap below the card is inside the measured element, so the spacer
     // that replaces this page later is exactly as tall as the space it took.
-    <div ref={ref} data-page-index={index} data-page-label={label} className="pb-6">
+    <div ref={ref} data-page-index={index} data-page-label={label} data-font-area="reader" className="pb-6">
       {startsPart && (
         <div className="flex items-center gap-3 pb-6 select-none" dir="rtl">
           <span className="h-0.5 flex-1 bg-app-border-medium rounded-full" />
@@ -234,7 +264,7 @@ export function PageView({
           <div
             dir="rtl"
             data-testid="page-text"
-            className="reader-text text-xl leading-loose font-arabic text-app-text-primary select-text whitespace-pre-line"
+            className="reader-text text-xl leading-[var(--reader-line-height,1.8)] font-arabic text-app-text-primary select-text whitespace-pre-line"
           >
             {groups.map((g, i) =>
               'runs' in g ? (

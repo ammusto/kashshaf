@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { KunyaGroup, NasabGroup, NisbaGroup } from './NameInputGroup';
+import { KunyaGroup, NasabGroup, NisbaGroup, NameOption } from './NameInputGroup';
+import { InfoTooltip } from '../ui/InfoTooltip';
+import { FormHeader } from '../sidebar/FormHeader';
 import type { NameFormData } from '../../utils/namePatterns';
-import { createEmptyNameForm, generateDisplayPatterns, hasValidForm } from '../../utils/namePatterns';
+import { NAME_DEATH_WINDOW, createEmptyNameForm, generateDisplayPatterns, hasValidForm } from '../../utils/namePatterns';
 
 interface NameSearchFormProps {
   forms: NameFormData[];
@@ -27,6 +29,10 @@ function SingleNameForm({
 }) {
   const { t } = useTranslation('search');
   const [showShuhra, setShowShuhra] = useState(form.shuhra.length > 0);
+  // Open when the form comes with one of them ticked (a search from history).
+  const [showAdvanced, setShowAdvanced] = useState(
+    form.allowRareKunyaNisba || form.allowKunyaNasab || form.allowOneNasabNisba || form.allowTwoNasab
+  );
 
   const handleKunyaChange = (index: number, value: string) => {
     const newKunyas = [...form.kunyas];
@@ -69,36 +75,30 @@ function SingleNameForm({
     setShowShuhra(!showShuhra);
   };
 
+  // Anything but the form as it starts: a name typed, a field added, an option ticked.
+  const changed = showShuhra || JSON.stringify(form) !== JSON.stringify(createEmptyNameForm(form.id));
+
   const handleResetForm = () => {
     onChange(createEmptyNameForm(form.id));
     setShowShuhra(false);
+    setShowAdvanced(false);
   };
 
   return (
     <div className={`space-y-3 ${formIndex < 3 ? 'pb-4 border-b border-app-border-light' : ''}`}>
+      <FormHeader heading={t('names.heading')} changed={changed} onClear={handleResetForm} />
       {/* Input groups - flex with wrapping */}
       <div className="flex flex-wrap gap-4" dir="rtl">
         <KunyaGroup
           kunyas={form.kunyas}
-          allowRareKunyaNisba={form.allowRareKunyaNisba}
-          allowKunyaNasab={form.allowKunyaNasab}
+          laqab={form.laqab ?? ''}
           onKunyaChange={handleKunyaChange}
           onAddKunya={handleAddKunya}
           onRemoveKunya={handleRemoveKunya}
-          onAllowRareKunyaNisbaChange={(v) => onChange({ ...form, allowRareKunyaNisba: v })}
-          onAllowKunyaNasabChange={(v) => onChange({ ...form, allowKunyaNasab: v })}
+          onLaqabChange={(v) => onChange({ ...form, laqab: v })}
         />
 
-        <NasabGroup
-          nasab={form.nasab}
-          allowOneNasab={form.allowOneNasab}
-          allowOneNasabNisba={form.allowOneNasabNisba}
-          allowTwoNasab={form.allowTwoNasab}
-          onNasabChange={(v) => onChange({ ...form, nasab: v })}
-          onAllowOneNasabChange={(v) => onChange({ ...form, allowOneNasab: v })}
-          onAllowOneNasabNisbaChange={(v) => onChange({ ...form, allowOneNasabNisba: v })}
-          onAllowTwoNasabChange={(v) => onChange({ ...form, allowTwoNasab: v })}
-        />
+        <NasabGroup nasab={form.nasab} onNasabChange={(v) => onChange({ ...form, nasab: v })} />
 
         <NisbaGroup
           nisbas={form.nisbas}
@@ -112,17 +112,68 @@ function SingleNameForm({
         />
       </div>
 
-      {/* Form action buttons */}
-      <div className="flex gap-2 pt-2">
-        <button
-          onClick={handleResetForm}
-          className="px-3 py-1.5 text-xs font-medium rounded bg-app-surface-variant
-                   hover:bg-app-accent-light text-app-text-secondary transition-colors"
-        >
-          {t('form.reset')}
-        </button>
+      {/* The person's death year: texts written well before it are not searched. */}
+      <div className="flex items-center gap-2">
+        <label htmlFor={`death-${form.id}`} className="text-xs text-app-text-primary">
+          {t('names.deathYear')}
+        </label>
+        <input
+          id={`death-${form.id}`}
+          type="text"
+          inputMode="numeric"
+          value={form.deathAh ?? ''}
+          onChange={(e) => onChange({ ...form, deathAh: e.target.value.replace(/[^0-9]/g, '').slice(0, 4) })}
+          className="w-16 h-7 px-2 text-center text-sm rounded border border-app-border-medium
+                   focus:outline-none focus:border-app-accent"
+        />
+        <InfoTooltip content={t('names.deathYearHelp', { years: NAME_DEATH_WINDOW })} />
+      </div>
 
-        {canDelete && (
+      {/* The looser forms, all off: together here and not among the fields. */}
+      <div>
+        <button
+          type="button"
+          onClick={() => setShowAdvanced(!showAdvanced)}
+          aria-expanded={showAdvanced}
+          className="flex items-center gap-1.5 text-xs text-app-text-secondary hover:text-app-text-primary transition-colors"
+        >
+          <svg className={`w-3 h-3 transition-transform ${showAdvanced ? 'rotate-90' : 'rtl:rotate-180'}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+          </svg>
+          {t('names.advanced')}
+        </button>
+        {showAdvanced && (
+          <div className="space-y-1.5 pt-2 ps-4" data-testid="name-advanced">
+            <NameOption
+              checked={form.allowRareKunyaNisba}
+              onChange={(v) => onChange({ ...form, allowRareKunyaNisba: v })}
+              label={t('names.includeKunyaNisba')}
+              help={t('names.includeKunyaNisbaHelp')}
+            />
+            <NameOption
+              checked={form.allowKunyaNasab}
+              onChange={(v) => onChange({ ...form, allowKunyaNasab: v })}
+              label={t('names.includeKunyaNasab')}
+              help={t('names.includeKunyaNasabHelp')}
+            />
+            <NameOption
+              checked={form.allowOneNasabNisba}
+              onChange={(v) => onChange({ ...form, allowOneNasabNisba: v })}
+              label={t('names.includeOneNasabNisba')}
+              help={t('names.includeOneNasabNisbaHelp')}
+            />
+            <NameOption
+              checked={form.allowTwoNasab}
+              onChange={(v) => onChange({ ...form, allowTwoNasab: v })}
+              label={t('names.includeTwoNasab')}
+              help={t('names.includeTwoNasabHelp')}
+            />
+          </div>
+        )}
+      </div>
+
+      {canDelete && (
+        <div className="flex gap-2 pt-2">
           <button
             onClick={onDelete}
             className="px-3 py-1.5 text-xs font-medium rounded bg-red-50
@@ -130,8 +181,8 @@ function SingleNameForm({
           >
             {t('names.deleteName')}
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

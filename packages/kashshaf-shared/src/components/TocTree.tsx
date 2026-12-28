@@ -171,7 +171,7 @@ export function TocTree<N extends TocEntry = TocEntry>({
   }, [currentIndex]);
 
   return (
-    <aside className={className} style={style} data-testid="toc-pane">
+    <aside className={className} style={style} data-testid="toc-pane" data-font-area="toc">
       {children}
       <div className="px-3 py-2 border-b border-app-border-light flex items-center gap-2">
         <h2 className="text-sm font-semibold flex-1">{heading}</h2>
@@ -284,7 +284,7 @@ function Row({
         aria-current={isCurrent ? 'true' : undefined}
         className="flex-1 min-w-0 h-full flex items-center gap-2 pl-3 text-right"
       >
-        <span className={`flex-1 min-w-0 font-arabic leading-snug truncate ${titleClassName}`} title={node.title}>
+        <span className={`flex-1 min-w-0 font-arabic leading-loose truncate ${titleClassName}`} title={node.title}>
           {node.title}
         </span>
         <span dir="ltr" className="text-[11px] text-app-text-secondary tabular-nums shrink-0">

@@ -9,7 +9,9 @@ import { exportBooks, exportAuthors, type ExportFormat } from '../../utils/expor
 import { bookMatchesQuery, namesOf, normalizeForCatalogSearch, withExportFields } from '../../utils/catalog';
 import { compareYears, formatDeath, formatYear, formatDeathArabic, parseYearInput, yearInRange } from '../../utils/years';
 import { paginationBasisLabel, paginationNotice } from '../../utils/pagination';
+import { scaledRowHeight, useFontScale } from '../../utils/fontSizes';
 import { CitationBlock } from '../shared/CitationBlock';
+import { ClearableSearchInput } from '../shared/ClearableSearchInput';
 import { InfoTooltip } from '../ui';
 import {
   comparePrimarySubject, countTags, emptyTagFilter, matchesTags, specificTags, tagFilterKey, tagFilterSize, tagLabel,
@@ -32,6 +34,9 @@ type BrowserTab = 'texts' | 'authors';
 type ViewState = 'list' | 'detail' | 'authorBooks';
 type DetailSource = 'list' | 'authorBooks'; // Where we came from when viewing a book detail
 
+/** Where a book's region tags are among its tags by dimension. */
+const REGION_AT = TAG_DIMENSIONS.indexOf('region');
+
 interface AuthorInfo {
   author: string;
   author_id?: number;
@@ -46,6 +51,8 @@ interface AuthorInfo {
   bookCount: number;
   totalPages: number;
   genres: Set<string>;
+  /** With tags: the regions of the author's books, as tag ids. */
+  regions: Set<number>;
 }
 
 const ROW_HEIGHT = 48;
@@ -377,6 +384,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
           bookCount: 0,
           totalPages: 0,
           genres: new Set(),
+          regions: new Set(),
         });
       }
 
@@ -387,6 +395,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
         // With tags, an author's column lists the primary subjects of their books.
         const subject = tagLabel(tagIndex.tags.get(tagIndex.primary.get(book.id) ?? NaN), i18n.resolvedLanguage);
         if (subject) info.genres.add(subject);
+        for (const region of tagIndex.bookTags.get(book.id)?.[REGION_AT] ?? []) info.regions.add(region);
       } else if (book.genre_id !== undefined) {
         const genreName = genresMap.get(book.genre_id);
         if (genreName) {
@@ -466,11 +475,14 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
     return out;
   }, [filteredBooks, sortKey, sortDir, authorsMap, genresMap, tagIndex]);
 
+  // A row is as tall as the text browser's text size asks (Settings > Display).
+  const rowHeight = scaledRowHeight(ROW_HEIGHT, useFontScale('browser'));
+
   // Text virtualizer
   const textVirtualizer = useVirtualizer({
     count: sortedFilteredBooks.length,
     getScrollElement: () => listParentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 15,
     enabled: activeTab === 'texts',
   });
@@ -478,7 +490,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
   // Sort filtered authors by the active author-sort column.
   const sortedFilteredAuthors = useMemo(() => {
     const out = [...filteredAuthors];
-    out.sort((a, b) => compareAuthors(a, b, authorSortKey, authorSortDir));
+    out.sort((a, b) => compareAuthors(a, b, authorSortKey, authorSortDir, tagIndex));
     return out;
   }, [filteredAuthors, authorSortKey, authorSortDir]);
 
@@ -486,7 +498,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
   const authorVirtualizer = useVirtualizer({
     count: sortedFilteredAuthors.length,
     getScrollElement: () => listParentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 15,
     enabled: activeTab === 'authors',
   });
@@ -532,7 +544,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
   }
 
   return (
-    <div className="fixed inset-0 bg-app-bg z-50 flex flex-col">
+    <div className="fixed inset-0 bg-app-bg z-50 flex flex-col" data-font-area="browser">
       {/* Header */}
       <div className="px-8 py-3 border-b border-app-border-light bg-white flex items-center gap-5 shadow-sm">
         <h1 className="text-2xl font-semibold text-app-text-primary">{t('browser.title')}</h1>
@@ -584,13 +596,13 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
           {exportDropdownOpen && (
             <div className="absolute end-0 top-full mt-1 bg-white border border-app-border-medium rounded-lg shadow-lg z-20 min-w-[160px] overflow-hidden">
               <button
-                onClick={() => handleExportMetadata('csv')}
+                onClick={() => handleExportMetadata('tsv')}
                 className="w-full px-4 py-2.5 text-start text-sm text-app-text-primary hover:bg-app-surface-variant flex items-center gap-2"
               >
                 <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                {t('browser.export.csv')}
+                {t('browser.export.tsv')}
               </button>
               <button
                 onClick={() => handleExportMetadata('xlsx')}
@@ -685,20 +697,17 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
         {/* Search */}
         <div className="flex-1 flex items-center gap-2">
           <label className="text-sm text-app-text-secondary font-medium">{t('common.filters.search')}</label>
-          <input
-            type="text"
-            dir="rtl"
+          <ClearableSearchInput
             placeholder={activeTab === 'texts' ? t('common.filters.titleOrAuthor') : t('browser.filters.authorName')}
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 h-10 px-4 text-xl rounded-lg border border-app-border-medium
-                     focus:outline-none focus:border-app-accent focus:ring-1 focus:ring-app-accent
-                     text-right font-arabic"
+            onChange={setSearchQuery}
+            clearLabel={t('common.filters.clearSearch')}
+            inputClassName="h-10 text-xl rounded-lg focus:ring-1 focus:ring-app-accent"
           />
         </div>
 
-        {/* Clear Filters */}
-        {hasActiveFilters && (
+        {/* Clear Filters: with tags it stands under them, beside what is chosen. */}
+        {!tagIndex.present && hasActiveFilters && (
           <button
             onClick={clearFilters}
             className="h-9 px-4 text-sm font-medium rounded-md bg-gray-100 text-gray-600
@@ -710,7 +719,15 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
       </div>
 
       <div className="bg-white">
-        <TagPanel index={tagIndex} filter={tagFilter} onChange={setTagFilter} counts={tagCounts} open={tagsOpen} />
+        <TagPanel
+          index={tagIndex}
+          filter={tagFilter}
+          onChange={setTagFilter}
+          counts={tagCounts}
+          open={tagsOpen}
+          onClearFilters={clearFilters}
+          otherFiltersActive={!!hasActiveFilters}
+        />
       </div>
 
       {/* List View — keying on activeTab forces a clean remount when switching
@@ -989,11 +1006,17 @@ interface AuthorColWidths {
 // Sort comparator for the authors table. Same NULL-handling for death as
 // compareBooks: unknown deaths always sink to the bottom regardless of
 // direction.
+/** An author's regions in the vocabulary's order. */
+function regionsInOrder(author: AuthorInfo, tagIndex: TagIndex): number[] {
+  return [...author.regions].sort((x, y) => (tagIndex.order.get(x) ?? 0) - (tagIndex.order.get(y) ?? 0));
+}
+
 function compareAuthors(
   a: AuthorInfo,
   b: AuthorInfo,
   sortKey: AuthorSortKey,
-  sortDir: TextsSortDir
+  sortDir: TextsSortDir,
+  tagIndex: TagIndex
 ): number {
   let cmp = 0;
   if (sortKey === 'name') {
@@ -1002,6 +1025,15 @@ function compareAuthors(
     return compareYears(a.death_ah, b.death_ah, sortDir);
   } else if (sortKey === 'books') {
     cmp = a.bookCount - b.bookCount;
+  } else if (sortKey === 'genres' && tagIndex.present) {
+    // The fourth column is the region: by the vocabulary's order, authors without one last either way.
+    const at = (author: AuthorInfo) => {
+      const first = regionsInOrder(author, tagIndex)[0];
+      return first === undefined ? undefined : tagIndex.order.get(first) ?? 0;
+    };
+    const [x, y] = [at(a), at(b)];
+    if (x === undefined || y === undefined) return x === y ? 0 : x === undefined ? 1 : -1;
+    cmp = x - y;
   } else if (sortKey === 'genres') {
     // Sort by the genre listing string (alphabetical of joined genres)
     const aGenres = Array.from(a.genres).sort().join(', ');
@@ -1061,10 +1093,23 @@ function BookListRow({
   return (
     <div
       onClick={onClick}
-      className="h-[48px] px-8 flex items-center cursor-pointer border-b border-app-border-light
+      className="relative h-full px-8 flex items-center cursor-pointer border-b border-app-border-light
                  hover:bg-app-row-hover transition-colors"
       dir="rtl"
     >
+      {/* The lines between columns, under the header's own: placed as its drag handles are. */}
+      {[
+        100 - colWidths.title,
+        100 - colWidths.title - colWidths.author,
+        100 - colWidths.title - colWidths.author - colWidths.death,
+      ].map((left, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          style={{ left: `${left}%` }}
+          className="absolute top-0 bottom-0 w-px -translate-x-1/2 bg-app-border-light pointer-events-none"
+        />
+      ))}
       <BookCell width={colWidths.title} arabic>
         {book.title}
       </BookCell>
@@ -1137,8 +1182,8 @@ function AuthorTableHeader({
   // RTL: positions are computed as 100 - cumulative-from-right.
   const { t } = useTranslation('catalog');
   const { tagIndex } = useBooks();
-  // With tags there is no fourth column: an author has no one subject. The name takes its width.
-  const nameWidth = tagIndex.present ? colWidths.name + colWidths.genres : colWidths.name;
+  // With tags the fourth column is the author's region; without, their genres.
+  const nameWidth = colWidths.name;
   const handleDeathPos = 100 - nameWidth;
   const handleBooksPos = 100 - nameWidth - colWidths.death;
   const handleGenresPos = 100 - nameWidth - colWidths.death - colWidths.books;
@@ -1173,20 +1218,18 @@ function AuthorTableHeader({
           sortDir={sortDir}
           onSort={onSort}
         />
-        {!tagIndex.present && (
         <HeaderCell
           width={colWidths.genres}
-          label={t('browser.authorColumns.genres')}
+          label={tagIndex.present ? t('tags.dimensions.region') : t('browser.authorColumns.genres')}
           sortKey="genres"
           activeSort={sortKey}
           sortDir={sortDir}
           onSort={onSort}
         />
-        )}
       </div>
       <ResizeHandle leftPercent={handleDeathPos} onMouseDown={(e) => startResize(e, 'name', 'death')} />
       <ResizeHandle leftPercent={handleBooksPos} onMouseDown={(e) => startResize(e, 'death', 'books')} />
-      {!tagIndex.present && <ResizeHandle leftPercent={handleGenresPos} onMouseDown={(e) => startResize(e, 'books', 'genres')} />}
+      <ResizeHandle leftPercent={handleGenresPos} onMouseDown={(e) => startResize(e, 'books', 'genres')} />
     </div>
   );
 }
@@ -1201,23 +1244,31 @@ function AuthorListRow({
   onClick: () => void;
   colWidths: AuthorColWidths;
 }) {
+  const { i18n } = useTranslation('catalog');
   const { tagIndex } = useBooks();
   const death = formatYear(author.death_ah, author.death_uncertain, '—');
   const genresText = Array.from(author.genres).join(', ') || '—';
+  const regionsText =
+    regionsInOrder(author, tagIndex)
+      .map((id) => tagLabel(tagIndex.tags.get(id), i18n.resolvedLanguage))
+      .filter(Boolean)
+      .join(i18n.resolvedLanguage?.startsWith('ar') ? '، ' : ', ') || '—';
 
   return (
     <div
       onClick={onClick}
-      className="h-[48px] px-8 flex items-center cursor-pointer border-b border-app-border-light
+      className="h-full px-8 flex items-center cursor-pointer border-b border-app-border-light
                  hover:bg-app-row-hover transition-colors"
       dir="rtl"
     >
-      <AuthorCell width={tagIndex.present ? colWidths.name + colWidths.genres : colWidths.name} arabic>
+      <AuthorCell width={colWidths.name} arabic>
         {author.author}
       </AuthorCell>
       <AuthorCell width={colWidths.death}>{death}</AuthorCell>
       <AuthorCell width={colWidths.books}>{author.bookCount}</AuthorCell>
-      {!tagIndex.present && (
+      {tagIndex.present ? (
+        <AuthorCell width={colWidths.genres}>{regionsText}</AuthorCell>
+      ) : (
         <AuthorCell width={colWidths.genres} capitalize>
           {genresText}
         </AuthorCell>
@@ -1297,15 +1348,16 @@ function AuthorBooksView({
     return out;
   }, [books, sortKey, sortDir, authorsMap, genresMap, tagIndex]);
 
+  const rowHeight = scaledRowHeight(ROW_HEIGHT, useFontScale('browser'));
   const virtualizer = useVirtualizer({
     count: sortedBooks.length,
     getScrollElement: () => listParentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 15,
   });
 
   return (
-    <div className="fixed inset-0 bg-app-bg z-50 flex flex-col">
+    <div className="fixed inset-0 bg-app-bg z-50 flex flex-col" data-font-area="browser">
       {/* Header */}
       <div className="px-8 py-3 border-b border-app-border-light bg-white flex items-center gap-4 shadow-sm">
         <button
@@ -1459,7 +1511,7 @@ export function BookDetailView({
   // citation) fills in when it arrives.
   const { t, i18n } = useTranslation('catalog');
   const book = useFullBook(bookProp) ?? bookProp;
-  const { authorEntries, authorsByPerson, tagIndex } = useBooks();
+  const { authorEntries, tagIndex } = useBooks();
   const tags = parseJsonArray(book.tags);
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
   const genreName = book.genre_id !== undefined ? genresMap.get(book.genre_id) : undefined;
@@ -1471,7 +1523,7 @@ export function BookDetailView({
   const deathArabic = formatDeathArabic(book.death_ah, book.death_uncertain);
 
   return (
-    <div className="fixed inset-0 bg-app-bg z-50 flex flex-col">
+    <div className="fixed inset-0 bg-app-bg z-50 flex flex-col" data-font-area="browser">
       {/* Header */}
       <div className="px-8 py-3 border-b border-app-border-light bg-white flex items-center gap-4 shadow-sm">
         {onBack && (
@@ -1530,9 +1582,9 @@ export function BookDetailView({
               {[authorName || t('detail.unknownAuthor'), ...coAuthors].join('، ')}
               {deathArabic && <span className="ms-2">({deathArabic})</span>}
             </div>
-            {(author?.nameLatFull || author?.nameLatShort || death) && (
+            {(author?.nameLatShort || author?.nameLatFull || death) && (
               <div className="mt-1 text-lg text-app-text-secondary">
-                {author?.nameLatFull || author?.nameLatShort}
+                {author?.nameLatShort || author?.nameLatFull}
                 {death && <span className="ms-2">({death})</span>}
               </div>
             )}
@@ -1570,9 +1622,7 @@ export function BookDetailView({
               <MetadataField
               label={t('detail.fields.authorId')}
               value={book.author_id?.toString() || '—'}
-              tooltip={authorsByPerson
-                ? t('detail.fields.authorIdTooltipPerson')
-                : t('detail.fields.authorIdTooltip')} />
+              tooltip={t('detail.fields.authorIdTooltip')} />
               <MetadataField
                 label={t('detail.fields.death')}
                 value={formatYear(book.death_ah, book.death_uncertain, '—')}
@@ -1606,7 +1656,7 @@ export function BookDetailView({
           <BookRelationsCard book={book} onOpenBook={onOpenBook} onSelectBooks={onSelectBooks} />
 
           {/* Structured metadata from metadata_json */}
-          <MetadataJsonView jsonStr={book.metadata_json} paginated={book.paginated} basis={book.pagination_basis} />
+          <MetadataJsonView jsonStr={book.metadata_json} paginated={book.paginated} />
 
           {/* Citation */}
           <div className="bg-white rounded-xl p-6 shadow-app-md">
@@ -1711,16 +1761,14 @@ const PUBLICATION_FIELDS = [
 function MetadataJsonView({
   jsonStr,
   paginated,
-  basis,
 }: {
   jsonStr?: string | null;
   paginated?: boolean;
-  basis?: string | null;
 }) {
   const meta = useMemo(() => parseMetadataJson(jsonStr), [jsonStr]);
   // Render the block whenever there's metadata OR a pagination warning to surface.
   // The block itself decides whether to bail when there's truly nothing to show.
-  return <BookAndEditionMetadataBlock meta={meta} paginated={paginated} basis={basis} />;
+  return <BookAndEditionMetadataBlock meta={meta} paginated={paginated} />;
 }
 
 interface MetadataRowSpec {
@@ -1731,11 +1779,9 @@ interface MetadataRowSpec {
 function BookAndEditionMetadataBlock({
   meta,
   paginated,
-  basis,
 }: {
   meta: ParsedMetadata | null;
   paginated?: boolean;
-  basis?: string | null;
 }) {
   const { t } = useTranslation('catalog');
   const rows: MetadataRowSpec[] = [];
@@ -1774,7 +1820,7 @@ function BookAndEditionMetadataBlock({
 
   // Only flag pagination as mismatched when paginated is explicitly false.
   // Undefined/missing means "we don't know," which we don't claim about.
-  const paginationWarning = paginationNotice(paginated, basis);
+  const paginationWarning = paginationNotice(paginated);
   const showPaginationWarning = paginationWarning !== null;
 
   if (rows.length === 0 && !showPaginationWarning) return null;

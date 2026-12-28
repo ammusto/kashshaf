@@ -207,7 +207,7 @@
         "filter": "Filter by author, death date, title and tags: subject, form, affiliation and region (by genre, in a corpus without tags)",
         "sort": "Sort by any column",
         "cite": "Copy a citation in Chicago or MLA style",
-        "export": "Export filtered or complete metadata to CSV or Excel",
+        "export": "Export filtered or complete metadata to TSV or Excel",
         "counts": "See token and page counts for each text"
       }
     },
@@ -233,7 +233,7 @@
       "intro": "Export your search results for external analysis:",
       "items": {
         "button": "Click the export button in the results panel header",
-        "limits": "Up to 2,000 rows, as CSV or Excel, with metadata, volume and page, and the matched text"
+        "limits": "Up to 2,000 rows, as TSV or Excel, with metadata, volume and page, and the matched text"
       }
     },
     "sideBySide": {
@@ -294,7 +294,9 @@
       "mcp": "MCP"
     },
     "title": "Help & Documentation",
-    "close": "Close Help"
+    "close": "Close Help",
+    "scrollTabsBack": "Scroll to earlier tabs",
+    "scrollTabsOn": "Scroll to more tabs"
   },
   "mcp": {
     "os": {

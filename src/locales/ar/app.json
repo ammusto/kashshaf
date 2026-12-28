@@ -31,8 +31,7 @@
     "searching": "البحث في:",
     "textsCount": "{{total}} من النصوص",
     "allTexts": "كل النصوص",
-    "saveAsCollection": "حفظ كمجموعة",
-    "clearSelection": "مسح",
+    "clearSelection": "مسح النصوص",
     "clearSelectionTitle": "العودة إلى البحث في جميع النصوص",
     "onlineMode": "الوضع المتصل",
     "onlineModeTitle": "تعمل الآن في الوضع المتصل. انقر لتنزيل المدوّنة والعمل دون اتصال.",
@@ -50,7 +49,9 @@
       "deleteLocalData": "حذف البيانات المحلية",
       "about": "حول",
       "quit": "إنهاء"
-    }
+    },
+    "selectTextsSearching": "تحديد النصوص ({{n}})",
+    "searchingAll": "الكل"
   },
   "sidebar": {
     "open": "فتح الشريط الجانبي (Ctrl+B)",
@@ -87,14 +88,8 @@
     "bookHttp": "الكتاب {{id}}: HTTP {{status}}"
   },
   "pagination": {
-    "notPrintPages": "أرقام الصفحات ليست أرقام طبعة مطبوعة",
-    "notice": "أرقام الصفحات ليست أرقام طبعة مطبوعة.",
-    "noticeWithReason": "أرقام الصفحات ليست أرقام طبعة مطبوعة: {{reason}}.",
-    "reasons": {
-      "notPrintMatched": "المصدر يذكر أن ترقيمه لا يوافق المطبوع",
-      "machineCut": "كشّاف هو الذي قسّم النص إلى صفحات",
-      "autoNumbered": "المصدر رقّم الصفحات آليًا"
-    },
+    "notPrintPages": "أرقام الصفحات لا توافق الطبعة المطبوعة",
+    "notice": "أرقام الصفحات لا توافق الطبعة المطبوعة.",
     "basis": {
       "printMatched": "موافق للطبعة المطبوعة",
       "notPrintMatched": "غير موافق للطبعة المطبوعة",

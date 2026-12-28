@@ -212,6 +212,7 @@ export const TabPanes = memo(function TabPanes({
           maxResults={MAX_RESULTS}
           onLoadVariants={hasVariants ? onLoadVariants : undefined}
           onVariantClick={hasVariants ? onVariantClick : undefined}
+          nameForm={tab?.searchContext.type === 'name' ? tab.searchContext.nameForms?.[0] : undefined}
         />
       </div>
     </div>

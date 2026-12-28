@@ -9,7 +9,7 @@ export const EXPORT_MAX_RESULTS = 2000;
 export const VARIANTS_MAX_HITS = 5000;
 
 // UI constants
-export const ROW_HEIGHT = 48;
+export const ROW_HEIGHT = 38;
 
 // Sidebar dimensions
 export const SIDEBAR_MIN_WIDTH = 400;

@@ -12,7 +12,7 @@
     "export": "تصدير ({{n}})",
     "exporting": "جارٍ التصدير…",
     "exportingProgress": "جارٍ التصدير {{done}} / {{total}}…",
-    "exportCsv": "تصدير بصيغة CSV",
+    "exportTsv": "تصدير بصيغة TSV",
     "exportExcel": "تصدير بصيغة Excel",
     "variantsSummary_zero": "{{n}} صيغة · {{ms}}ms",
     "variantsSummary_one": "{{n}} صيغة · {{ms}}ms",
@@ -82,5 +82,20 @@
   },
   "rateLimit": {
     "waiting": "في انتظار الخادم…"
+  },
+  "name": {
+    "elementsTitle": "{{n}} من عناصر الاسم الـ{{total}} موجودة هنا",
+    "contradiction": "تعارض",
+    "nasab": "النسب يستمر بغير ما أُدخل: {{text}}",
+    "kunya": "كنية أخرى: {{text}}",
+    "ism": "اسم آخر بعد الكنية: {{text}}",
+    "hideContradictions": "إخفاء المتعارضة ({{n}})",
+    "minElements": "على الأقل",
+    "elementsUnit": "عناصر",
+    "sortByElements": "ترتيب حسب العناصر",
+    "sortNeedsAll": "متاح بعد تحميل كل النتائج",
+    "cappedHint": "هذا الاسم شائع. ضيّق النصوص أو أضف سنة الوفاة.",
+    "noneLeft": "لا نتيجة محمّلة توافق هذه المرشحات.",
+    "descent": "الاسم جزء من نسب شخص آخر: {{text}}"
   }
 }

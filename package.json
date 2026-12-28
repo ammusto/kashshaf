@@ -18,6 +18,9 @@
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.3.1",
+    "@fontsource-variable/noto-naskh-arabic": "^6.0.0",
+    "@fontsource-variable/noto-sans-arabic": "^6.0.0",
+    "@fontsource/amiri": "^6.0.0",
     "@tanstack/react-virtual": "^3.13.13",
     "@tauri-apps/api": "^2.11.0",
     "@tauri-apps/plugin-dialog": "^2.7.1",
@@ -48,5 +51,9 @@
     "vite": "^6.0.3",
     "vite-plugin-svgr": "^4.5.0",
     "vitest": "^3.2.7"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "fsevents@2.3.3": true
   }
 }

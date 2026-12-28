@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect, useCallback } from 'react';
+import { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SearchResults, SearchResult } from '../../types';
 import type { VariantsResponse } from '../../api';
@@ -8,6 +8,9 @@ import { VirtualizedResultsList, type SelectedPage } from '../shared/Virtualized
 import { VariantsList } from './VariantsList';
 import { exportSearchResults, type ExportFormat } from '../../utils/exportData';
 import { useBooks } from '../../contexts/BooksContext';
+import { nameMatchOf, type NameMatch } from '../../utils/nameMatch';
+import { mergeCrossRows } from '../../utils/crossRows';
+import type { NameFormData } from '../../utils/namePatterns';
 
 interface ResultsPanelProps {
   results: SearchResults | null;
@@ -30,6 +33,8 @@ interface ResultsPanelProps {
   selected?: SelectedPage | null;
   /** Opens a result beside the main reader. */
   onOpenSecond?: (result: SearchResult) => void;
+  /** A name search: the name it was for, which each result is read against. */
+  nameForm?: NameFormData;
 }
 
 export function ResultsPanel({
@@ -46,6 +51,7 @@ export function ResultsPanel({
   onVariantClick,
   selected = null,
   onOpenSecond,
+  nameForm,
 }: ResultsPanelProps) {
   const { t } = useTranslation('results');
   const { booksMap, authorsMap, genresMap, tagIndex } = useBooks();
@@ -120,6 +126,54 @@ export function ResultsPanel({
     }
   }, [results, onExport, booksMap, authorsMap, genresMap, tagIndex]);
 
+  // A name search: each row read against the name (once a row, however often
+  // the list is drawn), then the filters over the rows that are loaded.
+  const nameMatches = useRef(new WeakMap<SearchResult, NameMatch | null>());
+  const nameFormRef = useRef(nameForm);
+  if (nameFormRef.current !== nameForm) {
+    nameFormRef.current = nameForm;
+    nameMatches.current = new WeakMap();
+  }
+  const matchOf = useCallback(
+    (result: SearchResult): NameMatch | null => {
+      if (!nameForm) return null;
+      const cached = nameMatches.current.get(result);
+      if (cached !== undefined) return cached;
+      const match = nameMatchOf(nameForm, result);
+      nameMatches.current.set(result, match);
+      return match;
+    },
+    [nameForm]
+  );
+  const [hideContradictions, setHideContradictions] = useState(false);
+  const [minElements, setMinElements] = useState(1);
+  const [sortByElements, setSortByElements] = useState(false);
+  // One row a page: a match inside a page and one running on from it are drawn together.
+  const fetchedRows = results?.results;
+  const loadedRows = useMemo(() => (fetchedRows ? mergeCrossRows(fetchedRows) : undefined), [fetchedRows]);
+  const allLoaded = !!results && !results.was_capped && (results.loadedAll || results.results.length >= results.total_hits);
+  const nameView = useMemo(() => {
+    if (!nameForm || !loadedRows) return null;
+    let contradictions = 0;
+    let total = 0;
+    const kept: SearchResult[] = [];
+    for (const r of loadedRows) {
+      const m = matchOf(r);
+      if (m) total = Math.max(total, m.total);
+      if (m?.contradiction) contradictions++;
+      if (hideContradictions && m?.contradiction) continue;
+      if (minElements > 1 && (m?.elements ?? 0) < minElements) continue;
+      kept.push(r);
+    }
+    // Most elements first, the book order kept among equals; only over a whole result.
+    if (sortByElements && allLoaded) {
+      const order = new Map(kept.map((r, i) => [r, i]));
+      kept.sort((a, b) => (matchOf(b)?.elements ?? 0) - (matchOf(a)?.elements ?? 0) || order.get(a)! - order.get(b)!);
+    }
+    return { rows: kept, contradictions, total };
+  }, [nameForm, loadedRows, matchOf, hideContradictions, minElements, sortByElements, allLoaded]);
+  const shownRows = nameView ? nameView.rows : (loadedRows ?? []);
+
   const hasResults = results && results.results.length > 0;
   const exportCount = results ? Math.min(results.total_hits, EXPORT_MAX_RESULTS) : 0;
   const exportLabel = exporting
@@ -150,9 +204,62 @@ export function ResultsPanel({
         </div>
       )}
 
+      {/* A name search's own bar: what contradicts the name, and how much of it a row must have. */}
+      {viewMode === 'results' && !loading && results && results.results.length > 0 && nameView && (
+        <div className="px-6 py-1.5 flex items-center gap-4 flex-wrap flex-shrink-0 border-b border-app-border-light bg-white text-xs text-app-text-primary" data-testid="name-filters">
+          <label className="flex items-center gap-1.5 cursor-pointer">
+            <input
+              type="checkbox"
+              checked={hideContradictions}
+              onChange={(e) => setHideContradictions(e.target.checked)}
+              className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
+            />
+            {t('name.hideContradictions', { n: nameView.contradictions })}
+          </label>
+          {nameView.total > 1 && (
+            <label className="flex items-center gap-1.5">
+              {t('name.minElements')}
+              <select
+                value={minElements}
+                onChange={(e) => setMinElements(Number(e.target.value))}
+                className="h-6 px-1 rounded border border-app-border-medium bg-white"
+                aria-label={`${t('name.minElements')} ${t('name.elementsUnit')}`}
+              >
+                {Array.from({ length: nameView.total }, (_, i) => i + 1).map((n) => (
+                  <option key={n} value={n}>
+                    {n}
+                  </option>
+                ))}
+              </select>
+              {t('name.elementsUnit')}
+            </label>
+          )}
+          <label
+            className={`flex items-center gap-1.5 ${allLoaded ? 'cursor-pointer' : 'text-app-text-tertiary cursor-not-allowed'}`}
+            title={allLoaded ? undefined : t('name.sortNeedsAll')}
+          >
+            <input
+              type="checkbox"
+              checked={sortByElements && allLoaded}
+              disabled={!allLoaded}
+              onChange={(e) => setSortByElements(e.target.checked)}
+              className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer disabled:cursor-not-allowed"
+            />
+            {t('name.sortByElements')}
+          </label>
+          {results.was_capped && <span className="text-app-text-secondary" data-testid="name-capped-hint">{t('name.cappedHint')}</span>}
+        </div>
+      )}
+
+      {viewMode === 'results' && !loading && results && results.results.length > 0 && nameView && shownRows.length === 0 && (
+        <div className="py-6 text-center text-xs text-app-text-tertiary flex-shrink-0">{t('name.noneLeft')}</div>
+      )}
+
       {viewMode === 'results' && !loading && results && results.results.length > 0 && (
         <VirtualizedResultsList
-          results={results.results}
+          results={shownRows}
+          loadedCount={results.results.length}
+          nameMatchOf={nameForm ? matchOf : undefined}
           onResultClick={onResultClick}
           onOpenSecond={onOpenSecond}
           onLoadMore={onLoadMore}
@@ -216,13 +323,13 @@ export function ResultsPanel({
             {exportDropdownOpen && (
               <div className="absolute start-0 bottom-full mb-1 bg-white border border-app-border-medium rounded-lg shadow-lg z-20 min-w-[140px] overflow-hidden">
                 <button
-                  onClick={() => handleExport('csv')}
+                  onClick={() => handleExport('tsv')}
                   className="w-full px-3 py-2 text-start text-xs text-app-text-primary hover:bg-app-surface-variant flex items-center gap-2"
                 >
                   <svg className="w-3 h-3 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                   </svg>
-                  {t('panel.exportCsv')}
+                  {t('panel.exportTsv')}
                 </button>
                 <button
                   onClick={() => handleExport('xlsx')}

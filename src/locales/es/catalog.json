@@ -18,7 +18,8 @@
       "search": "Buscar:",
       "titleOrAuthor": "Título o autor",
       "selectedCount": "{{n}} seleccionados",
-      "clear": "Borrar filtros"
+      "clear": "Borrar filtros",
+      "clearSearch": "Borrar la búsqueda"
     }
   },
   "years": {
@@ -42,7 +43,7 @@
     "authorCount_other": "{{formatted}} autores",
     "export": {
       "button": "Exportar metadatos",
-      "csv": "Exportar como CSV",
+      "tsv": "Exportar como TSV",
       "excel": "Exportar como Excel"
     },
     "tabs": {
@@ -82,7 +83,6 @@
       "genre": "Género",
       "tokenCount": "Número de palabras",
       "authorId": "ID del autor",
-      "authorIdTooltipPerson": "Identificador único de la persona en el corpus de Kashshāf: un solo ID por persona, sean cuales sean los que le asignaron las fuentes",
       "authorIdTooltip": "Identificador único del autor en el corpus de Kashshāf",
       "death": "Muerte",
       "deathTooltip": "Una estimación, o el periodo en que el autor estuvo activo",
@@ -147,8 +147,7 @@
     },
     "actions": {
       "selectShowing": "Seleccionar los mostrados ({{n}})",
-      "clearAllSelected": "Quitar todos los seleccionados",
-      "clearAll": "Borrar todo"
+      "clearSelected": "Quitar los seleccionados"
     },
     "empty": {
       "noFilterMatches": "Ningún libro coincide con los filtros",
@@ -222,10 +221,10 @@
       "region": "Región"
     },
     "any": "alguna",
-    "all": "todas",
-    "matchTitle": "Alguna: textos con al menos una de las etiquetas elegidas. Todas: solo los textos que las tienen todas.",
+    "only": "solo",
+    "matchTitle": "Alguna: textos con al menos una de las etiquetas elegidas. Solo: los textos que las tienen todas.",
     "untagged": "Ninguna",
-    "clearAll": "Borrar todo",
+    "clearFilters": "Borrar filtros",
     "remove": "Quitar {{label}}",
     "expand": "Mostrar las etiquetas de {{label}}",
     "collapse": "Ocultar las etiquetas de {{label}}",

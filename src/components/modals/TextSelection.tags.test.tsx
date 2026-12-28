@@ -166,13 +166,13 @@ describe('a selection holding a text the corpus no longer has', () => {
 
   it('counts the texts that remain', async () => {
     render(<BooksProvider api={makeApi('tags')}><Shell initial={[1, 2, 999]} /></BooksProvider>);
-    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('2 Texts'));
+    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('(2)'));
   });
 
   it('is left as it is when none remain, so that it does not come to mean all texts', async () => {
     render(<BooksProvider api={makeApi('tags')}><Shell initial={[998, 999]} /></BooksProvider>);
-    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('2 Texts'));
+    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('(2)'));
     await new Promise((r) => setTimeout(r, 30));
-    expect(screen.getByTestId('text-selection-status')).toHaveTextContent('2 Texts');
+    expect(screen.getByTestId('text-selection-status')).toHaveTextContent('(2)');
   });
 });

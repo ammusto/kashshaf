@@ -14,7 +14,7 @@ import {
 } from './citation';
 
 /**
- * Corpus 5.0.0's citations: full author names for the bibliography, a fixed
+ * Corpus 5.0.0's citations: the short author names in every form, a fixed
  * vocabulary of warnings shown as sentences, and nothing from the corpus
  * reaching the page as markup.
  */
@@ -40,7 +40,8 @@ describe('parseCitation', () => {
   it('reads the 5.0.0 keys and does without them in an older row', () => {
     const now = parseCitation(json({ original_author: 'Arisṭū', original_author_full: 'Arisṭūṭālīs' }))!;
     expect(now.authors_full).toEqual(['ʿAmr b. Baḥr al-Jāḥiẓ']);
-    expect(originalAuthorOf(now)).toBe('Arisṭūṭālīs');
+    expect(originalAuthorOf(now)).toBe('Arisṭū');
+    expect(originalAuthorOf(parseCitation(json({ original_author_full: 'Arisṭūṭālīs' }))!)).toBe('Arisṭūṭālīs');
     const old = parseCitation(JSON.stringify({ title: 'x', authors: ['a'] }))!;
     expect(old.authors_full).toEqual([]);
     expect(originalAuthorOf(old)).toBeNull();
@@ -50,17 +51,17 @@ describe('parseCitation', () => {
 });
 
 describe('the formatted citation', () => {
-  it('names the authors in full where the corpus has the full form, as given where it has not', () => {
+  it('names the authors by the short form, and in full only where the corpus has no short one', () => {
     const c = parseCitation(json())!;
     // Chicago 18th ed.: no place of publication for an edition from 1900 on.
     expect(formatChicago(c)).toBe(
-      'ʿAmr b. Baḥr al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>. Edited by ʿAbd al-Salām Hārūn. 7th ed. 4 vols. Maktabat al-Khānjī, 1418/1998.'
+      'al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>. Edited by ʿAbd al-Salām Hārūn. 7th ed. 4 vols. Maktabat al-Khānjī, 1418/1998.'
     );
     // MLA 9th ed.: a period after the title, then one run of commas.
     expect(formatMLA(c)).toBe(
-      'ʿAmr b. Baḥr al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>. Edited by ʿAbd al-Salām Hārūn, 7th ed., Maktabat al-Khānjī, 1418/1998. 4 vols.'
+      'al-Jāḥiẓ. <em>Al-Bayān wa-l-tabyīn</em>. Edited by ʿAbd al-Salām Hārūn, 7th ed., Maktabat al-Khānjī, 1418/1998. 4 vols.'
     );
-    expect(formatChicago(parseCitation(json({ authors_full: undefined }))!)).toMatch(/^al-Jāḥiẓ\. /);
+    expect(formatChicago(parseCitation(json({ authors: [] }))!)).toMatch(/^ʿAmr b\. Baḥr al-Jāḥiẓ\. /);
   });
 
   it('writes the Chicago footnote with the short name, abbreviated roles, and the facts of publication in parentheses', () => {

@@ -112,7 +112,7 @@ async function boot() {
       </SearchFormProvider>
     </SearchTabsProvider>
   );
-  await waitFor(() => expect(status()).toHaveTextContent('All Texts'));
+  await waitFor(() => expect(status()).toHaveTextContent('(All)'));
   fireEvent.change(screen.getByPlaceholderText('ابحث'), { target: { value: 'نص' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await waitFor(() => expect(resultRows().length).toBe(2));
@@ -136,7 +136,7 @@ describe('Open Text', () => {
     await boot();
     // A selection to keep: this text (no selection → set, no modal).
     fireEvent.click(screen.getByRole('button', { name: 'Search in Text' }));
-    expect(status()).toHaveTextContent('1 Texts');
+    expect(status()).toHaveTextContent('(1)');
     // The contents pane does not open with the result.
     expect(screen.queryByTestId('toc-pane')).not.toBeInTheDocument();
     expect(readerFlex()).toBe('0.6');
@@ -161,7 +161,7 @@ describe('Open Text', () => {
     expect(screen.queryByRole('button', { name: 'Open Text' })).not.toBeInTheDocument();
     expect(api.combinedSearch).toHaveBeenCalledTimes(1);
     // The selection is as it was; the text's tab has no results of its own.
-    expect(status()).toHaveTextContent('1 Texts');
+    expect(status()).toHaveTextContent('(1)');
     expect(resultRows().length).toBe(0);
 
     // Back on the search tab: its results, its own pane height, and nothing fetched again.
@@ -198,12 +198,12 @@ describe('Open Text', () => {
 describe('Search in Text', () => {
   it('with no selection sets this text and asks nothing; with one, each answer does what it says and the count follows', async () => {
     await boot();
-    expect(status()).toHaveTextContent('All Texts');
+    expect(status()).toHaveTextContent('(All)');
 
     // No selection: set, no modal.
     fireEvent.click(screen.getByRole('button', { name: 'Search in Text' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(status()).toHaveTextContent('1 Texts');
+    expect(status()).toHaveTextContent('(1)');
 
     // Another text in the reader, with a selection: the question.
     await openText('كتاب ثمانية');
@@ -214,25 +214,25 @@ describe('Search in Text', () => {
     // Add to Selection: two texts.
     fireEvent.click(screen.getByRole('button', { name: 'Add to Selection' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(status()).toHaveTextContent('2 Texts');
+    expect(status()).toHaveTextContent('(2)');
     expect(screen.getByText('Added to your selection. Searching 2 texts.')).toBeInTheDocument();
 
     // Adding it again: not duplicated, and said so.
     fireEvent.click(screen.getByRole('button', { name: 'Search in Text' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add to Selection' }));
-    expect(status()).toHaveTextContent('2 Texts');
+    expect(status()).toHaveTextContent('(2)');
     expect(screen.getByText('This text is already in your selection. Searching 2 texts.')).toBeInTheDocument();
 
     // Cancel: nothing changes.
     fireEvent.click(screen.getByRole('button', { name: 'Search in Text' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
-    expect(status()).toHaveTextContent('2 Texts');
+    expect(status()).toHaveTextContent('(2)');
 
     // Clear Selection: this text alone.
     fireEvent.click(screen.getByRole('button', { name: 'Search in Text' }));
     fireEvent.click(screen.getByRole('button', { name: 'Clear Selection' }));
-    expect(status()).toHaveTextContent('1 Texts');
+    expect(status()).toHaveTextContent('(1)');
     expect(screen.getByText('Selection cleared. Searching this text only.')).toBeInTheDocument();
 
     // No search was run by any of it.

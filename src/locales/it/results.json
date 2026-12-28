@@ -9,7 +9,7 @@
     "export": "Esporta ({{n}})",
     "exporting": "Esportazione…",
     "exportingProgress": "Esportazione {{done}} / {{total}}…",
-    "exportCsv": "Esporta in CSV",
+    "exportTsv": "Esporta in TSV",
     "exportExcel": "Esporta in Excel",
     "variantsSummary_one": "{{n}} variante · {{ms}} ms",
     "variantsSummary_many": "{{n}} varianti · {{ms}} ms",
@@ -64,5 +64,20 @@
   },
   "rateLimit": {
     "waiting": "In attesa del server…"
+  },
+  "name": {
+    "elementsTitle": "{{n}} dei {{total}} elementi del nome sono qui",
+    "contradiction": "Contraddizione",
+    "nasab": "Il nasab prosegue diversamente: {{text}}",
+    "kunya": "Altra kunya: {{text}}",
+    "ism": "Altro nome dopo la kunya: {{text}}",
+    "hideContradictions": "Nascondi contraddizioni ({{n}})",
+    "minElements": "Almeno",
+    "elementsUnit": "elementi",
+    "sortByElements": "Ordina per elementi",
+    "sortNeedsAll": "Disponibile quando tutti i risultati sono caricati",
+    "cappedHint": "Questo nome è comune. Restringi i testi o aggiungi un anno di morte.",
+    "noneLeft": "Nessun risultato caricato supera questi filtri.",
+    "descent": "Il nome fa parte del nasab di un'altra persona: {{text}}"
   }
 }

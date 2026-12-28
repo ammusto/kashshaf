@@ -60,7 +60,8 @@ export async function collectExportRows(fetchPage: PageFetcher, opts: CollectOpt
 export function pageFetcherFor(api: SearchAPI, ctx: SearchContext, filters: SearchFilters): PageFetcher | null {
   if (ctx.type === 'name' && ctx.namePatterns) {
     const forms: NameSearchForm[] = ctx.namePatterns.map((patterns) => ({ patterns, expand: true }));
-    return (limit, offset) => api.nameSearch(forms, filters, limit, offset);
+    const nameFilters = ctx.nameFilters ?? filters;
+    return (limit, offset) => api.nameSearch(forms, nameFilters, limit, offset);
   }
   if (ctx.type === 'proximity' && ctx.proximityQuery) {
     const q = ctx.proximityQuery;

@@ -207,7 +207,7 @@
         "filter": "Filtrar por autor, fecha de muerte, título y etiquetas: materia, forma, afiliación y región (por género en un corpus sin etiquetas)",
         "sort": "Ordenar por cualquier columna",
         "cite": "Copiar una cita en estilo Chicago o MLA",
-        "export": "Exportar los metadatos filtrados o completos a CSV o Excel",
+        "export": "Exportar los metadatos filtrados o completos a TSV o Excel",
         "counts": "Ver el número de palabras y de páginas de cada texto"
       }
     },
@@ -233,7 +233,7 @@
       "intro": "Los resultados de búsqueda se pueden exportar para analizarlos con otras herramientas:",
       "items": {
         "button": "El botón de exportar está en el encabezado del panel de resultados",
-        "limits": "Hasta 2000 filas, en CSV o Excel, con los metadatos, el volumen y la página, y el texto coincidente"
+        "limits": "Hasta 2000 filas, en TSV o Excel, con los metadatos, el volumen y la página, y el texto coincidente"
       }
     },
     "sideBySide": {
@@ -294,7 +294,9 @@
       "mcp": "MCP"
     },
     "title": "Ayuda y documentación",
-    "close": "Cerrar la ayuda"
+    "close": "Cerrar la ayuda",
+    "scrollTabsBack": "Ir a las pestañas anteriores",
+    "scrollTabsOn": "Ir a más pestañas"
   },
   "mcp": {
     "os": {

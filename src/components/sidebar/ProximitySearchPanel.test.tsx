@@ -40,7 +40,9 @@ describe('ProximitySearchPanel', () => {
     expect(rows('page')).toHaveLength(0);
     expect(screen.queryByText(/^Term \d/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Search' })).toBeDisabled();
-    expect(screen.getByText('Reset Search')).toBeInTheDocument();
+    expect(screen.getByText('Terms')).toBeInTheDocument();
+    // The form is as it starts: nothing to clear.
+    expect(screen.queryByRole('button', { name: 'Clear Form' })).toBeNull();
   });
 
   it('emits the two-term query as a chain', () => {
@@ -130,5 +132,33 @@ describe('ProximitySearchPanel', () => {
     search();
     expect(onSearch).not.toHaveBeenCalled();
     expect(showToast).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('Clear Form on the proximity form', () => {
+  const clear = () => screen.queryByRole('button', { name: 'Clear Form' });
+
+  it('appears once a word is typed, and puts the form back', () => {
+    renderPanel();
+    typeInto('proximity', 0, 'قال');
+    expect(clear()).not.toBeNull();
+    fireEvent.click(clear()!);
+    expect(rows('proximity')[0].querySelector('input[type="text"]')).toHaveValue('');
+    expect(clear()).toBeNull();
+  });
+
+  it('appears when the distance is no longer 10, and goes when it is 10 again', () => {
+    renderPanel();
+    const distance = screen.getByLabelText(/^Distance/);
+    fireEvent.change(distance, { target: { value: '5' } });
+    expect(clear()).not.toBeNull();
+    fireEvent.change(distance, { target: { value: '10' } });
+    expect(clear()).toBeNull();
+  });
+
+  it('appears when a term is added', () => {
+    renderPanel();
+    fireEvent.click(screen.getByRole('button', { name: /Add Proximity Term/ }));
+    expect(clear()).not.toBeNull();
   });
 });

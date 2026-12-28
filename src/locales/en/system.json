@@ -80,6 +80,47 @@
   },
   "settings": {
     "title": "Settings",
+    "tabs": {
+      "general": "General",
+      "display": "Display"
+    },
+    "display": {
+      "areas": {
+        "ui": "Interface font size",
+        "reader": "Reader font size",
+        "results": "Results font size",
+        "toc": "Table of contents font size",
+        "browser": "Text browser font size"
+      },
+      "sizes": {
+        "smaller": "Smaller",
+        "normal": "Default",
+        "larger": "Larger",
+        "muchLarger": "Much larger"
+      },
+      "apply": "Apply",
+      "unapplied": {
+        "title": "Apply unsaved settings?",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "arabicFont": "Arabic font",
+      "arabicFontScope": "Reader and table of contents",
+      "lineHeight": "Reader line height",
+      "lineHeights": {
+        "compact": "Compact",
+        "normal": "Default",
+        "relaxed": "Relaxed",
+        "loose": "Loose"
+      },
+      "editorMarks": {
+        "label": "Editors' marks in the reader",
+        "description": "Footnote markers, folio references and rule lines that the printed editions put into the text.",
+        "small": "Small",
+        "hidden": "Hidden",
+        "source": "As in the source"
+      }
+    },
     "autoCollapseSidebar": {
       "label": "Auto-collapse search sidebar on search",
       "description": "A search folds the sidebar so the results and the reader take the width; Ctrl+B brings it back."

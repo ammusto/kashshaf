@@ -3,24 +3,20 @@ import { InfoTooltip } from '../ui/InfoTooltip';
 
 interface KunyaGroupProps {
   kunyas: string[];
-  allowRareKunyaNisba: boolean;
-  allowKunyaNasab: boolean;
+  laqab: string;
   onKunyaChange: (index: number, value: string) => void;
   onAddKunya: () => void;
   onRemoveKunya: (index: number) => void;
-  onAllowRareKunyaNisbaChange: (value: boolean) => void;
-  onAllowKunyaNasabChange: (value: boolean) => void;
+  onLaqabChange: (value: string) => void;
 }
 
 export function KunyaGroup({
   kunyas,
-  allowRareKunyaNisba,
-  allowKunyaNasab,
+  laqab,
   onKunyaChange,
   onAddKunya,
   onRemoveKunya,
-  onAllowRareKunyaNisbaChange,
-  onAllowKunyaNasabChange,
+  onLaqabChange,
 }: KunyaGroupProps) {
   const { t } = useTranslation('search');
   return (
@@ -60,32 +56,24 @@ export function KunyaGroup({
           className="px-2.5 py-1 text-xs font-medium rounded bg-app-surface-variant
                    hover:bg-app-accent-light text-app-text-secondary transition-colors"
         >
-          {t('names.addLaqab')}
+          {t('names.addKunya')}
         </button>
       )}
 
-      <div className="space-y-1.5 pt-1">
-        <label className="flex items-center gap-1.5 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={allowRareKunyaNisba}
-            onChange={(e) => onAllowRareKunyaNisbaChange(e.target.checked)}
-            className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
-          />
-          <span className="text-xs text-app-text-primary">{t('names.includeKunyaNisba')}</span>
-          <InfoTooltip content={t('names.includeKunyaNisbaHelp')} />
-        </label>
-
-        <label className="flex items-center gap-1.5 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={allowKunyaNasab}
-            onChange={(e) => onAllowKunyaNasabChange(e.target.checked)}
-            className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
-          />
-          <span className="text-xs text-app-text-primary">{t('names.includeKunyaNasab')}</span>
-          <InfoTooltip content={t('names.includeKunyaNasabHelp')} />
-        </label>
+      {/* The laqab: one, searched before the kunya and after it. */}
+      <div className="flex gap-1.5 items-center">
+        <input
+          type="text"
+          dir="rtl"
+          value={laqab}
+          onChange={(e) => onLaqabChange(e.target.value)}
+          placeholder={t('names.laqabPlaceholder')}
+          aria-label={t('names.laqabPlaceholder')}
+          className="flex-1 min-w-0 h-10 px-3 rounded-md border border-app-border-medium
+                   focus:outline-none focus:border-app-accent focus:ring-2 focus:ring-app-accent-light
+                   text-right font-arabic bg-white text-lg"
+        />
+        <InfoTooltip content={t('names.laqabHelp')} />
       </div>
     </div>
   );
@@ -93,24 +81,12 @@ export function KunyaGroup({
 
 interface NasabGroupProps {
   nasab: string;
-  allowOneNasab: boolean;
-  allowOneNasabNisba: boolean;
-  allowTwoNasab: boolean;
   onNasabChange: (value: string) => void;
-  onAllowOneNasabChange: (value: boolean) => void;
-  onAllowOneNasabNisbaChange: (value: boolean) => void;
-  onAllowTwoNasabChange: (value: boolean) => void;
 }
 
 export function NasabGroup({
   nasab,
-  allowOneNasab,
-  allowOneNasabNisba,
-  allowTwoNasab,
   onNasabChange,
-  onAllowOneNasabChange,
-  onAllowOneNasabNisbaChange,
-  onAllowTwoNasabChange,
 }: NasabGroupProps) {
   const { t } = useTranslation('search');
   return (
@@ -129,40 +105,6 @@ export function NasabGroup({
         <InfoTooltip content={t('names.nasabHelp')} />
       </div>
 
-      <div className="space-y-1.5 pt-1">
-        <label className="flex items-center gap-1.5 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={allowOneNasab}
-            onChange={(e) => onAllowOneNasabChange(e.target.checked)}
-            className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
-          />
-          <span className="text-xs text-app-text-primary">{t('names.includeOneNasab')}</span>
-          <InfoTooltip content={t('names.includeOneNasabHelp')} />
-        </label>
-
-        <label className="flex items-center gap-1.5 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={allowOneNasabNisba}
-            onChange={(e) => onAllowOneNasabNisbaChange(e.target.checked)}
-            className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
-          />
-          <span className="text-xs text-app-text-primary">{t('names.includeOneNasabNisba')}</span>
-          <InfoTooltip content={t('names.includeOneNasabNisbaHelp')} />
-        </label>
-
-        <label className="flex items-center gap-1.5 cursor-pointer">
-          <input
-            type="checkbox"
-            checked={allowTwoNasab}
-            onChange={(e) => onAllowTwoNasabChange(e.target.checked)}
-            className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
-          />
-          <span className="text-xs text-app-text-primary">{t('names.includeTwoNasab')}</span>
-          <InfoTooltip content={t('names.includeTwoNasabHelp')} />
-        </label>
-      </div>
     </div>
   );
 }
@@ -269,5 +211,21 @@ export function NisbaGroup({
         </div>
       )}
     </div>
+  );
+}
+
+/** One of the form's looser forms, off unless ticked: with the others under Advanced options. */
+export function NameOption({ checked, onChange, label, help }: { checked: boolean; onChange: (value: boolean) => void; label: string; help: string }) {
+  return (
+    <label className="flex items-center gap-1.5 cursor-pointer">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        className="w-3.5 h-3.5 rounded accent-app-accent cursor-pointer"
+      />
+      <span className="text-xs text-app-text-primary">{label}</span>
+      <InfoTooltip content={help} />
+    </label>
   );
 }

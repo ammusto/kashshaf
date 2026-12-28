@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TagDimension } from '@kashshaf/shared';
+import { InfoTooltip } from '../ui/Tooltip';
 import {
   ALL_OF_DIMENSIONS,
   TAG_DIMENSIONS,
@@ -24,6 +25,13 @@ interface TagPanelProps {
   counts: Map<number, number>;
   /** The four columns are shown; the chips of the active selection always are. */
   open: boolean;
+  /**
+   * What Clear Filters does where the window has filters besides the tags
+   * (a period, a search, collections); the tags alone where not given.
+   */
+  onClearFilters?: () => void;
+  /** A filter besides the tags is set, so Clear Filters is offered with no tag chosen. */
+  otherFiltersActive?: boolean;
 }
 
 /**
@@ -31,7 +39,7 @@ interface TagPanelProps {
  * dimension, each tag a checkbox with the number of books it would give.
  * Everything shown comes from the corpus's own vocabulary.
  */
-export function TagPanel({ index, filter, onChange, counts, open }: TagPanelProps) {
+export function TagPanel({ index, filter, onChange, counts, open, onClearFilters, otherFiltersActive = false }: TagPanelProps) {
   const { t, i18n } = useTranslation('catalog');
   const language = i18n.resolvedLanguage;
   const [expanded, setExpanded] = useState<Set<number>>(() => new Set());
@@ -63,7 +71,8 @@ export function TagPanel({ index, filter, onChange, counts, open }: TagPanelProp
   }, [chips.length]);
 
   if (!index.present) return null;
-  if (!open && chips.length === 0) return null;
+  const showFoot = chips.length > 0 || otherFiltersActive;
+  if (!open && !showFoot) return null;
 
   return (
     <div className="px-8 py-3 border-b border-app-border-light flex-shrink-0" data-testid="tag-panel">
@@ -84,7 +93,7 @@ export function TagPanel({ index, filter, onChange, counts, open }: TagPanelProp
           ))}
         </div>
       )}
-      {chips.length > 0 && (
+      {showFoot && (
         <div ref={chipsRef} className={`flex flex-wrap items-center gap-1.5 ${open ? 'mt-3' : ''}`} data-testid="tag-chips">
           {chips.map(({ dim, id }) => (
             <span
@@ -105,10 +114,10 @@ export function TagPanel({ index, filter, onChange, counts, open }: TagPanelProp
           ))}
           <button
             type="button"
-            onClick={() => onChange({ ...emptyTagFilter(), allOf: filter.allOf })}
+            onClick={onClearFilters ?? (() => onChange({ ...emptyTagFilter(), allOf: filter.allOf }))}
             className="px-2 py-0.5 text-xs font-medium rounded bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
           >
-            {t('tags.clearAll')}
+            {t('tags.clearFilters')}
           </button>
         </div>
       )}
@@ -199,7 +208,7 @@ function TagColumn({
         </span>
         <div className="flex-1" />
         {canRequireAll && (
-          <div className="flex rounded border border-app-border-medium overflow-hidden" role="group" aria-label={t('tags.matchTitle')} title={t('tags.matchTitle')}>
+          <div className="flex rounded border border-app-border-medium overflow-hidden" role="group" aria-label={t('tags.matchTitle')}>
             {[false, true].map((value) => (
               <button
                 key={String(value)}
@@ -210,13 +219,14 @@ function TagColumn({
                   all === value ? 'bg-app-surface-variant text-app-text-primary' : 'bg-white text-app-text-secondary hover:bg-app-row-hover'
                 }`}
               >
-                {t(value ? 'tags.all' : 'tags.any')}
+                {t(value ? 'tags.only' : 'tags.any')}
               </button>
             ))}
           </div>
         )}
+        {canRequireAll && <InfoTooltip content={t('tags.matchTitle')} />}
       </div>
-      <div className="max-h-48 overflow-y-auto pe-1">
+      <div className="max-h-48 overflow-y-auto pe-3">
         {nodes.map((node) => {
           if (node.children.length === 0) return row(node.tag.id, false);
           const forced = node.children.some((c) => selected.has(c.tag.id));

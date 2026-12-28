@@ -5,6 +5,7 @@ import { readingsToSend } from '../../types/search';
 import { PROXIMITY_MAX_PAGE_TERMS, PROXIMITY_MAX_TERMS } from '../../types/search';
 import { ProximityInputRow, type ProximityInput } from './ProximityInputRow';
 import { AddRowButton } from './AddRowButton';
+import { FormHeader } from './FormHeader';
 import { useSearchForm } from '../../contexts/SearchFormContext';
 import { clampDistance } from '../../utils/proximityQuery';
 import { validateWildcard } from '../../utils/wildcardValidation';
@@ -69,6 +70,15 @@ export function ProximitySearchPanel({ onSearch, onClearForm, loading, showToast
   };
   const removePageTerm = (i: number) => setProximityPageTerms(proximityPageTerms.filter((_, k) => k !== i));
 
+  // Anything but the form as it starts: two empty surface terms within 10, in either order, no page terms.
+  const changed =
+    proximityTerms.length !== 2 ||
+    proximityTerms.some((term) => term.term !== '' || term.field !== 'surface' || term.readings !== undefined) ||
+    proximityDistances.length !== 1 ||
+    proximityDistances[0] !== 10 ||
+    proximityOrdered ||
+    proximityPageTerms.length > 0;
+
   const hasValidQuery = proximityTerms.every((term) => term.term.trim());
 
   const handleSearch = () => {
@@ -98,17 +108,7 @@ export function ProximitySearchPanel({ onSearch, onClearForm, loading, showToast
 
   return (
     <div className="space-y-3 flex-1 flex flex-col min-h-0 overflow-hidden" onKeyDown={handleKeyDown}>
-      <div className="flex items-center justify-between flex-shrink-0">
-        <label className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">
-          {t('form.heading')}
-        </label>
-        <button
-          onClick={handleClear}
-          className="text-xs text-app-text-tertiary hover:text-red-500 transition-colors"
-        >
-          {t('form.reset')}
-        </button>
-      </div>
+      <FormHeader heading={t('form.heading')} changed={changed} onClear={handleClear} />
 
       <div className="flex-1 overflow-y-auto space-y-3 min-h-0" data-testid="proximity-form">
         {proximityTerms.map((input, i) => (

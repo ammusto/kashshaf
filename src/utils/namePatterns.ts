@@ -5,12 +5,15 @@
 export interface NameFormData {
   id: string;
   kunyas: string[];           // Max 2
+  /** One laqab (الحافظ، الحاكم): searched before the kunya and after it. */
+  laqab: string;
   nasab: string;              // e.g., "معمر بن أحمد بن زياد"
   nisbas: string[];           // Unlimited
   shuhra: string;             // Optional
+  /** The person's death year (AH), as typed: texts written well before it are not searched. */
+  deathAh: string;
   allowRareKunyaNisba: boolean;    // "Include kunya + nisba"
   allowKunyaNasab: boolean;        // "Include kunya + 1st nasab"
-  allowOneNasab: boolean;          // "Include 1-part nasab"
   allowOneNasabNisba: boolean;     // "Include 1-part nasab + nisba"
   allowTwoNasab: boolean;          // "Include 2-part nasab"
 }
@@ -19,15 +22,55 @@ export function createEmptyNameForm(id: string): NameFormData {
   return {
     id,
     kunyas: [''],
+    laqab: '',
     nasab: '',
     nisbas: [''],
     shuhra: '',
+    deathAh: '',
     allowRareKunyaNisba: false,
     allowKunyaNasab: false,
-    allowOneNasab: false,
     allowOneNasabNisba: false,
     allowTwoNasab: false,
   };
+}
+
+/**
+ * A form as saved before a field was added (a search from history) has the
+ * new fields filled in empty.
+ */
+export function completeNameForm(form: Partial<NameFormData> & { id: string }): NameFormData {
+  return { ...createEmptyNameForm(form.id), ...form };
+}
+
+/**
+ * How long before a person's death a text can have been written and still
+ * mention them: an author who died more than this many years earlier is
+ * left out of the search. Generous on purpose (a long life, an uncertain
+ * date).
+ */
+export const NAME_DEATH_WINDOW = 100;
+
+/** The death year typed into the form, when it is one. */
+export function nameDeathYear(form: NameFormData): number | null {
+  const year = Number.parseInt((form.deathAh ?? '').trim(), 10);
+  return Number.isFinite(year) && year > 0 ? year : null;
+}
+
+/**
+ * The texts a name search runs over, given the person's death year: those
+ * of `bookIds` (all of `books` when null) whose author did not die more
+ * than `NAME_DEATH_WINDOW` years before. A text with no death year stays.
+ */
+export function booksAfterCutoff(
+  deathAh: number,
+  books: ReadonlyArray<{ id: number; death_ah?: number | null }>,
+  bookIds: readonly number[] | null
+): number[] {
+  const earliest = deathAh - NAME_DEATH_WINDOW;
+  const within = bookIds ? new Set(bookIds) : null;
+  return books
+    .filter((b) => (within === null || within.has(b.id)) && (b.death_ah == null || b.death_ah >= earliest))
+    .map((b) => b.id);
 }
 
 const PROCLITICS = ['و', 'ف', 'ب', 'ل', 'ك'];
@@ -225,9 +268,19 @@ export function generatePatterns(form: NameFormData): string[] {
     }
   }
 
-  // allowOneNasab: Just the first name alone
-  if (form.allowOneNasab && limitedNasabParts.length >= 1) {
-    addPattern(limitedNasabParts[0]);
+  // The laqab, in its two places: before the kunya and after it. The long
+  // forms need no pattern of their own (the nasab finds them); there the
+  // laqab is looked for beside the match and counted. With no kunya, the
+  // ism and the laqab.
+  const laqab = normalizeArabic(form.laqab ?? '');
+  if (laqab) {
+    for (const kunyaVariant of allKunyaVariants) {
+      addPattern(`${laqab} ${kunyaVariant}`);
+      addPattern(`${kunyaVariant} ${laqab}`);
+    }
+    if (allKunyaVariants.length === 0 && limitedNasabParts.length >= 1) {
+      addPattern(`${limitedNasabParts[0]} ${laqab}`);
+    }
   }
 
   // allowOneNasabNisba: First name + nisba
@@ -339,6 +392,7 @@ export function isFormValid(form: NameFormData): boolean {
 
   // Count filled fields
   const filledCount =
+    ((form.laqab ?? '').trim() ? 1 : 0) +
     (validKunyas.length > 0 ? 1 : 0) +
     (nasabParts.length > 0 ? 1 : 0) +
     (validNisbas.length > 0 ? 1 : 0);
@@ -347,7 +401,6 @@ export function isFormValid(form: NameFormData): boolean {
   if (filledCount >= 2) return true;
 
   // 1 field filled + relevant checkbox enabled
-  if (nasabParts.length >= 1 && form.allowOneNasab) return true;
   if (nasabParts.length >= 1 && validNisbas.length > 0 && form.allowOneNasabNisba) return true;
   if (nasabParts.length >= 2 && form.allowTwoNasab) return true;
 

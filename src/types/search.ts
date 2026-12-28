@@ -1,4 +1,5 @@
-import type { SearchResults } from './index';
+import type { SearchFilters, SearchResults } from './index';
+import type { NameFormData } from '../utils/namePatterns';
 import type { PassageQuery, PassageTab } from './passage';
 
 // Search context stored per tab for load-more and export
@@ -7,6 +8,10 @@ export interface SearchContext {
   combinedQuery?: CombinedSearchQuery;
   proximityQuery?: ProximitySearchQuery;
   namePatterns?: string[][];
+  /** The name forms the patterns came from: what a result is read against. */
+  nameForms?: NameFormData[];
+  /** The texts a name search with a death year was limited to: its own filters, for every later page of it. */
+  nameFilters?: SearchFilters;
   displayPatterns?: string[][];
   wildcardQuery?: string;
   /** A variants search, with the texts it was limited to (none for all). */

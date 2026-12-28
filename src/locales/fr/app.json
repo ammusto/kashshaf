@@ -31,8 +31,7 @@
     "searching": "Recherche dans :",
     "textsCount": "{{total}} textes",
     "allTexts": "Tous les textes",
-    "saveAsCollection": "Enregistrer comme collection",
-    "clearSelection": "Effacer",
+    "clearSelection": "Effacer les textes",
     "clearSelectionTitle": "Rechercher à nouveau dans tous les textes",
     "onlineMode": "Mode en ligne",
     "onlineModeTitle": "Mode en ligne actif. Cliquez pour télécharger le corpus et travailler hors ligne.",
@@ -50,7 +49,9 @@
       "deleteLocalData": "Supprimer les données locales",
       "about": "À propos",
       "quit": "Quitter"
-    }
+    },
+    "selectTextsSearching": "Sélectionner des textes ({{n}})",
+    "searchingAll": "Tous"
   },
   "sidebar": {
     "open": "Ouvrir le panneau latéral (Ctrl+B)",
@@ -87,14 +88,8 @@
     "bookHttp": "Livre {{id}} : HTTP {{status}}"
   },
   "pagination": {
-    "notPrintPages": "La pagination n'est pas celle d'une édition imprimée",
-    "notice": "La pagination n'est pas celle d'une édition imprimée.",
-    "noticeWithReason": "La pagination n'est pas celle d'une édition imprimée : {{reason}}.",
-    "reasons": {
-      "notPrintMatched": "la source indique que sa numérotation ne suit pas l'imprimé",
-      "machineCut": "Kashshāf a découpé le texte en pages",
-      "autoNumbered": "la source a numéroté les pages automatiquement"
-    },
+    "notPrintPages": "La pagination ne correspond pas à l'édition imprimée",
+    "notice": "La pagination ne correspond pas à l'édition imprimée.",
     "basis": {
       "printMatched": "Suit l'édition imprimée",
       "notPrintMatched": "Ne suit pas l'édition imprimée",

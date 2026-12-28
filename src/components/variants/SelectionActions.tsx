@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import type { PassageSource } from '../../types/passage';
-import { selectionIn } from '../../utils/readerSelection';
+import { selectionIn, selectWholeWords } from '../../utils/readerSelection';
 
 /** Ctrl+Shift+F, or Cmd+Shift+F on a Mac. */
 export function isFindVariantsShortcut(e: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'shiftKey' | 'altKey'>): boolean {
@@ -117,7 +117,8 @@ export function SelectionActions({ rootRef, passageOf, onFind }: SelectionAction
   }, [rootRef, place, find, current]);
 
   const copy = async () => {
-    const text = window.getSelection()?.toString() ?? '';
+    // Whole words, as the reader marks them, though the drag ended inside one.
+    const text = selectWholeWords(rootRef.current) ?? window.getSelection()?.toString() ?? '';
     setMenu(null);
     try {
       await navigator.clipboard.writeText(text);

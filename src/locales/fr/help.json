@@ -207,7 +207,7 @@
         "filter": "Filtrer par auteur, date de décès, titre et étiquettes : sujet, forme, appartenance et région (par genre dans un corpus sans étiquettes)",
         "sort": "Trier selon n'importe quelle colonne",
         "cite": "Copier une citation au format Chicago ou MLA",
-        "export": "Exporter les métadonnées, filtrées ou complètes, en CSV ou en Excel",
+        "export": "Exporter les métadonnées, filtrées ou complètes, en TSV ou en Excel",
         "counts": "Voir le nombre de mots et de pages de chaque texte"
       }
     },
@@ -233,7 +233,7 @@
       "intro": "Exportez vos résultats de recherche pour les analyser ailleurs :",
       "items": {
         "button": "Cliquez sur le bouton d'exportation, dans l'en-tête du panneau des résultats",
-        "limits": "Jusqu'à 2 000 lignes, en CSV ou en Excel, avec les métadonnées, le volume et la page, et le texte trouvé"
+        "limits": "Jusqu'à 2 000 lignes, en TSV ou en Excel, avec les métadonnées, le volume et la page, et le texte trouvé"
       }
     },
     "sideBySide": {
@@ -294,7 +294,9 @@
       "mcp": "MCP"
     },
     "title": "Aide et documentation",
-    "close": "Fermer l'aide"
+    "close": "Fermer l'aide",
+    "scrollTabsBack": "Faire défiler vers les onglets précédents",
+    "scrollTabsOn": "Faire défiler vers les onglets suivants"
   },
   "mcp": {
     "os": {

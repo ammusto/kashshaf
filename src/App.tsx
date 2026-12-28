@@ -8,6 +8,7 @@ import { useUiSettings } from './utils/uiSettings';
 import type { Collection } from './types/collections';
 import { useSearchTabsContext } from './contexts/SearchTabsContext';
 import { useOperatingMode, saveOnlineModePreference } from './contexts/OperatingModeContext';
+import { completeNameForm } from './utils/namePatterns';
 import { BooksProvider } from './contexts/BooksContext';
 import { SelectionPruner } from './components/SelectionPruner';
 import { useSearch } from './hooks/useSearch';
@@ -21,7 +22,7 @@ import { useSidebarForSearch } from './hooks/useSidebarForSearch';
 import { useSearchForm } from './contexts/SearchFormContext';
 import { Sidebar } from './components/Sidebar';
 import { HelpPanel } from './components/panels';
-import type { HelpTab } from './components/panels/HelpPanel';
+import type { HelpPlace, HelpTab } from './components/panels/HelpPanel';
 import { TabPanes, variantsContextOf } from './components/TabPanes';
 import { SecondPane } from './components/SecondPane';
 import type { ContinuousReaderHandle } from './components/reader/ContinuousReader';
@@ -116,8 +117,19 @@ function App() {
   const [recentVariantsOpen, setRecentVariantsOpen] = useState(false);
   const [savedSearchesModalOpen, setSavedSearchesModalOpen] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
-  /** The page Help opens at; its first unless something points into it. */
-  const [helpTab, setHelpTab] = useState<HelpTab>('overview');
+  /**
+   * Where Help was left: its page and how far down it. Help opens there
+   * again, so a search run from it (which closes it) loses the reader's
+   * place in nothing. A link into Help (the variants form's) moves it.
+   */
+  const helpPlace = useRef<HelpPlace>({ tab: 'overview', scrollTop: 0 });
+  /** Remounts Help when something points it at a page while it is open. */
+  const [helpOpenCount, setHelpOpenCount] = useState(0);
+  const openHelpAt = useCallback((tab: HelpTab) => {
+    helpPlace.current = { tab, scrollTop: 0 };
+    setHelpOpenCount((n) => n + 1);
+    setHelpOpen(true);
+  }, []);
   const [bugOpen, setBugOpen] = useState(false);
   const { settings: uiSettings, set: setUiSetting } = useUiSettings();
   /** Variants is experimental: without that setting there is no way to it. */
@@ -125,6 +137,8 @@ function App() {
   const appSearchMode = chosenSearchMode === 'variants' && !showVariants ? 'terms' : chosenSearchMode;
   /** A search folds the sidebar, if that is the preference. */
   const foldForSearch = useCallback(() => {
+    // A search is shown in the results and the reader, which Help stands in place of.
+    setHelpOpen(false);
     if (uiSettings.autoCollapseSidebar) sidebar.collapseForSearch();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [uiSettings.autoCollapseSidebar]);
@@ -193,6 +207,7 @@ function App() {
         orInputs: [],
       };
       setAppSearchMode('terms');
+      setHelpOpen(false);
       handleSearch(combined);
     },
     [handleSearch]
@@ -450,7 +465,8 @@ function App() {
         setSelectedBookIds(new Set());
       }
 
-      // Execute the appropriate search based on type
+      // Execute the appropriate search based on type. Help gives way to its results.
+      if (search.search_type !== 'variants') setHelpOpen(false);
       if (search.search_type === 'boolean' && queryData.type === 'boolean') {
         const combined: CombinedSearchQuery = {
           andInputs: queryData.andInputs || [],
@@ -467,7 +483,8 @@ function App() {
         }
       } else if (search.search_type === 'name' && queryData.type === 'name') {
         if (queryData.forms && Array.isArray(queryData.forms)) {
-          setNameFormData(queryData.forms);
+          // A form saved before a field was added gets it empty.
+          setNameFormData(queryData.forms.map(completeNameForm));
           setAppSearchMode('names');
           // Wait a tick for state to update, then search
           setTimeout(() => {
@@ -863,10 +880,7 @@ function App() {
           onSearchHistory={() => setSearchHistoryModalOpen(true)}
           onSavedSearches={() => setSavedSearchesModalOpen(true)}
           onCollections={handleOpenCollectionsModal}
-          onHelp={() => {
-            setHelpTab('overview');
-            setHelpOpen(!helpOpen);
-          }}
+          onHelp={() => setHelpOpen(!helpOpen)}
           helpActive={helpOpen}
           onAbout={() => setAboutOpen(true)}
           uiSettings={uiSettings}
@@ -885,7 +899,6 @@ function App() {
             setTextSelectionModalOpen(true);
           }}
           selectedTextsCount={selectedBookIds.size}
-          onSaveCollection={selectedBookIds.size > 0 ? handleOpenSaveCollectionModal : undefined}
           onClearSelection={() => setSelectedBookIds(new Set())}
           onSearch={(q) => {
             foldForSearch();
@@ -910,10 +923,7 @@ function App() {
           api={api}
           onVariantsSearch={handleVariantsSearch}
           onVariantsRecent={() => setRecentVariantsOpen(true)}
-          onVariantsHelp={() => {
-            setHelpTab('variant-search');
-            setHelpOpen(true);
-          }}
+          onVariantsHelp={() => openHelpAt('variant-search')}
         />
 
         {/* The reader and results run to the window's side and bottom edges; Help keeps its margin. */}
@@ -921,7 +931,15 @@ function App() {
           {helpOpen ? (
             /* Help Panel - replaces normal content when active */
             <div className="flex-1 overflow-hidden rounded-xl shadow-app-md">
-              <HelpPanel key={helpTab} initialTab={helpTab} showExperimental={uiSettings.showExperimental} onClose={() => setHelpOpen(false)} onBugReport={openBugReport} />
+              <HelpPanel
+                key={helpOpenCount}
+                initialTab={helpPlace.current.tab}
+                initialScrollTop={helpPlace.current.scrollTop}
+                onPlaceChange={(place) => { helpPlace.current = place; }}
+                showExperimental={uiSettings.showExperimental}
+                onClose={() => setHelpOpen(false)}
+                onBugReport={openBugReport}
+              />
             </div>
           ) : (
             /* Normal Search Interface */

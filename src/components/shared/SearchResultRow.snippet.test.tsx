@@ -63,3 +63,54 @@ describe('a result row with a snippet from the server', () => {
     expect(screen.getByText(/^… /)).toBeInTheDocument();
   });
 });
+
+describe('a result row and the editors\' marks', () => {
+  const body = 'قال الشيخ (1) معرفة الله ثم ذكر مجاهد٢ كلاما';
+  const snippet = () => document.querySelector('p[dir="rtl"]') as HTMLElement;
+
+  it('draws them small by default, raised onto their word, with the highlight where it was', async () => {
+    const { applyFontSizes, FONT_SIZE_DEFAULTS } = await import('../../utils/fontSizes');
+    applyFontSizes(FONT_SIZE_DEFAULTS);
+    row({ body, matched_token_indices: [2, 3], snippet_start_token: 0 });
+    expect([...snippet().querySelectorAll('sup[data-mark="note"]')].map((el) => el.textContent)).toEqual(['1', '٢']);
+    expect(snippet().textContent).toBe('قال الشيخ1 معرفة الله ثم ذكر مجاهد٢ كلاما');
+    expect(highlighted()).toEqual(['معرفة', 'الله']);
+  });
+
+  it('leaves them out when the setting hides them, and shows them as written for the source', async () => {
+    const { applyFontSizes, FONT_SIZE_DEFAULTS } = await import('../../utils/fontSizes');
+    applyFontSizes({ ...FONT_SIZE_DEFAULTS, editorMarks: 'hidden' });
+    const first = row({ body, matched_token_indices: [2, 3], snippet_start_token: 0 });
+    expect(snippet().textContent).toBe('قال الشيخ معرفة الله ثم ذكر مجاهد كلاما');
+    expect(highlighted()).toEqual(['معرفة', 'الله']);
+    first.unmount();
+    applyFontSizes({ ...FONT_SIZE_DEFAULTS, editorMarks: 'source' });
+    row({ body, matched_token_indices: [2, 3], snippet_start_token: 0 });
+    expect(snippet().querySelector('[data-mark]')).toBeNull();
+    expect(snippet().textContent).toBe(body);
+    applyFontSizes(FONT_SIZE_DEFAULTS);
+  });
+});
+
+describe('a name search\'s row', () => {
+  it('says how many of the name\'s elements are there, and marks a contradiction with its reason', () => {
+    render(
+      <BooksProvider api={api()}>
+        <SearchResultRow
+          result={{ ...base, body: 'قال أبو أحمد محمد بن أحمد بن علي', matched_token_indices: [1, 2, 3, 4, 5], snippet_start_token: 0 } as SearchResult}
+          onClick={() => {}}
+          nameMatch={{ elements: 3, total: 4, contradiction: { kind: 'nasab', text: 'بن علي' } }}
+        />
+      </BooksProvider>
+    );
+    expect(screen.getByTestId('name-match')).toHaveTextContent('3/4');
+    const flag = screen.getByTestId('name-contradiction');
+    expect(flag).toHaveTextContent('Contradiction');
+    expect(flag).toHaveAttribute('title', 'The nasab continues differently: بن علي');
+  });
+
+  it('has neither without a name search', () => {
+    row({ body: 'كلمة اولى', matched_token_indices: [0], snippet_start_token: 0 });
+    expect(screen.queryByTestId('name-match')).toBeNull();
+  });
+});

@@ -1,9 +1,13 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { SearchResult } from '../../types';
-import { stripHtml, buildCharToTokenMap, getSnippetRange, getHighlightRanges, continuationLabel, secondaryIsAfter } from '@kashshaf/shared';
+import { stripHtml, buildCharToTokenMap, getSnippetRange, getHighlightRanges, continuationLabel, secondaryIsAfter, shortPartLabel, shortPageLabel } from '@kashshaf/shared';
 import { useTitleTooltip } from './useTitleTooltip';
 import { useBooks } from '../../contexts/BooksContext';
+import { ROW_HEIGHT } from '../../constants/search';
+import type { NameMatch } from '../../utils/nameMatch';
+import { useFontSizes } from '../../utils/fontSizes';
+import { markCodes, markedText } from '../../utils/editorMarks';
 
 /** Two panes side by side: what opening a text beside the main reader looks like. */
 export function SideBySideIcon({ className = 'w-4 h-4' }: { className?: string }) {
@@ -18,11 +22,14 @@ export function SideBySideIcon({ className = 'w-4 h-4' }: { className?: string }
 interface SearchResultRowProps {
   result: SearchResult;
   onClick: () => void;
+  /** Carries the row's height: the list sets it by the results' text size. */
   style?: React.CSSProperties;
   /** This row's page is the one open in the reader: the clicked row, or the first of a new search. */
   selected?: boolean;
   /** Opens this result's page beside the main reader, leaving the main reader where it is. */
   onOpenSecond?: () => void;
+  /** A name search's row: how much of the name is here, and whether the text contradicts it. */
+  nameMatch?: NameMatch | null;
 }
 
 export function SearchResultRow({
@@ -31,6 +38,7 @@ export function SearchResultRow({
   style,
   selected = false,
   onOpenSecond,
+  nameMatch = null,
 }: SearchResultRowProps) {
   const { t } = useTranslation('results');
   const { t: tShared } = useTranslation('shared');
@@ -44,7 +52,15 @@ export function SearchResultRow({
       ? continuationLabel(result.secondary, secondaryIsAfter(result, result.secondary), isMultiPart, tShared)
       : null;
   const title = useTitleTooltip(book, authorsMap, genresMap);
+  // Single-part books show no volume; nor does a blank label or "0".
+  const trimmedPart = result.part_label?.trim() ?? '';
+  const fullPart = isMultiPart && trimmedPart !== '0' ? trimmedPart : '';
+  const shortPart = fullPart !== '' ? shortPartLabel(fullPart) : '';
+  // A page numbered by section ("المقدمة 15") is shortened too.
+  const shortPage = shortPageLabel(result.page_number);
+  const place = fullPart !== '' ? `${fullPart}:${result.page_number}` : result.page_number;
 
+  const editorMarks = useFontSizes().editorMarks;
   const matchedIndicesSet = useMemo(
     () => new Set(result.matched_token_indices || []),
     [result.matched_token_indices]
@@ -91,10 +107,13 @@ export function SearchResultRow({
     }
 
     const highlightRanges = getHighlightRanges(snippetCharToToken, adjustedMatchedIndices);
+    // The editors' marks, drawn as the reader draws them.
+    const codes = markCodes(snippetText, snippetCharToToken, [], editorMarks);
+    const plainPiece = (from: number, to: number) => markedText(snippetText, from, to, codes, 'm');
 
     if (highlightRanges.length === 0) {
       // Add ellipsis if start was truncated
-      return truncatedStart ? <>… {snippetText}</> : <>{snippetText}</>;
+      return truncatedStart ? <>… {plainPiece(0, snippetText.length)}</> : <>{plainPiece(0, snippetText.length)}</>;
     }
 
     const elements: React.ReactNode[] = [];
@@ -108,7 +127,7 @@ export function SearchResultRow({
 
     for (const range of highlightRanges) {
       if (range.start > lastEnd) {
-        elements.push(snippetText.slice(lastEnd, range.start));
+        elements.push(...plainPiece(lastEnd, range.start));
       }
       elements.push(
         <span key={range.start} className="bg-red-100 text-red-700 font-semibold px-0.5 rounded">
@@ -119,42 +138,63 @@ export function SearchResultRow({
     }
 
     if (lastEnd < snippetText.length) {
-      elements.push(snippetText.slice(lastEnd));
+      elements.push(...plainPiece(lastEnd, snippetText.length));
     }
 
     return <>{elements}</>;
-  }, [body, matchedIndicesSet, result.matched_token_indices, result.snippet_start_token]);
+  }, [body, matchedIndicesSet, result.matched_token_indices, result.snippet_start_token, editorMarks]);
 
   return (
     <>
       <div
         dir="ltr"
         onClick={onClick}
-        style={style}
+        style={{ height: ROW_HEIGHT, ...style }}
         aria-selected={selected || undefined}
         data-selected={selected ? 'true' : undefined}
-        className={`group h-12 px-6 flex items-center gap-4 cursor-pointer transition-colors border-b border-app-border-light
+        className={`group px-6 flex items-center gap-4 cursor-pointer transition-colors border-b border-app-border-light
           ${selected ? 'bg-app-surface-variant' : 'hover:bg-app-row-hover'}`}
       >
-        <div className="w-16 flex-shrink-0 flex items-center justify-center gap-1 rounded py-2 px-3">
-          <span className="text-sm text-app-text-primary">
-            {(() => {
-              // Hide the volume + colon for single-part books OR when the
-              // part_label is missing/blank (e.g. "0", "" — these aren't useful
-              // to surface to the user).
-              const isMultiPart = book?.parts == null || book.parts > 1;
-              const trimmedLabel = result.part_label?.trim() ?? '';
-              const showVol = isMultiPart && trimmedLabel !== '' && trimmedLabel !== '0';
-              return showVol ? `${result.part_label}:${result.page_number}` : result.page_number;
-            })()}
-          </span>
+        {/* Volume and page. The volume is in its short form, so the cell keeps
+            its width whatever the source called the volume; the label as the
+            corpus has it is on hover, and in the reader. */}
+        <div
+          className="w-16 flex-shrink-0 overflow-hidden text-center text-sm text-app-text-primary whitespace-nowrap"
+          title={shortPart !== fullPart || shortPage !== result.page_number ? place : undefined}
+          data-testid="result-place"
+        >
+          {shortPart !== '' && (
+            <>
+              <bdi>{shortPart}</bdi>:
+            </>
+          )}
+          <bdi>{shortPage}</bdi>
         </div>
 
         <div className="flex-1 min-w-0 self-stretch flex items-center border-l border-app-border-light pl-4">
-          <p dir="rtl" className="flex-1 min-w-0 text-xl text-app-text-primary truncate font-arabic text-right leading-relaxed arabic">
+          <p dir="rtl" className="flex-1 min-w-0 text-lg text-app-text-primary truncate font-arabic text-right leading-relaxed arabic">
             {snippetContent}
           </p>
         </div>
+        {nameMatch && (
+          <span className="flex-shrink-0 flex items-center gap-1.5 whitespace-nowrap" data-testid="name-match">
+            {nameMatch.contradiction && (
+              <span
+                className="px-1.5 py-0.5 rounded bg-red-50 text-red-600 text-[11px] font-medium"
+                title={t(`name.${nameMatch.contradiction.kind}`, { text: nameMatch.contradiction.text })}
+                data-testid="name-contradiction"
+              >
+                {t('name.contradiction')}
+              </span>
+            )}
+            <span
+              className="text-[11px] tabular-nums text-app-text-secondary"
+              title={t('name.elementsTitle', { n: nameMatch.elements, total: nameMatch.total })}
+            >
+              {nameMatch.elements}/{nameMatch.total}
+            </span>
+          </span>
+        )}
         {continuation && (
           <span
             dir="auto"
@@ -172,7 +212,7 @@ export function SearchResultRow({
           >
             <p
               dir="rtl"
-              className="flex-1 min-w-0 text-lg font-medium text-app-text-primary truncate text-right font-arabic"
+              className="flex-1 min-w-0 text-base font-medium text-app-text-primary truncate text-right font-arabic"
             >
               {book?.title ?? t('row.bookFallbackTitle', { id: result.id })}
             </p>

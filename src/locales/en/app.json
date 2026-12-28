@@ -31,8 +31,7 @@
     "searching": "Searching:",
     "textsCount": "{{total}} Texts",
     "allTexts": "All Texts",
-    "saveAsCollection": "Save as Collection",
-    "clearSelection": "Clear",
+    "clearSelection": "Clear Texts",
     "clearSelectionTitle": "Search all texts again",
     "onlineMode": "Online Mode",
     "onlineModeTitle": "Currently using online mode. Click to download corpus for offline use.",
@@ -50,7 +49,9 @@
       "deleteLocalData": "Delete Local Data",
       "about": "About",
       "quit": "Quit"
-    }
+    },
+    "selectTextsSearching": "Select Texts ({{n}})",
+    "searchingAll": "All"
   },
   "sidebar": {
     "open": "Open sidebar (Ctrl+B)",
@@ -87,14 +88,8 @@
     "bookHttp": "Book {{id}}: HTTP {{status}}"
   },
   "pagination": {
-    "notPrintPages": "Page numbers are not those of a printed edition",
-    "notice": "Page numbers are not those of a printed edition.",
-    "noticeWithReason": "Page numbers are not those of a printed edition: {{reason}}.",
-    "reasons": {
-      "notPrintMatched": "the source says its numbering does not follow the print",
-      "machineCut": "Kashshāf divided the text into pages",
-      "autoNumbered": "the source numbered the pages automatically"
-    },
+    "notPrintPages": "Page numbers do not match printed edition",
+    "notice": "Page numbers do not match printed edition.",
     "basis": {
       "printMatched": "Follows the printed edition",
       "notPrintMatched": "Does not follow the printed edition",

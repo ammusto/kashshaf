@@ -18,7 +18,8 @@
       "search": "Cerca:",
       "titleOrAuthor": "Titolo o autore",
       "selectedCount": "{{n}} selezionati",
-      "clear": "Azzera filtri"
+      "clear": "Azzera filtri",
+      "clearSearch": "Cancella la ricerca"
     }
   },
   "years": {
@@ -43,7 +44,7 @@
     "authorCount_other": "{{formatted}} autori",
     "export": {
       "button": "Esporta metadati",
-      "csv": "Esporta in CSV",
+      "tsv": "Esporta in TSV",
       "excel": "Esporta in Excel"
     },
     "tabs": {
@@ -83,7 +84,6 @@
       "genre": "Genere",
       "tokenCount": "Numero di parole",
       "authorId": "ID autore",
-      "authorIdTooltipPerson": "ID univoco della persona nel corpus di Kashshāf: un solo ID per persona, quali che siano gli ID assegnati dalle fonti",
       "authorIdTooltip": "ID univoco dell'autore nel corpus di Kashshāf",
       "death": "Morte",
       "deathTooltip": "Una stima, oppure il periodo di attività dell'autore",
@@ -148,8 +148,7 @@
     },
     "actions": {
       "selectShowing": "Seleziona i visualizzati ({{n}})",
-      "clearAllSelected": "Deseleziona tutti",
-      "clearAll": "Azzera tutto"
+      "clearSelected": "Deseleziona"
     },
     "empty": {
       "noFilterMatches": "Nessun libro corrisponde ai filtri",
@@ -223,10 +222,10 @@
       "region": "Regione"
     },
     "any": "una",
-    "all": "tutte",
-    "matchTitle": "Una: i testi con almeno una delle etichette scelte. Tutte: solo i testi che le hanno tutte.",
+    "only": "solo",
+    "matchTitle": "Una: i testi con almeno una delle etichette scelte. Solo: i testi che le hanno tutte.",
     "untagged": "Nessuna",
-    "clearAll": "Cancella tutto",
+    "clearFilters": "Azzera filtri",
     "remove": "Rimuovi {{label}}",
     "expand": "Mostra le etichette sotto {{label}}",
     "collapse": "Nascondi le etichette sotto {{label}}",

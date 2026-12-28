@@ -18,7 +18,8 @@
       "search": "Search:",
       "titleOrAuthor": "Title or author",
       "selectedCount": "{{n}} selected",
-      "clear": "Clear Filters"
+      "clear": "Clear Filters",
+      "clearSearch": "Clear search"
     }
   },
   "years": {
@@ -43,7 +44,7 @@
     "authorCount_other": "{{formatted}} authors",
     "export": {
       "button": "Export Metadata",
-      "csv": "Export as CSV",
+      "tsv": "Export as TSV",
       "excel": "Export as Excel"
     },
     "tabs": {
@@ -82,7 +83,6 @@
       "genre": "Genre",
       "tokenCount": "Token Count",
       "authorId": "Author ID",
-      "authorIdTooltipPerson": "Unique person ID within the Kashshāf corpus: one ID a person, whatever IDs the sources gave them",
       "authorIdTooltip": "Unique author ID within the Kashshāf corpus",
       "death": "Death",
       "deathTooltip": "An estimate, or the period in which the author was active",
@@ -147,8 +147,7 @@
     },
     "actions": {
       "selectShowing": "Select Showing ({{n}})",
-      "clearAllSelected": "Clear All Selected",
-      "clearAll": "Clear All"
+      "clearSelected": "Clear Selected"
     },
     "empty": {
       "noFilterMatches": "No books match filters",
@@ -219,10 +218,10 @@
       "region": "Region"
     },
     "any": "any",
-    "all": "all",
-    "matchTitle": "Any: texts with at least one of the selected tags. All: only texts with every one of them.",
+    "only": "only",
+    "matchTitle": "Any: texts with at least one of the selected tags. Only: texts with every one of them.",
     "untagged": "None",
-    "clearAll": "Clear all",
+    "clearFilters": "Clear Filters",
     "remove": "Remove {{label}}",
     "expand": "Show the tags under {{label}}",
     "collapse": "Hide the tags under {{label}}",

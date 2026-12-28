@@ -80,6 +80,47 @@
   },
   "settings": {
     "title": "Impostazioni",
+    "tabs": {
+      "general": "Generale",
+      "display": "Visualizzazione"
+    },
+    "display": {
+      "areas": {
+        "ui": "Dimensione del testo dell'interfaccia",
+        "reader": "Dimensione del testo del lettore",
+        "results": "Dimensione del testo dei risultati",
+        "toc": "Dimensione del testo dell'indice",
+        "browser": "Dimensione del testo della lista dei testi"
+      },
+      "sizes": {
+        "smaller": "Più piccolo",
+        "normal": "Predefinito",
+        "larger": "Più grande",
+        "muchLarger": "Molto più grande"
+      },
+      "apply": "Applica",
+      "unapplied": {
+        "title": "Applicare le impostazioni non salvate?",
+        "yes": "Sì",
+        "no": "No"
+      },
+      "arabicFont": "Carattere arabo",
+      "arabicFontScope": "Lettore e indice",
+      "lineHeight": "Interlinea del lettore",
+      "lineHeights": {
+        "compact": "Compatta",
+        "normal": "Predefinita",
+        "relaxed": "Ariosa",
+        "loose": "Ampia"
+      },
+      "editorMarks": {
+        "label": "Segni degli editori nel lettore",
+        "description": "Richiami di nota, riferimenti ai fogli e linee di separazione che le edizioni a stampa hanno aggiunto al testo.",
+        "small": "Piccoli",
+        "hidden": "Nascosti",
+        "source": "Come nella fonte"
+      }
+    },
     "autoCollapseSidebar": {
       "label": "Comprimi automaticamente la barra laterale di ricerca a ogni ricerca",
       "description": "A ogni ricerca la barra laterale si ripiega, lasciando tutta la larghezza ai risultati e al lettore; Ctrl+B la riapre."

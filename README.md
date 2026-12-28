@@ -17,7 +17,7 @@ Desktop application for searching Arabic texts (pre-1930) with token-level morph
 - **Two texts side by side**, with linked scrolling
 - **Filtering**: period, chosen texts or saved collections, and tags for subject, form, affiliation and region
 - **MCP server**: lets an AI assistant search the local corpus (see `mcp/`)
-- **Export**: results and metadata to CSV
+- **Export**: results and metadata to TSV or Excel
 
 Morphological analysis uses CAMeL Tools with the MSA database. Archaic vocabulary and rare classical forms may receive inaccurate lemmas or tags.
 

@@ -61,6 +61,48 @@ export function selectionIn(root: Element | null): Range | null {
   return root.contains(range.startContainer) && root.contains(range.endContainer) ? range : null;
 }
 
+/**
+ * Widens the selection to whole words: a word it only partly covers is taken
+ * in from its first letter to its last. The reader marks such a word whole
+ * (`selectedWords`), so this makes what is copied what is shown. Returns the
+ * selection's text, or null when there is no selection in `root`.
+ */
+export function selectWholeWords(root: Element | null): string | null {
+  const range = selectionIn(root);
+  const sel = window.getSelection();
+  if (!root || !range || !sel) return null;
+  const words = selectedWords(root, range);
+  if (words.length > 0) {
+    // A word may be drawn in several spans, all carrying its token.
+    const spansOf = (el: Element) => {
+      const page = el.closest('[data-page-index]');
+      const token = el.getAttribute('data-token');
+      return page ? [...page.querySelectorAll('[data-token]')].filter((s) => s.getAttribute('data-token') === token) : [el];
+    };
+    const first = spansOf(words[0])[0];
+    const lastSpans = spansOf(words[words.length - 1]);
+    const last = lastSpans[lastSpans.length - 1];
+    const whole = range.cloneRange();
+    const edges = document.createRange();
+    edges.setStartBefore(first);
+    edges.setEndAfter(last);
+    let widened = false;
+    if (whole.compareBoundaryPoints(Range.START_TO_START, edges) > 0) {
+      whole.setStart(edges.startContainer, edges.startOffset);
+      widened = true;
+    }
+    if (whole.compareBoundaryPoints(Range.END_TO_END, edges) < 0) {
+      whole.setEnd(edges.endContainer, edges.endOffset);
+      widened = true;
+    }
+    if (widened) {
+      sel.removeAllRanges();
+      sel.addRange(whole);
+    }
+  }
+  return sel.toString();
+}
+
 /** A loaded page as the reader holds it. */
 interface LoadedPage {
   entry: { part_index: number; page_id: number };

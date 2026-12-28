@@ -7,6 +7,49 @@ import { useOperatingMode } from '../../contexts/OperatingModeContext';
 import type { DataDirInfo } from '../../types';
 import { isDesktopTarget } from '../../utils/platform';
 import type { UiSettings } from '../../utils/uiSettings';
+import { getFontSizes, sameFontSizes, saveFontSizes, type FontSizes } from '../../utils/fontSizes';
+import { DisplaySettings } from './DisplaySettings';
+
+/** Closing with text sizes chosen but not applied: apply them, drop them, or stay. */
+function UnappliedPrompt({ onYes, onNo, onCancel }: { onYes: () => void; onNo: () => void; onCancel: () => void }) {
+  const { t } = useTranslation('system');
+  useEscape(onCancel);
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]" onClick={onCancel}>
+      <div
+        role="alertdialog"
+        aria-labelledby="unapplied-settings-title"
+        className="bg-white rounded-xl shadow-2xl w-[400px] p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 id="unapplied-settings-title" className="text-base font-semibold text-app-text-primary">
+          {t('settings.display.unapplied.title')}
+        </h3>
+        <div className="mt-6 flex justify-end gap-3">
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 rounded-md text-sm font-medium text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+          >
+            {t('common.cancel')}
+          </button>
+          <button
+            onClick={onNo}
+            className="px-4 py-2 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
+          >
+            {t('settings.display.unapplied.no')}
+          </button>
+          <button
+            autoFocus
+            onClick={onYes}
+            className="px-4 py-2 rounded-md text-sm font-medium bg-app-brand text-white hover:bg-app-brand-hover shadow-sm transition-colors"
+          >
+            {t('settings.display.unapplied.yes')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function formatBytes(bytes: number): string {
   if (bytes <= 0) return '0 B';
@@ -26,14 +69,36 @@ interface SettingsModalProps {
 }
 
 /**
- * App settings. Currently one setting: "Exact counts" — verified searches
- * (proximity, wide wildcards, phrase verification) walk to the end instead of
- * stopping at the engine's verified-hit cap. Offline mode only; applied to
- * the running engine at once and persisted in user_settings.exact_counts.
+ * App settings, on two pages.
+ *
+ * General: the behaviour preferences, the language, where the data is, and
+ * "Exact counts" — verified searches (proximity, wide wildcards, phrase
+ * verification) walk to the end instead of stopping at the engine's
+ * verified-hit cap; offline mode only, applied to the running engine at once
+ * and persisted in user_settings.exact_counts. All of these take effect as
+ * they are changed.
+ *
+ * Display: the text sizes. These are chosen first and put in force by Apply;
+ * closing with a choice not applied asks what to do with it.
  */
 export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: SettingsModalProps) {
   const { t, i18n } = useTranslation('system');
-  useEscape(onClose);
+  const [page, setPage] = useState<'general' | 'display'>('general');
+  /** The text sizes in force, and the ones being chosen. */
+  const [applied, setApplied] = useState<FontSizes>(() => getFontSizes());
+  const [draft, setDraft] = useState<FontSizes>(applied);
+  const unapplied = !sameFontSizes(draft, applied);
+  const [askUnapplied, setAskUnapplied] = useState(false);
+  const apply = () => {
+    setApplied(draft);
+    void saveFontSizes(draft);
+  };
+  /** Every way out: the ×, Done, the backdrop, Escape. */
+  const requestClose = () => {
+    if (unapplied) setAskUnapplied(true);
+    else onClose();
+  };
+  useEscape(requestClose);
   /** Asking before the experimental features are shown; hiding them asks nothing. */
   const [askExperimental, setAskExperimental] = useState(false);
   const { capabilities, refreshCapabilities } = useOperatingMode();
@@ -86,14 +151,40 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
 
   return (
     <>
-    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={onClose}>
-      <div className="bg-white rounded-xl shadow-2xl w-[480px] flex flex-col" onClick={(e) => e.stopPropagation()}>
-        <div className="px-6 py-4 border-b border-app-border-light flex items-center justify-between">
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={requestClose} data-testid="settings-backdrop">
+      <div className="bg-white rounded-xl shadow-2xl w-[600px] min-w-[600px] max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
+        <div className="px-6 py-4 border-b border-app-border-light flex items-center justify-between flex-shrink-0">
           <h2 className="text-lg font-semibold text-app-text-primary">{t('settings.title')}</h2>
-          <button onClick={onClose} className="text-app-text-tertiary hover:text-app-text-primary text-xl leading-none">×</button>
+          <button onClick={requestClose} aria-label={t('common.close')} className="text-app-text-tertiary hover:text-app-text-primary text-xl leading-none">×</button>
         </div>
 
-        <div className="px-6 py-6 space-y-4">
+        <div className="px-6 pt-3 flex gap-2 flex-shrink-0" role="tablist">
+          {(['general', 'display'] as const).map((id) => (
+            <button
+              key={id}
+              type="button"
+              role="tab"
+              aria-selected={page === id}
+              onClick={() => setPage(id)}
+              className={`h-9 px-4 rounded-md text-sm font-medium transition-colors ${
+                page === id
+                  ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
+                  : 'text-app-text-secondary hover:bg-app-row-hover'
+              }`}
+            >
+              {t(`settings.tabs.${id}`)}
+            </button>
+          ))}
+        </div>
+
+        {page === 'display' && (
+          <div className="px-6 py-5 overflow-y-auto min-h-0">
+            <DisplaySettings draft={draft} onChange={setDraft} />
+          </div>
+        )}
+
+        {page === 'general' && (
+        <div className="px-6 py-6 space-y-4 overflow-y-auto min-h-0">
           <div className="space-y-3" data-testid="ui-settings">
             <label className="flex items-start gap-3 cursor-pointer">
               <input
@@ -219,10 +310,21 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
             </div>
           )}
         </div>
+        )}
 
-        <div className="px-6 py-4 border-t border-app-border-light flex justify-end">
+        <div className="px-6 py-4 border-t border-app-border-light flex justify-end gap-3 flex-shrink-0">
+          {page === 'display' && (
+            <button
+              onClick={apply}
+              disabled={!unapplied}
+              className="px-4 py-2 rounded-md bg-app-brand text-white hover:bg-app-brand-hover shadow-sm transition-colors
+                         disabled:bg-app-surface-variant disabled:text-app-text-secondary disabled:shadow-none disabled:cursor-not-allowed"
+            >
+              {t('settings.display.apply')}
+            </button>
+          )}
           <button
-            onClick={onClose}
+            onClick={requestClose}
             className="px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
           >
             {t('settings.done')}
@@ -230,6 +332,16 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
         </div>
       </div>
     </div>
+    {askUnapplied && (
+      <UnappliedPrompt
+        onYes={() => {
+          apply();
+          onClose();
+        }}
+        onNo={onClose}
+        onCancel={() => setAskUnapplied(false)}
+      />
+    )}
     {askExperimental && (
       <ExperimentalModal
         onCancel={() => setAskExperimental(false)}

@@ -8,7 +8,7 @@
     "export": "Exportieren ({{n}})",
     "exporting": "Export läuft …",
     "exportingProgress": "Export läuft: {{done}} / {{total}} …",
-    "exportCsv": "Als CSV exportieren",
+    "exportTsv": "Als TSV exportieren",
     "exportExcel": "Als Excel exportieren",
     "variantsSummary_one": "{{n}} Variante · {{ms}} ms",
     "variantsSummary_other": "{{n}} Varianten · {{ms}} ms",
@@ -58,5 +58,20 @@
   },
   "rateLimit": {
     "waiting": "Warten auf den Server …"
+  },
+  "name": {
+    "elementsTitle": "{{n}} der {{total}} Namenselemente stehen hier",
+    "contradiction": "Widerspruch",
+    "nasab": "Der Nasab geht anders weiter: {{text}}",
+    "kunya": "Andere Kunya: {{text}}",
+    "ism": "Anderer Name nach der Kunya: {{text}}",
+    "hideContradictions": "Widersprüche ausblenden ({{n}})",
+    "minElements": "Mindestens",
+    "elementsUnit": "Elemente",
+    "sortByElements": "Nach Elementen sortieren",
+    "sortNeedsAll": "Verfügbar, sobald alle Treffer geladen sind",
+    "cappedHint": "Dieser Name ist häufig. Grenzen Sie die Texte ein oder geben Sie ein Todesjahr an.",
+    "noneLeft": "Kein geladener Treffer erfüllt diese Filter.",
+    "descent": "Der Name ist Teil des Nasab einer anderen Person: {{text}}"
   }
 }

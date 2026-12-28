@@ -8,7 +8,7 @@
     "export": "Export ({{n}})",
     "exporting": "Exporting…",
     "exportingProgress": "Exporting {{done}} / {{total}}…",
-    "exportCsv": "Export as CSV",
+    "exportTsv": "Export as TSV",
     "exportExcel": "Export as Excel",
     "variantsSummary_one": "{{n}} variant · {{ms}}ms",
     "variantsSummary_other": "{{n}} variants · {{ms}}ms",
@@ -58,5 +58,20 @@
   },
   "rateLimit": {
     "waiting": "Waiting for the server…"
+  },
+  "name": {
+    "elementsTitle": "{{n}} of the name's {{total}} elements are here",
+    "contradiction": "Contradiction",
+    "nasab": "The nasab continues differently: {{text}}",
+    "kunya": "Another kunya: {{text}}",
+    "ism": "Another name after the kunya: {{text}}",
+    "hideContradictions": "Hide contradictions ({{n}})",
+    "minElements": "At least",
+    "elementsUnit": "elements",
+    "sortByElements": "Sort by elements",
+    "sortNeedsAll": "Available once every result is loaded",
+    "cappedHint": "This name is common. Narrow the texts or add a death year.",
+    "noneLeft": "No loaded result passes these filters.",
+    "descent": "The name is part of another person's nasab: {{text}}"
   }
 }

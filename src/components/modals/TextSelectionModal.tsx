@@ -9,7 +9,9 @@ import { useBooks } from '../../contexts/BooksContext';
 import { bookMatchesQuery, normalizeForCatalogSearch } from '../../utils/catalog';
 import { compareYears, formatYear, parseYearInput, yearInRange } from '../../utils/years';
 import { countTags, emptyTagFilter, matchesTags, tagFilterSize, type TagFilter } from '../../utils/tags';
+import { ClearableSearchInput } from '../shared/ClearableSearchInput';
 import { TagPanel, TagPanelButton } from '../shared/TagPanel';
+import { scaledRowHeight, useFontScale } from '../../utils/fontSizes';
 
 export type TextSelectionMode = 'select' | 'create-collection' | 'edit-collection';
 
@@ -125,6 +127,23 @@ export function TextSelectionModal({
     onClose();
   }, [snapshot, onSelectionChange, onClose]);
   useEscape(cancel);
+
+  // Enter confirms, as the Confirm button does. Not from a button, which Enter
+  // presses, nor while another dialog is open over this one.
+  const rootRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (mode !== 'select') return;
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing) return;
+      const target = e.target as HTMLElement | null;
+      if (target && target !== document.body && !rootRef.current?.contains(target)) return;
+      if (target?.closest('button, a, textarea, select')) return;
+      e.preventDefault();
+      onClose();
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mode, onClose]);
 
   // Selected Texts tab search
   const [selectedSearch, setSelectedSearch] = useState('');
@@ -334,23 +353,28 @@ export function TextSelectionModal({
     return out;
   }, [filteredSelectedBooks, sortKey, sortDir, authorsMap, genresMap]);
 
+  // A row is as tall as the text browser's text size asks (Settings > Display).
+  const rowHeight = scaledRowHeight(ROW_HEIGHT, useFontScale('browser'));
+
   // Virtualizers
   const allTextsVirtualizer = useVirtualizer({
     count: sortedFilteredBooks.length,
     getScrollElement: () => allTextsParentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 10,
   });
 
   const selectedTextsVirtualizer = useVirtualizer({
     count: sortedFilteredSelectedBooks.length,
     getScrollElement: () => selectedTextsParentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 10,
   });
 
   return (
     <div
+      ref={rootRef}
+      data-font-area="browser"
       className="fixed inset-0 bg-app-bg z-50 flex"
       onClick={cancel}
       data-testid="text-selection-backdrop"
@@ -544,19 +568,16 @@ export function TextSelectionModal({
                 <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
                   {t('common.filters.search')}
                 </label>
-                <input
-                  type="text"
-                  dir="rtl"
+                <ClearableSearchInput
                   placeholder={t('common.filters.titleOrAuthor')}
                   value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="flex-1 h-8 px-3 text-lg rounded border border-app-border-medium
-                           focus:outline-none focus:border-app-accent text-right font-arabic"
+                  onChange={setSearchQuery}
+                  clearLabel={t('common.filters.clearSearch')}
                 />
               </div>
 
-              {/* Clear Filters */}
-              {hasActiveFilters && (
+              {/* Clear Filters: with tags it stands under them, beside what is chosen. */}
+              {!tagIndex.present && hasActiveFilters && (
                 <button
                   onClick={clearFilters}
                   className="h-8 px-3 text-xs font-medium rounded bg-gray-100 text-gray-600
@@ -567,30 +588,36 @@ export function TextSelectionModal({
               )}
             </div>
 
-            <TagPanel index={tagIndex} filter={tagFilter} onChange={setTagFilter} counts={tagCounts} open={tagsOpen} />
+            <TagPanel
+              index={tagIndex}
+              filter={tagFilter}
+              onChange={setTagFilter}
+              counts={tagCounts}
+              open={tagsOpen}
+              onClearFilters={clearFilters}
+              otherFiltersActive={!!hasActiveFilters}
+            />
 
-            {/* Action Buttons */}
-            <div className="px-8 py-2 border-b border-app-border-light flex items-center gap-3 bg-white">
-              <button
-                onClick={selectAllShowing}
-                className="px-3 py-1.5 text-xs font-medium rounded bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light transition-colors"
-              >
-                {t('textSelection.actions.selectShowing', { n: filteredBooks.length })}
-              </button>
-              {selectedBookIds.size > 0 && (
+            {/* Action buttons. When selecting, these are at the foot of the dialog instead. */}
+            {mode !== 'select' && (
+              <div className="px-8 py-2 border-b border-app-border-light flex items-center justify-center gap-3 bg-white">
                 <button
-                  onClick={clearAllSelected}
-                  className="px-3 py-1.5 text-xs font-medium rounded bg-red-50 text-red-600
-                           hover:bg-red-100 transition-colors"
+                  onClick={selectAllShowing}
+                  className="h-8 px-3 text-xs font-medium rounded bg-app-brand text-white hover:bg-app-brand-hover shadow-sm transition-colors"
                 >
-                  {t('textSelection.actions.clearAllSelected')}
+                  {t('textSelection.actions.selectShowing', { n: filteredBooks.length })}
                 </button>
-              )}
-              <div className="flex-1" />
-              <span className="text-xs text-app-text-tertiary">
-                {t('common.filters.selectedCount', { n: selectedBookIds.size })}
-              </span>
-            </div>
+                {selectedBookIds.size > 0 && (
+                  <button
+                    onClick={clearAllSelected}
+                    className="h-8 px-3 text-xs font-medium rounded bg-red-50 text-red-600
+                             hover:bg-red-100 transition-colors"
+                  >
+                    {t('textSelection.actions.clearSelected')}
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* Virtualized Book List */}
             <div
@@ -653,14 +680,11 @@ export function TextSelectionModal({
                 <label className="text-xs text-app-text-secondary font-medium whitespace-nowrap">
                   {t('common.filters.search')}
                 </label>
-                <input
-                  type="text"
-                  dir="rtl"
+                <ClearableSearchInput
                   placeholder={t('textSelection.filterSelectedPlaceholder')}
                   value={selectedSearch}
-                  onChange={(e) => setSelectedSearch(e.target.value)}
-                  className="flex-1 h-8 px-3 text-lg rounded border border-app-border-medium
-                           focus:outline-none focus:border-app-accent text-right font-arabic"
+                  onChange={setSelectedSearch}
+                  clearLabel={t('common.filters.clearSearch')}
                 />
               </div>
               {selectedBookIds.size > 0 && (
@@ -669,7 +693,7 @@ export function TextSelectionModal({
                   className="px-3 py-1.5 text-xs font-medium rounded bg-red-50 text-red-600
                            hover:bg-red-100 transition-colors"
                 >
-                  {t('textSelection.actions.clearAll')}
+                  {t('textSelection.actions.clearSelected')}
                 </button>
               )}
             </div>
@@ -726,31 +750,33 @@ export function TextSelectionModal({
           </div>
         )}
 
-        {/* The bar at the foot: what is selected, and the way out either way. */}
+        {/* The bar at the foot: the way out either way, in the middle.
+            How many are selected is on the Selected tab at the top. */}
         {mode === 'select' && (
           <div
-            className="px-8 py-4 border-t border-app-border-light flex items-center gap-3 flex-shrink-0"
+            className="px-8 py-4 border-t border-app-border-light flex items-center justify-between gap-4 flex-shrink-0"
             data-testid="selection-bar"
           >
-            <span className="text-sm font-medium text-app-text-primary tabular-nums" aria-live="polite">
-              {t('textSelection.footer.selected', {
-                count: selectedBookIds.size,
-                formatted: selectedBookIds.size.toLocaleString(),
-              })}
-            </span>
-            <div className="flex-1" />
-            <button
-              onClick={cancel}
-              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-app-surface-variant rounded-md transition-colors"
-            >
-              {t('common.cancel')}
-            </button>
-            <button
-              onClick={onClose}
-              className="px-4 py-2 text-sm font-medium bg-white border border-app-border-strong text-app-text-primary rounded-md hover:bg-app-surface-variant transition-colors"
-            >
-              {t('textSelection.footer.confirm')}
-            </button>
+            <div className="flex items-center gap-3">
+              {activeTab === 'all' && (
+                <button onClick={selectAllShowing} className="h-9 min-w-24 px-5 text-sm font-medium bg-app-brand text-white rounded-md hover:bg-app-brand-hover shadow-sm transition-colors">
+                  {t('textSelection.actions.selectShowing', { n: filteredBooks.length })}
+                </button>
+              )}
+              {activeTab === 'all' && selectedBookIds.size > 0 && (
+                <button onClick={clearAllSelected} className="h-9 min-w-24 px-5 text-sm font-medium bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors">
+                  {t('textSelection.actions.clearSelected')}
+                </button>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              <button onClick={cancel} className="h-9 min-w-24 px-5 text-sm font-medium bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors">
+                {t('common.cancel')}
+              </button>
+              <button onClick={onClose} className="h-9 min-w-24 px-5 text-sm font-medium bg-app-brand text-white rounded-md hover:bg-app-brand-hover shadow-sm transition-colors">
+                {t('textSelection.footer.confirm')}
+              </button>
+            </div>
           </div>
         )}
 
@@ -887,7 +913,7 @@ function BookRow({
   return (
     <div
       onClick={onToggle}
-      className={`h-[48px] px-6 flex items-center gap-3 cursor-pointer border-b border-app-border-light
+      className={`h-full px-6 flex items-center gap-3 cursor-pointer border-b border-app-border-light
                transition-colors ${isSelected ? 'bg-app-surface-variant' : 'hover:bg-app-row-hover'}`}
     >
       {/* Checkbox at the start of the row: left, or right in an RTL interface */}

@@ -72,13 +72,14 @@ afterEach(() => {
 });
 
 describe('the selection modal', () => {
-  it('shows the count in the bar and applies a pick at once', async () => {
+  it('shows the count on the Selected tab, not in the bar, and applies a pick at once', async () => {
     const { onChange } = renderModal([1]);
-    expect(screen.getByTestId('selection-bar')).toHaveTextContent('1 text selected');
+    expect(screen.getByTestId('selection-bar')).not.toHaveTextContent('selected');
+    expect(screen.getByRole('button', { name: /Selected.*1/ })).toBeInTheDocument();
     await waitFor(() => expect(screen.getByText(/Select Showing \(3\)/)).toBeInTheDocument());
     fireEvent.click(screen.getByText(/Select Showing/));
     expect(lastSelection(onChange)).toEqual([1, 2, 3]);
-    expect(screen.getByTestId('selection-bar')).toHaveTextContent('3 texts selected');
+    expect(screen.getByRole('button', { name: /Selected.*3/ })).toBeInTheDocument();
     expect(screen.getByTestId('outside-count')).toHaveTextContent('3');
   });
 
@@ -91,10 +92,33 @@ describe('the selection modal', () => {
     expect(lastSelection(onChange)).toEqual([1, 2, 3]);
   });
 
+  it('Enter confirms as the button does, from the search field too, but not from a button', async () => {
+    const { onClose, onChange } = renderModal([1]);
+    await waitFor(() => expect(screen.getByText(/Select Showing \(3\)/)).toBeInTheDocument());
+    fireEvent.click(screen.getByText(/Select Showing/));
+    fireEvent.keyDown(screen.getByText('Cancel'), { key: 'Enter' });
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.keyDown(screen.getByPlaceholderText('Title or author'), { key: 'Enter' });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(lastSelection(onChange)).toEqual([1, 2, 3]);
+  });
+
+  it('the search field has an × once something is typed, which empties it', async () => {
+    renderModal([]);
+    await waitFor(() => expect(screen.getByText(/Select Showing \(3\)/)).toBeInTheDocument());
+    const field = screen.getByPlaceholderText('Title or author');
+    expect(screen.queryByLabelText('Clear search')).toBeNull();
+    fireEvent.change(field, { target: { value: 'zzzz' } });
+    expect(screen.getByText(/Select Showing \(0\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('Clear search'));
+    expect(field).toHaveValue('');
+    expect(screen.getByText(/Select Showing \(3\)/)).toBeInTheDocument();
+  });
+
   it('Cancel restores exactly the selection the modal opened with, and closes', async () => {
     const { onClose, onChange } = renderModal([2, 3]);
     await waitFor(() => expect(screen.getByText(/Select Showing \(3\)/)).toBeInTheDocument());
-    fireEvent.click(screen.getByText('Clear All Selected'));
+    fireEvent.click(screen.getByText('Clear Selected'));
     expect(lastSelection(onChange)).toEqual([]);
     fireEvent.click(screen.getByText(/Select Showing/));
     expect(lastSelection(onChange)).toEqual([1, 2, 3]);
@@ -126,7 +150,7 @@ describe('the selection modal', () => {
   it('the backdrop restores the opening selection', async () => {
     const { onClose, onChange } = renderModal([3]);
     await waitFor(() => expect(screen.getByText(/Select Showing \(3\)/)).toBeInTheDocument());
-    fireEvent.click(screen.getByText('Clear All Selected'));
+    fireEvent.click(screen.getByText('Clear Selected'));
     fireEvent.click(screen.getByTestId('text-selection-backdrop'));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(lastSelection(onChange)).toEqual([3]);

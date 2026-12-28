@@ -18,7 +18,7 @@ const FORMS: [string, NameFormData][] = [
   ['kunya + nasab + nisba', form({ kunyas: ['أبو منصور'], nasab: 'معمر بن أحمد بن زياد', nisbas: ['الأصبهاني'] })],
   ['rare boxes', form({ kunyas: ['ابي بكر'], nasab: 'محمد بن عمر', nisbas: ['البغدادي'], allowRareKunyaNisba: true, allowKunyaNasab: true })],
   ['shuhra', form({ nasab: 'علي بن الحسين', shuhra: 'أبو الفرج' })],
-  ['two kunyas', form({ kunyas: ['ابو عبد الله', 'ابو الحسن'], nasab: 'محمد', allowOneNasab: true, allowTwoNasab: true })],
+  ['two kunyas', form({ kunyas: ['ابو عبد الله', 'ابو الحسن'], nasab: 'محمد بن علي', allowTwoNasab: true })],
 ];
 
 describe('name patterns: displayed, and expanded by the server', () => {

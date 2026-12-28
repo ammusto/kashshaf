@@ -37,6 +37,40 @@
   font-display: swap;
 }
 
+/* The other faces the reader can be set in (Settings > Display): their Arabic
+   ranges only, so Latin text falls through to the next face in the stack. */
+@font-face {
+  font-family: 'Amiri';
+  src: url('../../node_modules/@fontsource/amiri/files/amiri-arabic-400-normal.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Amiri';
+  src: url('../../node_modules/@fontsource/amiri/files/amiri-arabic-700-normal.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  src: url('../../node_modules/@fontsource-variable/noto-naskh-arabic/files/noto-naskh-arabic-arabic-wght-normal.woff2') format('woff2-variations');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  src: url('../../node_modules/@fontsource-variable/noto-sans-arabic/files/noto-sans-arabic-arabic-wght-normal.woff2') format('woff2-variations');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* Scheherazade New for the Arabic script only. An input box holds Arabic or
    English, and Scheherazade's own Latin letters look poor at input sizes, so
    inputs use this face and let everything outside the Arabic blocks fall
@@ -177,6 +211,35 @@ body {
   min-height: 100vh;
 }
 
+/* Text sizes (Settings > Display). Tailwind's text utilities read these
+   variables, so multiplying them here resizes the text and nothing else:
+   the interface's own at the root, and each other part of the app inside
+   its data-font-area container. utils/fontSizes.ts sets the factors on the
+   root; without them every factor is 1. */
+:root { --fs: var(--font-scale-ui, 1); }
+[data-font-area="reader"] { --fs: var(--font-scale-reader, 1); }
+[data-font-area="results"] { --fs: var(--font-scale-results, 1); }
+[data-font-area="toc"] { --fs: var(--font-scale-toc, 1); }
+[data-font-area="browser"] { --fs: var(--font-scale-browser, 1); }
+
+/* The Arabic face chosen in Settings > Display, in the reader and the
+   contents pane; everywhere else keeps the app's own. */
+[data-font-area="reader"],
+[data-font-area="toc"] {
+  --font-arabic: var(--reader-arabic-font, 'Scheherazade New'), 'Scheherazade New', 'Amiri', 'Noto Naskh Arabic', sans-serif;
+}
+:root,
+[data-font-area] {
+  --text-xs: calc(0.75rem * var(--fs));
+  --text-sm: calc(0.875rem * var(--fs));
+  --text-base: calc(1rem * var(--fs));
+  --text-lg: calc(1.125rem * var(--fs));
+  --text-xl: calc(1.25rem * var(--fs));
+  --text-2xl: calc(1.5rem * var(--fs));
+  --text-3xl: calc(1.875rem * var(--fs));
+  --text-4xl: calc(2.25rem * var(--fs));
+}
+
 /* The Arabic interface. Geist has no Arabic glyphs, so the interface's own
    text falls through to a plain UI sans, not to Scheherazade: that face is
    the corpus's, through .font-arabic and .arabic. Other languages keep the
@@ -264,6 +327,33 @@ span[data-heading].text-app-heading {
 .reader-text *::selection {
   background-color: transparent;
 }
+/* The editors' marks, drawn small, in the reader and in result rows. A note marker is raised without taking
+   part in the line's height (no line box of its own, moved by position), so
+   a line with one is exactly as tall as a line without: the page stack
+   measures every page. Isolated, so its brackets pair in right-to-left text. */
+sup[data-mark="note"] {
+  font-size: 0.6em;
+  line-height: 0;
+  vertical-align: baseline;
+  position: relative;
+  top: -0.6em;
+  margin-inline: 0.1em;
+  color: var(--color-app-text-tertiary);
+  unicode-bidi: isolate;
+  font-family: var(--font-ui);
+}
+/* A rule line or a filler line: muted, and cut short so a line of two
+   hundred tatweels is one short rule and not four full lines. */
+span[data-mark="rule"] {
+  display: inline-block;
+  max-width: 8em;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  color: var(--color-app-text-tertiary);
+  opacity: 0.6;
+}
+
 .reader-text [data-picked] {
   background-color: var(--color-amber-100);
   color: var(--color-amber-800);

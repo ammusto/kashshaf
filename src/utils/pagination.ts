@@ -12,13 +12,6 @@ export function notPrintPages(): string {
   return i18n.t('app:pagination.notPrintPages');
 }
 
-/** Why the numbers are not a printed edition's, by `pagination_basis`; read when the text is built. */
-const REASONS: Record<string, () => string> = {
-  not_print_matched: () => i18n.t('app:pagination.reasons.notPrintMatched'),
-  machine_cut: () => i18n.t('app:pagination.reasons.machineCut'),
-  auto_numbered: () => i18n.t('app:pagination.reasons.autoNumbered'),
-};
-
 const BASIS_LABELS: Record<string, () => string> = {
   print_matched: () => i18n.t('app:pagination.basis.printMatched'),
   not_print_matched: () => i18n.t('app:pagination.basis.notPrintMatched'),
@@ -27,13 +20,14 @@ const BASIS_LABELS: Record<string, () => string> = {
   unknown: () => i18n.t('app:pagination.basis.unknown'),
 };
 
-/** The notice for a book whose page numbers are not a printed edition's; `null` when there is nothing to warn of. */
-export function paginationNotice(paginated: boolean | null | undefined, basis?: string | null): string | null {
+/**
+ * The notice for a book whose page numbers are not a printed edition's; `null`
+ * when there is nothing to warn of. One sentence whatever the reason: the
+ * book's page gives the reason in its own field (`paginationBasisLabel`).
+ */
+export function paginationNotice(paginated: boolean | null | undefined): string | null {
   if (paginated !== false) return null;
-  const reason = basis ? REASONS[basis]?.() : undefined;
-  return reason
-    ? i18n.t('app:pagination.noticeWithReason', { reason })
-    : i18n.t('app:pagination.notice');
+  return i18n.t('app:pagination.notice');
 }
 
 /** A label for `pagination_basis`; `undefined` when the corpus gives none. */

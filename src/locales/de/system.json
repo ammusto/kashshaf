@@ -80,6 +80,47 @@
   },
   "settings": {
     "title": "Einstellungen",
+    "tabs": {
+      "general": "Allgemein",
+      "display": "Anzeige"
+    },
+    "display": {
+      "areas": {
+        "ui": "Schriftgröße der Oberfläche",
+        "reader": "Schriftgröße im Leser",
+        "results": "Schriftgröße der Ergebnisse",
+        "toc": "Schriftgröße des Inhaltsverzeichnisses",
+        "browser": "Schriftgröße der Textliste"
+      },
+      "sizes": {
+        "smaller": "Kleiner",
+        "normal": "Standard",
+        "larger": "Größer",
+        "muchLarger": "Viel größer"
+      },
+      "apply": "Anwenden",
+      "unapplied": {
+        "title": "Nicht gespeicherte Einstellungen anwenden?",
+        "yes": "Ja",
+        "no": "Nein"
+      },
+      "arabicFont": "Arabische Schrift",
+      "arabicFontScope": "Leseansicht und Inhaltsverzeichnis",
+      "lineHeight": "Zeilenabstand der Leseansicht",
+      "lineHeights": {
+        "compact": "Kompakt",
+        "normal": "Standard",
+        "relaxed": "Locker",
+        "loose": "Weit"
+      },
+      "editorMarks": {
+        "label": "Herausgeberzeichen in der Leseansicht",
+        "description": "Fußnotenziffern, Folioangaben und Trennlinien, die die Druckausgaben in den Text gesetzt haben.",
+        "small": "Klein",
+        "hidden": "Ausgeblendet",
+        "source": "Wie in der Quelle"
+      }
+    },
     "autoCollapseSidebar": {
       "label": "Seitenleiste bei der Suche automatisch einklappen",
       "description": "Bei einer Suche wird die Seitenleiste eingeklappt, damit Ergebnisse und Leseansicht die volle Breite nutzen; Strg+B blendet sie wieder ein."

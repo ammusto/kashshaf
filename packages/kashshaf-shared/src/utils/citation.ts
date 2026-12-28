@@ -347,14 +347,14 @@ function escapeHtml(s: string): string {
     .replace(/"/g, '&quot;');
 }
 
-/** A bibliography entry names its authors in full where the corpus has the full form (5.0.0), else as given. */
+/** A bibliography entry names its authors by the short form, like every other; the full form only where the corpus has no short one. */
 function bibliographyAuthors(c: CitationData): string[] {
-  return c.authors_full.length > 0 ? c.authors_full : c.authors;
+  return c.authors.length > 0 ? c.authors : c.authors_full;
 }
 
-/** The author of the base work, in full where known; `null` for a work that stands on its own. */
+/** The author of the base work, by the short form where known; `null` for a work that stands on its own. */
 export function originalAuthorOf(c: CitationData): string | null {
-  return c.original_author_full || c.original_author || null;
+  return c.original_author || c.original_author_full || null;
 }
 
 // ------------------------------------------------------------- warnings ---

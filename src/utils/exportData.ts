@@ -24,22 +24,19 @@ interface AuthorInfo {
 }
 
 /**
- * Escape a value for CSV format
+ * A value as one TSV cell. Tab-separated text has no quoting, so a tab or a
+ * line break inside a value becomes a space; nothing else needs changing,
+ * whatever commas and quotation marks the text has.
  */
-function escapeCSV(value: string | number | undefined | null): string {
+function tsvCell(value: string | number | undefined | null): string {
   if (value === undefined || value === null) return '';
-  const str = String(value);
-  // If contains comma, quote, or newline, wrap in quotes and escape existing quotes
-  if (str.includes(',') || str.includes('"') || str.includes('\n') || str.includes('\r')) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
+  return String(value).replace(/[\t\r\n]+/g, ' ');
 }
 
 /**
- * Generate CSV content from books metadata
+ * Generate TSV content from books metadata
  */
-export function generateBooksCSV(
+export function generateBooksTSV(
   books: BookMetadata[],
   authorsMap?: Map<number, string>,
   genresMap?: Map<number, string>,
@@ -56,51 +53,51 @@ export function generateBooksCSV(
     const authorName = book.author_id !== undefined && authorsMap ? authorsMap.get(book.author_id) : undefined;
     const genreName = book.genre_id !== undefined && genresMap ? genresMap.get(book.genre_id) : undefined;
     return [
-      escapeCSV(book.id),
-      escapeCSV(book.title),
-      escapeCSV(authorName),
-      escapeCSV(book.author_id),
-      escapeCSV(book.death_ah),
-      escapeCSV(book.century_ah ?? centuryOf(book.death_ah)),
-      escapeCSV(genreName),
-      escapeCSV(book.genre_id),
-      escapeCSV(book.page_count),
-      escapeCSV(book.token_count),
-      escapeCSV(book.corpus),
-      escapeCSV(book.original_id),
-      escapeCSV(book.paginated ? 'Yes' : 'No'),
-      escapeCSV(book.citation_json),
-      ...tagExportValues(tagIndex, book.id).map(escapeCSV),
-    ].join(',');
+      tsvCell(book.id),
+      tsvCell(book.title),
+      tsvCell(authorName),
+      tsvCell(book.author_id),
+      tsvCell(book.death_ah),
+      tsvCell(book.century_ah ?? centuryOf(book.death_ah)),
+      tsvCell(genreName),
+      tsvCell(book.genre_id),
+      tsvCell(book.page_count),
+      tsvCell(book.token_count),
+      tsvCell(book.corpus),
+      tsvCell(book.original_id),
+      tsvCell(book.paginated ? 'Yes' : 'No'),
+      tsvCell(book.citation_json),
+      ...tagExportValues(tagIndex, book.id).map(tsvCell),
+    ].join('\t');
   });
 
-  return UTF8_BOM + [headers.join(','), ...rows].join('\n');
+  return UTF8_BOM + [headers.join('\t'), ...rows].join('\n');
 }
 
 /**
- * Generate CSV content from authors metadata
+ * Generate TSV content from authors metadata
  */
-export function generateAuthorsCSV(authors: AuthorInfo[]): string {
+export function generateAuthorsTSV(authors: AuthorInfo[]): string {
   const headers = [
     'Author', 'Author ID', 'Death Year (AH)', 'Book Count', 'Total Pages', 'Genres'
   ];
 
   const rows = authors.map(author => [
-    escapeCSV(author.author),
-    escapeCSV(author.author_id),
-    escapeCSV(author.death_ah),
-    escapeCSV(author.bookCount),
-    escapeCSV(author.totalPages),
-    escapeCSV(Array.from(author.genres).join('; '))
-  ].join(','));
+    tsvCell(author.author),
+    tsvCell(author.author_id),
+    tsvCell(author.death_ah),
+    tsvCell(author.bookCount),
+    tsvCell(author.totalPages),
+    tsvCell(Array.from(author.genres).join('; '))
+  ].join('\t'));
 
-  return UTF8_BOM + [headers.join(','), ...rows].join('\n');
+  return UTF8_BOM + [headers.join('\t'), ...rows].join('\n');
 }
 
 /**
- * Generate CSV content from search results
+ * Generate TSV content from search results
  */
-export function generateSearchResultsCSV(
+export function generateSearchResultsTSV(
   results: SearchResult[],
   booksMap?: Map<number, BookMetadata>,
   authorsMap?: Map<number, string>,
@@ -118,18 +115,18 @@ export function generateSearchResultsCSV(
     // Death year is metadata, not on the result row.
     const death = book?.death_ah;
     return [
-      escapeCSV(result.id),
-      escapeCSV(book?.title),
-      escapeCSV(authorName),
-      escapeCSV(death),
-      escapeCSV(result.part_label),
-      escapeCSV(result.page_number),
-      escapeCSV(stripHtmlForExport(result.body || '').slice(0, 500)), // Limit context to 500 chars
-      ...tagExportValues(tagIndex, result.id).map(escapeCSV),
-    ].join(',');
+      tsvCell(result.id),
+      tsvCell(book?.title),
+      tsvCell(authorName),
+      tsvCell(death),
+      tsvCell(result.part_label),
+      tsvCell(result.page_number),
+      tsvCell(stripHtmlForExport(result.body || '').slice(0, 500)), // Limit context to 500 chars
+      ...tagExportValues(tagIndex, result.id).map(tsvCell),
+    ].join('\t');
   });
 
-  return UTF8_BOM + [headers.join(','), ...rows].join('\n');
+  return UTF8_BOM + [headers.join('\t'), ...rows].join('\n');
 }
 
 /**
@@ -243,7 +240,7 @@ export function generateSearchResultsXLSX(
   return workbookToUint8Array(workbook);
 }
 
-export type ExportFormat = 'csv' | 'xlsx';
+export type ExportFormat = 'tsv' | 'xlsx';
 
 /**
  * Download file in browser
@@ -261,15 +258,15 @@ function downloadInBrowser(content: string | Uint8Array, fileName: string, mimeT
 }
 
 /**
- * Show save dialog and export CSV data
+ * Show save dialog and export TSV data
  */
-async function exportCSVWithDialog(
+async function exportTSVWithDialog(
   content: string,
   defaultFileName: string
 ): Promise<boolean> {
   if (isWebTarget()) {
     // Web: trigger browser download
-    downloadInBrowser(content, defaultFileName, 'text/csv;charset=utf-8;');
+    downloadInBrowser(content, defaultFileName, 'text/tab-separated-values;charset=utf-8;');
     return true;
   }
 
@@ -278,7 +275,7 @@ async function exportCSVWithDialog(
   const { writeTextFile } = await import('@tauri-apps/plugin-fs');
 
   const filePath = await save({
-    filters: [{ name: 'CSV', extensions: ['csv'] }],
+    filters: [{ name: 'TSV', extensions: ['tsv'] }],
     defaultPath: defaultFileName,
   });
 
@@ -332,10 +329,10 @@ export async function exportBooks(
 ): Promise<boolean> {
   const date = new Date().toISOString().split('T')[0];
 
-  if (format === 'csv') {
-    const fileName = `texts_metadata_${date}.csv`;
-    const content = generateBooksCSV(books, authorsMap, genresMap, tagIndex);
-    return exportCSVWithDialog(content, fileName);
+  if (format === 'tsv') {
+    const fileName = `texts_metadata_${date}.tsv`;
+    const content = generateBooksTSV(books, authorsMap, genresMap, tagIndex);
+    return exportTSVWithDialog(content, fileName);
   } else {
     const fileName = `texts_metadata_${date}.xlsx`;
     const data = generateBooksXLSX(books, authorsMap, genresMap, tagIndex);
@@ -352,10 +349,10 @@ export async function exportAuthors(
 ): Promise<boolean> {
   const date = new Date().toISOString().split('T')[0];
 
-  if (format === 'csv') {
-    const fileName = `authors_metadata_${date}.csv`;
-    const content = generateAuthorsCSV(authors);
-    return exportCSVWithDialog(content, fileName);
+  if (format === 'tsv') {
+    const fileName = `authors_metadata_${date}.tsv`;
+    const content = generateAuthorsTSV(authors);
+    return exportTSVWithDialog(content, fileName);
   } else {
     const fileName = `authors_metadata_${date}.xlsx`;
     const data = generateAuthorsXLSX(authors);
@@ -376,10 +373,10 @@ export async function exportSearchResults(
 ): Promise<boolean> {
   const date = new Date().toISOString().split('T')[0];
 
-  if (format === 'csv') {
-    const fileName = `search_results_${date}.csv`;
-    const content = generateSearchResultsCSV(results, booksMap, authorsMap, genresMap, tagIndex);
-    return exportCSVWithDialog(content, fileName);
+  if (format === 'tsv') {
+    const fileName = `search_results_${date}.tsv`;
+    const content = generateSearchResultsTSV(results, booksMap, authorsMap, genresMap, tagIndex);
+    return exportTSVWithDialog(content, fileName);
   } else {
     const fileName = `search_results_${date}.xlsx`;
     const data = generateSearchResultsXLSX(results, booksMap, authorsMap, genresMap, tagIndex);

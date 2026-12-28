@@ -9,7 +9,7 @@ import { PAGE_SIZE, MAX_RESULTS, EXPORT_MAX_RESULTS } from '../constants/search'
 import { collectExportRows, pageFetcherFor, type ExportProgress } from '../utils/exportResults';
 import { addToHistory } from '../utils/storage';
 import { useSearchTabsContext } from '../contexts/SearchTabsContext';
-import { generateDisplayPatterns } from '../utils/namePatterns';
+import { booksAfterCutoff, generateDisplayPatterns, nameDeathYear } from '../utils/namePatterns';
 
 export interface UseSearchOptions {
   selectedBookIds: Set<number>;
@@ -252,13 +252,23 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
       type: 'name',
       namePatterns: displayPatterns,
       displayPatterns: displayPatterns,
+      nameForms: nameFormData,
     };
 
     const tabId = createTab(label, fullQuery, 'names', searchContext);
 
     try {
       const forms: NameSearchFormAPI[] = displayPatterns.map(patterns => ({ patterns, expand: true }));
-      const filters = getFilters();
+      let filters = getFilters();
+      // A death year: the texts of authors who died well before it are left
+      // out. The narrowed list is kept on the tab, so that every later page
+      // of this search, and its export, run over the same texts.
+      const deathAh = nameFormData.length > 0 ? nameDeathYear(nameFormData[0]) : null;
+      if (deathAh !== null) {
+        const books = await api.getAllBooks();
+        filters = { book_ids: booksAfterCutoff(deathAh, books, filters.book_ids ?? null) };
+        updateTab(tabId, { searchContext: { ...searchContext, nameFilters: filters } });
+      }
       const results = await api.nameSearch(forms, filters, PAGE_SIZE, 0);
       updateTab(tabId, { searchResults: results, loading: false });
       scheduleStatusPolls(tabId, results);
@@ -298,7 +308,7 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
 
       if (searchContext.type === 'name' && searchContext.namePatterns) {
         const forms: NameSearchFormAPI[] = searchContext.namePatterns.map(patterns => ({ patterns, expand: true }));
-        moreResults = await api.nameSearch(forms, filters, PAGE_SIZE, currentCount);
+        moreResults = await api.nameSearch(forms, searchContext.nameFilters ?? filters, PAGE_SIZE, currentCount);
       } else if (searchContext.type === 'proximity' && searchContext.proximityQuery) {
         moreResults = await api.proximitySearch(searchContext.proximityQuery, filters, PAGE_SIZE, currentCount);
       } else if (searchContext.type === 'combined' && searchContext.combinedQuery) {

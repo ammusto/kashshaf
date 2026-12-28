@@ -4,6 +4,8 @@ import { useVirtualizer } from '@tanstack/react-virtual';
 import type { SearchResult } from '../../types';
 import { ROW_HEIGHT } from '../../constants/search';
 import { SearchResultRow } from './SearchResultRow';
+import { scaledRowHeight, useFontScale } from '../../utils/fontSizes';
+import type { NameMatch } from '../../utils/nameMatch';
 
 interface VirtualizedResultsListProps {
   results: SearchResult[];
@@ -20,6 +22,10 @@ interface VirtualizedResultsListProps {
   selected?: SelectedPage | null;
   /** Opens a result beside the main reader. */
   onOpenSecond?: (result: SearchResult) => void;
+  /** A name search: each row's fit to the name. */
+  nameMatchOf?: (result: SearchResult) => NameMatch | null;
+  /** How many rows have been fetched, when `results` is a filtered share of them: what paging goes by. */
+  loadedCount?: number;
 }
 
 /** A result row's identity: a page of a book. */
@@ -40,18 +46,27 @@ export function VirtualizedResultsList({
   maxResults,
   selected = null,
   onOpenSecond,
+  nameMatchOf,
+  loadedCount,
 }: VirtualizedResultsListProps) {
   const { t } = useTranslation('results');
   const parentRef = useRef<HTMLDivElement>(null);
 
+  // A row is as tall as the results' text size asks (Settings > Display).
+  const rowHeight = scaledRowHeight(ROW_HEIGHT, useFontScale('results'));
   const virtualizer = useVirtualizer({
     count: results.length,
     getScrollElement: () => parentRef.current,
-    estimateSize: () => ROW_HEIGHT,
+    estimateSize: () => rowHeight,
     overscan: 5,
   });
+  useEffect(() => {
+    virtualizer.measure?.();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rowHeight]);
 
-  const hasMore = !loadedAll && (results.length < totalHits || wasCapped) && results.length < maxResults;
+  const loaded = loadedCount ?? results.length;
+  const hasMore = !loadedAll && (loaded < totalHits || wasCapped) && loaded < maxResults;
 
   // Reaching the foot of the list loads the next page. A sentinel rather than
   // a scroll threshold: it fires when the foot comes into view however it got
@@ -75,10 +90,10 @@ export function VirtualizedResultsList({
     );
     io.observe(sentinel);
     return () => io.disconnect();
-  }, [hasMore, loadingMore, results.length]);
+  }, [hasMore, loadingMore, results.length, loaded]);
 
   return (
-    <div className="flex-1 min-h-0 flex flex-col">
+    <div className="flex-1 min-h-0 flex flex-col" data-font-area="results">
       {/* The column header stands above the scroller, so the scrollbar starts at the first row. The padding
           on the scrollbar's side keeps the columns over the rows'. */}
       <div className="flex-shrink-0 bg-white border-b border-app-border-medium pe-4">
@@ -120,8 +135,10 @@ export function VirtualizedResultsList({
             >
               <SearchResultRow
                 result={result}
+                style={{ height: rowHeight }}
                 onClick={() => onResultClick(result)}
                 onOpenSecond={onOpenSecond ? () => onOpenSecond(result) : undefined}
+                nameMatch={nameMatchOf?.(result)}
                 selected={
                   selected !== null &&
                   selected.id === result.id &&

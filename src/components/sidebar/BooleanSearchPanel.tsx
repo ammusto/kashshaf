@@ -3,6 +3,7 @@ import type { SearchInput, CombinedSearchQuery } from '../../types/search';
 import { useSearchForm } from '../../contexts/SearchFormContext';
 import { SearchInputRow } from './SearchInputRow';
 import { AddRowButton } from './AddRowButton';
+import { FormHeader } from './FormHeader';
 import { validateWildcard } from '../../utils/wildcardValidation';
 import { useOperatingMode } from '../../contexts/OperatingModeContext';
 
@@ -84,21 +85,16 @@ export function BooleanSearchPanel({
     }
   };
 
+  // Anything but the form as it starts: one empty surface term on each side.
+  const asStarted = (inputs: SearchInput[]) =>
+    inputs.length === 1 && inputs[0].query === '' && inputs[0].mode === 'surface' && !inputs[0].cliticToggle && inputs[0].readings === undefined;
+  const changed = !asStarted(andInputs) || !asStarted(orInputs);
+
   const hasValidQuery = andInputs.some((inp) => inp.query.trim()) || orInputs.some((inp) => inp.query.trim());
 
   return (
     <div className="space-y-3 flex-1 flex flex-col min-h-0 overflow-hidden" onKeyDown={handleKeyDown}>
-      <div className="flex items-center justify-between flex-shrink-0">
-        <label className="text-xs font-semibold text-app-text-secondary uppercase tracking-wide">
-          {t('form.heading')}
-        </label>
-        <button
-          onClick={handleClear}
-          className="text-xs text-app-text-tertiary hover:text-red-500 transition-colors"
-        >
-          {t('form.reset')}
-        </button>
-      </div>
+      <FormHeader heading={t('form.heading')} changed={changed} onClear={handleClear} />
 
       {/* AND/OR Tab Toggle */}
       <div className="flex gap-1 h-8 flex-shrink-0">

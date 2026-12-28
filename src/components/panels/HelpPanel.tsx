@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import { ExperimentalBadge } from '../shared/ExperimentalBadge';
@@ -22,7 +22,9 @@ function TabButton({ id, label, active, onClick }: TabButtonProps) {
   return (
     <button
       onClick={() => onClick(id)}
-      className={`px-4 py-2 text-sm font-medium rounded-t-lg transition-colors
+      data-help-tab={id}
+      aria-current={active || undefined}
+      className={`flex-shrink-0 whitespace-nowrap px-4 py-2 text-sm font-medium rounded-t-lg transition-colors
         ${active
           ? 'bg-white text-app-accent border-t border-x border-app-border-light'
           : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-accent-light'
@@ -405,9 +407,38 @@ function FeaturesTab() {
   );
 }
 
+/** Where the reader was in Help: the page and how far down it. */
+export interface HelpPlace {
+  tab: HelpTab;
+  scrollTop: number;
+}
+
+/** An arrow at an end of the strip of pages: towards the first page, or on towards the last. */
+function StripArrow({ back = false, disabled, label, onClick }: { back?: boolean; disabled: boolean; label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={label}
+      className={`flex-shrink-0 w-7 h-9 flex items-center justify-center rounded transition-colors ${
+        disabled ? 'text-gray-300 cursor-not-allowed' : 'text-app-text-secondary hover:bg-app-accent-light hover:text-app-text-primary'
+      }`}
+    >
+      <svg className="w-4 h-4 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={back ? 'M15 19l-7-7 7-7' : 'M9 5l7 7-7 7'} />
+      </svg>
+    </button>
+  );
+}
+
 interface HelpPanelProps {
-  /** The page it opens at. */
+  /** The page it opens at, and how far down: where Help was left, so closing and reopening it loses nothing. */
   initialTab?: HelpTab;
+  initialScrollTop?: number;
+  /** Told of every change of page and of scroll position, for the owner to open Help there again. */
+  onPlaceChange?: (place: HelpPlace) => void;
   /** Whether the pages on experimental features are listed. */
   showExperimental?: boolean;
   onClose: () => void;
@@ -415,10 +446,77 @@ interface HelpPanelProps {
   onBugReport?: () => void;
 }
 
-export function HelpPanel({ onClose, onBugReport, initialTab = 'overview', showExperimental = false }: HelpPanelProps) {
+export function HelpPanel({
+  onClose,
+  onBugReport,
+  initialTab = 'overview',
+  initialScrollTop = 0,
+  onPlaceChange,
+  showExperimental = false,
+}: HelpPanelProps) {
   const { t } = useTranslation('help');
   const [activeTab, setActiveTab] = useState<HelpTab>(initialTab);
   useEscape(onClose);
+
+  const contentRef = useRef<HTMLDivElement>(null);
+  const placeChanged = useRef(onPlaceChange);
+  placeChanged.current = onPlaceChange;
+
+  // Opens where it was left.
+  useLayoutEffect(() => {
+    if (contentRef.current && initialScrollTop > 0) contentRef.current.scrollTop = initialScrollTop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // A page chosen from the strip starts at its top.
+  const chooseTab = useCallback((id: HelpTab) => {
+    setActiveTab(id);
+    if (contentRef.current) contentRef.current.scrollTop = 0;
+    placeChanged.current?.({ tab: id, scrollTop: 0 });
+  }, []);
+
+  // The strip of pages. When the panel is too narrow for all of them it
+  // scrolls, with an arrow at each end, as the search tabs do; a tab is
+  // always as wide as its label.
+  const stripRef = useRef<HTMLDivElement>(null);
+  const [overflowing, setOverflowing] = useState(false);
+  const [canScrollBack, setCanScrollBack] = useState(false);
+  const [canScrollOn, setCanScrollOn] = useState(false);
+  const updateStrip = useCallback(() => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const room = strip.scrollWidth - strip.clientWidth;
+    // In a right-to-left interface scrollLeft runs from 0 down to a negative number.
+    const scrolled = Math.abs(strip.scrollLeft);
+    setOverflowing(room > 1);
+    setCanScrollBack(scrolled > 1);
+    setCanScrollOn(scrolled < room - 1);
+  }, []);
+  useEffect(() => {
+    updateStrip();
+    const strip = stripRef.current;
+    window.addEventListener('resize', updateStrip);
+    // The panel is also resized by the sidebar's splitter and by folding it.
+    const observer = typeof ResizeObserver !== 'undefined' && strip ? new ResizeObserver(updateStrip) : null;
+    if (observer && strip) observer.observe(strip);
+    return () => {
+      window.removeEventListener('resize', updateStrip);
+      observer?.disconnect();
+    };
+  }, [updateStrip, showExperimental]);
+  const scrollStrip = (towardsEnd: boolean) => {
+    const strip = stripRef.current;
+    if (!strip) return;
+    const rtl = document.documentElement.dir === 'rtl';
+    strip.scrollBy({ left: (towardsEnd ? 1 : -1) * (rtl ? -1 : 1) * 200, behavior: 'smooth' });
+  };
+  // The open page's tab is never left out of sight.
+  useEffect(() => {
+    const strip = stripRef.current;
+    const tab = strip?.querySelector<HTMLElement>(`[data-help-tab="${activeTab}"]`);
+    tab?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+    updateStrip();
+  }, [activeTab, updateStrip]);
 
   const tabs: { id: HelpTab; label: string }[] = [
     { id: 'overview', label: t('panel.tabs.overview') },
@@ -482,20 +580,33 @@ export function HelpPanel({ onClose, onBugReport, initialTab = 'overview', showE
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 px-6 pt-4 bg-app-surface border-b border-app-border-light">
-        {tabs.map(tab => (
-          <TabButton
-            key={tab.id}
-            id={tab.id}
-            label={tab.label}
-            active={activeTab === tab.id}
-            onClick={setActiveTab}
-          />
-        ))}
+      <div className="flex items-end gap-1 px-6 pt-4 bg-app-surface border-b border-app-border-light flex-shrink-0">
+        {overflowing && (
+          <StripArrow back disabled={!canScrollBack} label={t('panel.scrollTabsBack')} onClick={() => scrollStrip(false)} />
+        )}
+        <div ref={stripRef} onScroll={updateStrip} className="flex gap-1 flex-1 min-w-0 overflow-hidden" data-testid="help-tabs">
+          {tabs.map(tab => (
+            <TabButton
+              key={tab.id}
+              id={tab.id}
+              label={tab.label}
+              active={activeTab === tab.id}
+              onClick={chooseTab}
+            />
+          ))}
+        </div>
+        {overflowing && (
+          <StripArrow disabled={!canScrollOn} label={t('panel.scrollTabsOn')} onClick={() => scrollStrip(true)} />
+        )}
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-y-auto p-6">
+      <div
+        ref={contentRef}
+        onScroll={(e) => placeChanged.current?.({ tab: activeTab, scrollTop: e.currentTarget.scrollTop })}
+        className="flex-1 overflow-y-auto p-6"
+        data-testid="help-content"
+      >
         <div className="max-w-3xl">
           {renderContent()}
         </div>

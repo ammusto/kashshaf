@@ -80,6 +80,47 @@
   },
   "settings": {
     "title": "Paramètres",
+    "tabs": {
+      "general": "Général",
+      "display": "Affichage"
+    },
+    "display": {
+      "areas": {
+        "ui": "Taille du texte de l'interface",
+        "reader": "Taille du texte du lecteur",
+        "results": "Taille du texte des résultats",
+        "toc": "Taille du texte de la table des matières",
+        "browser": "Taille du texte de l'explorateur de textes"
+      },
+      "sizes": {
+        "smaller": "Plus petite",
+        "normal": "Par défaut",
+        "larger": "Plus grande",
+        "muchLarger": "Beaucoup plus grande"
+      },
+      "apply": "Appliquer",
+      "unapplied": {
+        "title": "Appliquer les réglages non enregistrés ?",
+        "yes": "Oui",
+        "no": "Non"
+      },
+      "arabicFont": "Police arabe",
+      "arabicFontScope": "Lecteur et table des matières",
+      "lineHeight": "Interligne du lecteur",
+      "lineHeights": {
+        "compact": "Compact",
+        "normal": "Par défaut",
+        "relaxed": "Aéré",
+        "loose": "Large"
+      },
+      "editorMarks": {
+        "label": "Marques des éditeurs dans le lecteur",
+        "description": "Appels de note, références de folio et filets que les éditions imprimées ont ajoutés au texte.",
+        "small": "Petites",
+        "hidden": "Masquées",
+        "source": "Comme dans la source"
+      }
+    },
     "autoCollapseSidebar": {
       "label": "Réduire automatiquement le panneau de recherche lors d'une recherche",
       "description": "Une recherche replie le panneau latéral pour laisser toute la largeur aux résultats et au lecteur ; Ctrl+B le rouvre."

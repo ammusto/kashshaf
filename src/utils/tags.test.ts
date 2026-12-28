@@ -5,7 +5,7 @@ import {
   UNTAGGED, buildTagIndex, comparePrimarySubject, countTags, emptyTagFilter, matchesTags, setAllOf, specificTags,
   tagExportValues, tagLabel, toggleTag, TAG_EXPORT_HEADERS,
 } from './tags';
-import { generateBooksCSV } from './exportData';
+import { generateBooksTSV } from './exportData';
 
 /**
  * Tags are whatever the corpus holds: the ids, slugs and relation values
@@ -131,11 +131,11 @@ describe('a book in a list and an export', () => {
 
   it('adds tag columns to an export, and none without tags', () => {
     expect(tagExportValues(index, 2)).toEqual(['fiqh', 'fiqh', 'commentary', 'Ḥanafī', '', 'commentary_on: الهداية']);
-    const tagged = generateBooksCSV(books.slice(1, 2), undefined, undefined, index).split('\n');
-    expect(tagged[0]).toContain(`Genre,Genre ID`);
-    expect(tagged[0].endsWith(TAG_EXPORT_HEADERS.join(','))).toBe(true);
-    expect(tagged[1].endsWith('fiqh,fiqh,commentary,Ḥanafī,,commentary_on: الهداية')).toBe(true);
-    const plain = generateBooksCSV(books.slice(1, 2), undefined, undefined, buildTagIndex(null)).split('\n');
+    const tagged = generateBooksTSV(books.slice(1, 2), undefined, undefined, index).split('\n');
+    expect(tagged[0]).toContain(`Genre\tGenre ID`);
+    expect(tagged[0].endsWith(TAG_EXPORT_HEADERS.join('\t'))).toBe(true);
+    expect(tagged[1].endsWith('fiqh\tfiqh\tcommentary\tḤanafī\t\tcommentary_on: الهداية')).toBe(true);
+    const plain = generateBooksTSV(books.slice(1, 2), undefined, undefined, buildTagIndex(null)).split('\n');
     expect(plain[0].endsWith('Citation JSON')).toBe(true);
   });
 });

@@ -143,7 +143,7 @@ const app = () =>
 /** The app with a text open in the main reader, from a Terms search. */
 async function boot() {
   app();
-  await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('All Texts'));
+  await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('(All)'));
   fireEvent.change(screen.getByPlaceholderText('ابحث'), { target: { value: 'رسول' } });
   fireEvent.click(screen.getByRole('button', { name: 'Search' }));
   await waitFor(() => expect(screen.getByTestId('reader-pane').querySelector('[data-page-index="0"] [data-token="4"]')).toBeTruthy());
@@ -484,7 +484,7 @@ describe('a search that finds nothing', () => {
   it('says so in the reader as well as in the results', async () => {
     vi.mocked(api.combinedSearch).mockResolvedValueOnce({ query: 'x', mode: 'surface', total_hits: 0, results: [], elapsed_ms: 1 } as unknown as SearchResults);
     app();
-    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('All Texts'));
+    await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('(All)'));
     expect(screen.getByTestId('reader-pane')).toHaveClass('bg-app-bg');
     fireEvent.change(screen.getByPlaceholderText('ابحث'), { target: { value: 'رسول' } });
     fireEvent.click(screen.getByRole('button', { name: 'Search' }));

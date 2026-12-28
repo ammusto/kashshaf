@@ -207,7 +207,7 @@
         "filter": "Nach Autor, Todesjahr, Titel und Schlagwörtern filtern: Thema, Form, Zugehörigkeit und Region (nach Gattung in einem Korpus ohne Schlagwörter)",
         "sort": "Nach jeder Spalte sortieren",
         "cite": "Eine Literaturangabe im Chicago- oder MLA-Stil kopieren",
-        "export": "Gefilterte oder vollständige Metadaten als CSV oder Excel exportieren",
+        "export": "Gefilterte oder vollständige Metadaten als TSV oder Excel exportieren",
         "counts": "Wort- und Seitenzahlen jedes Textes einsehen"
       }
     },
@@ -233,7 +233,7 @@
       "intro": "Suchergebnisse lassen sich für die externe Auswertung exportieren:",
       "items": {
         "button": "Auf die Exportschaltfläche in der Kopfzeile des Ergebnisbereichs klicken",
-        "limits": "Bis zu 2.000 Zeilen, als CSV oder Excel, mit Metadaten, Band und Seite sowie dem gefundenen Text"
+        "limits": "Bis zu 2.000 Zeilen, als TSV oder Excel, mit Metadaten, Band und Seite sowie dem gefundenen Text"
       }
     },
     "sideBySide": {
@@ -294,7 +294,9 @@
       "mcp": "MCP"
     },
     "title": "Hilfe und Dokumentation",
-    "close": "Hilfe schließen"
+    "close": "Hilfe schließen",
+    "scrollTabsBack": "Zu den vorherigen Reitern blättern",
+    "scrollTabsOn": "Zu den weiteren Reitern blättern"
   },
   "mcp": {
     "os": {
