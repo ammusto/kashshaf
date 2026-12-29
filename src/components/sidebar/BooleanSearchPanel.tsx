@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useOverflows } from '../../hooks/useOverflows';
 import type { SearchInput, CombinedSearchQuery } from '../../types/search';
 import { useSearchForm } from '../../contexts/SearchFormContext';
 import { SearchInputRow } from './SearchInputRow';
@@ -90,6 +92,9 @@ export function BooleanSearchPanel({
     inputs.length === 1 && inputs[0].query === '' && inputs[0].mode === 'surface' && !inputs[0].cliticToggle && inputs[0].readings === undefined;
   const changed = !asStarted(andInputs) || !asStarted(orInputs);
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrolls = useOverflows(scrollRef);
+
   const hasValidQuery = andInputs.some((inp) => inp.query.trim()) || orInputs.some((inp) => inp.query.trim());
 
   return (
@@ -119,7 +124,8 @@ export function BooleanSearchPanel({
       </div>
 
       {/* Search Inputs (scrollable) */}
-      <div className="flex-1 overflow-y-auto space-y-2 min-h-0">
+      {/* When the terms outgrow the panel and scroll, a gap keeps the scrollbar off their boxes. */}
+      <div ref={scrollRef} className={`flex-1 overflow-y-auto space-y-2 min-h-0 ${scrolls ? 'pe-2' : ''}`}>
         {currentInputs.map((input) => (
           <SearchInputRow
             key={input.id}

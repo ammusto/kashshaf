@@ -9,6 +9,7 @@ import { PAGE_SIZE, MAX_RESULTS, EXPORT_MAX_RESULTS } from '../constants/search'
 import { collectExportRows, pageFetcherFor, type ExportProgress } from '../utils/exportResults';
 import { addToHistory } from '../utils/storage';
 import { useSearchTabsContext } from '../contexts/SearchTabsContext';
+import { useBooksOptional } from '../contexts/BooksContext';
 import { booksAfterCutoff, generateDisplayPatterns, nameDeathYear } from '../utils/namePatterns';
 
 export interface UseSearchOptions {
@@ -101,6 +102,7 @@ function generateNameDisplayLabel(forms: NameFormData[], fallback = 'Name Search
 export function useSearch(options: UseSearchOptions): UseSearchReturn {
   const { selectedBookIds, loadResultIntoTab, api } = options;
   const { activeTab, createTab: createTabFromContext, updateTab, updateTabWith } = useSearchTabsContext();
+  const catalogue = useBooksOptional();
 
   // A walk-backed response that came back before its walk finished carries
   // `complete: false`. Poll the walk once after 500 ms and once more after a
@@ -265,7 +267,10 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
       // of this search, and its export, run over the same texts.
       const deathAh = nameFormData.length > 0 ? nameDeathYear(nameFormData[0]) : null;
       if (deathAh !== null) {
-        const books = await api.getAllBooks();
+        // The catalogue the app already holds; asking for it again costs a
+        // full reload of the book list, which on the desktop holds the window.
+        const loaded = catalogue?.books ?? [];
+        const books = loaded.length > 0 ? loaded : await api.getAllBooks();
         filters = { book_ids: booksAfterCutoff(deathAh, books, filters.book_ids ?? null) };
         updateTab(tabId, { searchContext: { ...searchContext, nameFilters: filters } });
       }
@@ -288,7 +293,7 @@ export function useSearch(options: UseSearchOptions): UseSearchReturn {
     }
 
     return { displayPatterns };
-  }, [createTab, updateTab, getFilters, addSearchToHistory, loadResultIntoTab, api, scheduleStatusPolls]);
+  }, [createTab, updateTab, getFilters, addSearchToHistory, loadResultIntoTab, api, scheduleStatusPolls, catalogue]);
 
   // Load more results handler (works for all search types)
   const handleLoadMore = useCallback(async () => {

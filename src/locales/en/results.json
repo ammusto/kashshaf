@@ -39,7 +39,7 @@
     "allLoaded_other": "All {{shown}} results loaded"
   },
   "row": {
-    "openSideBySide": "Open beside the main text",
+    "openSideBySide": "Open in second window",
     "bookFallbackTitle": "Book {{id}}"
   },
   "citation": {

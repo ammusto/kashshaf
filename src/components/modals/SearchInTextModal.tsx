@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
+import { CANCEL_BUTTON } from '../ui/buttons';
 
 interface SearchInTextModalProps {
   /** The text in the reader, or the collection, for the heading. */
@@ -38,7 +39,7 @@ export function SearchInTextModal({ bookTitle, title, prompt, onAdd, onClear, on
         onClick={(e) => e.stopPropagation()}
       >
         <div className="px-6 py-4 border-b border-app-border-light">
-          <h2 id="search-in-text-title" className="text-lg font-semibold text-app-text-primary">
+          <h2 id="search-in-text-title" className="text-lg font-semibold text-app-text-primary text-center">
             {title ?? t('searchInText.title')}
           </h2>
           <p className="text-2xl leading-relaxed text-app-text-primary font-arabic text-center mt-3 line-clamp-2" dir="auto">
@@ -46,31 +47,30 @@ export function SearchInTextModal({ bookTitle, title, prompt, onAdd, onClear, on
           </p>
         </div>
         <div className="px-6 py-5">
-          <p className="text-app-text-primary leading-relaxed">
+          <p className="text-app-text-primary leading-relaxed text-center">
             {prompt ?? t('searchInText.prompt')}
           </p>
         </div>
-        <div className="px-6 py-4 border-t border-app-border-light flex justify-end gap-2">
+        <div className="px-6 py-4 border-t border-app-border-light flex justify-center gap-3">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-md text-sm font-medium text-app-text-secondary
-                       hover:bg-app-surface-variant transition-colors"
+            className={CANCEL_BUTTON}
           >
             {t('common.cancel')}
           </button>
           <button
             type="button"
             onClick={onClear}
-            className="px-4 py-2 rounded-md text-sm font-medium bg-app-surface-variant text-app-text-primary
-                       border border-app-border-light hover:bg-app-accent-light hover:text-app-accent transition-colors"
+            className="h-9 px-4 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary
+                       hover:bg-app-surface-variant transition-colors shadow-sm"
           >
             {t('searchInText.clearSelection')}
           </button>
           <button
             type="button"
             onClick={onAdd}
-            className="px-4 py-2 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary
+            className="h-9 px-4 rounded-md text-sm font-medium bg-white border border-app-border-strong text-app-text-primary
                        hover:bg-app-surface-variant transition-colors shadow-sm"
           >
             {t('searchInText.addToSelection')}

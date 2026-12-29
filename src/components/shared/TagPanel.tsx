@@ -244,8 +244,14 @@ function TagColumn({
   );
 }
 
-/** The button that shows and hides the panel, where the genre dropdown was. */
-export function TagPanelButton({ filter, open, onToggle }: { filter: TagFilter; open: boolean; onToggle: () => void }) {
+/**
+ * The button that shows and hides the panel, where the genre dropdown was.
+ * It says what a click will do, Show Filters or Hide Filters, with how many
+ * are set, and is one width whichever it says: nothing beside it moves when
+ * it is pressed. In the text browser (`large`) it is the size of the fields
+ * beside it.
+ */
+export function TagPanelButton({ filter, open, onToggle, large = false }: { filter: TagFilter; open: boolean; onToggle: () => void; large?: boolean }) {
   const { t } = useTranslation('catalog');
   const n = tagFilterSize(filter);
   return (
@@ -253,16 +259,14 @@ export function TagPanelButton({ filter, open, onToggle }: { filter: TagFilter; 
       type="button"
       onClick={onToggle}
       aria-expanded={open}
-      className={`h-8 px-3 text-xs font-medium rounded border flex items-center gap-1.5 whitespace-nowrap transition-colors ${
+      className={`${large ? 'h-10 w-44 text-sm' : 'h-8 w-36 text-xs'} flex-shrink-0 px-2 rounded-md font-medium whitespace-nowrap truncate transition-colors ${
         open
-          ? 'bg-app-surface-variant border-app-selected-outline text-app-text-primary'
-          : 'bg-white border-app-border-medium text-app-text-primary hover:bg-app-row-hover'
+          ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+          : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
       }`}
     >
-      {n > 0 ? t('tags.buttonActive', { n }) : t('tags.button')}
-      <svg className={`w-3 h-3 transition-transform ${open ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-      </svg>
+      {t(open ? 'tags.hideFilters' : 'tags.showFilters')}
+      {n > 0 && ` (${n})`}
     </button>
   );
 }

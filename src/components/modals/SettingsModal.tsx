@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { CANCEL_BUTTON } from '../ui/buttons';
+import { CornerClose } from '../ui/buttons';
 import { Trans, useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import { ExperimentalModal } from './ExperimentalModal';
@@ -7,8 +9,40 @@ import { useOperatingMode } from '../../contexts/OperatingModeContext';
 import type { DataDirInfo } from '../../types';
 import { isDesktopTarget } from '../../utils/platform';
 import type { UiSettings } from '../../utils/uiSettings';
-import { getFontSizes, sameFontSizes, saveFontSizes, type FontSizes } from '../../utils/fontSizes';
+import { FONT_SIZE_DEFAULTS, getFontSizes, sameFontSizes, saveFontSizes, type FontSizes } from '../../utils/fontSizes';
 import { DisplaySettings } from './DisplaySettings';
+
+/** Default, on the Display page: asked about before the settings go back to the application's own. */
+function DefaultsPrompt({ onConfirm, onCancel }: { onConfirm: () => void; onCancel: () => void }) {
+  const { t } = useTranslation('system');
+  useEscape(onCancel);
+  return (
+    <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]" onClick={onCancel}>
+      <div
+        role="alertdialog"
+        aria-labelledby="display-defaults-title"
+        className="bg-white rounded-xl shadow-2xl w-[420px] p-6"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <h3 id="display-defaults-title" className="text-base font-semibold text-app-text-primary">
+          {t('settings.display.defaults.confirm')}
+        </h3>
+        <div className="mt-6 flex justify-end gap-3">
+          <button onClick={onCancel} className={CANCEL_BUTTON}>
+            {t('common.cancel')}
+          </button>
+          <button
+            autoFocus
+            onClick={onConfirm}
+            className="h-9 px-5 rounded-md text-sm font-medium bg-app-brand text-white hover:bg-app-brand-hover shadow-sm transition-colors"
+          >
+            {t('settings.display.defaults.reset')}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 /** Closing with text sizes chosen but not applied: apply them, drop them, or stay. */
 function UnappliedPrompt({ onYes, onNo, onCancel }: { onYes: () => void; onNo: () => void; onCancel: () => void }) {
@@ -28,7 +62,7 @@ function UnappliedPrompt({ onYes, onNo, onCancel }: { onYes: () => void; onNo: (
         <div className="mt-6 flex justify-end gap-3">
           <button
             onClick={onCancel}
-            className="px-4 py-2 rounded-md text-sm font-medium text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+            className={CANCEL_BUTTON}
           >
             {t('common.cancel')}
           </button>
@@ -89,6 +123,7 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
   const [draft, setDraft] = useState<FontSizes>(applied);
   const unapplied = !sameFontSizes(draft, applied);
   const [askUnapplied, setAskUnapplied] = useState(false);
+  const [askDefaults, setAskDefaults] = useState(false);
   const apply = () => {
     setApplied(draft);
     void saveFontSizes(draft);
@@ -155,7 +190,7 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
       <div className="bg-white rounded-xl shadow-2xl w-[600px] min-w-[600px] max-h-[90vh] flex flex-col" onClick={(e) => e.stopPropagation()}>
         <div className="px-6 py-4 border-b border-app-border-light flex items-center justify-between flex-shrink-0">
           <h2 className="text-lg font-semibold text-app-text-primary">{t('settings.title')}</h2>
-          <button onClick={requestClose} aria-label={t('common.close')} className="text-app-text-tertiary hover:text-app-text-primary text-xl leading-none">×</button>
+          <CornerClose onClick={requestClose} />
         </div>
 
         <div className="px-6 pt-3 flex gap-2 flex-shrink-0" role="tablist">
@@ -315,6 +350,15 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
         <div className="px-6 py-4 border-t border-app-border-light flex justify-end gap-3 flex-shrink-0">
           {page === 'display' && (
             <button
+              onClick={() => setAskDefaults(true)}
+              data-testid="display-defaults"
+              className="me-auto px-4 py-2 rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors"
+            >
+              {t('settings.display.defaults.button')}
+            </button>
+          )}
+          {page === 'display' && (
+            <button
               onClick={apply}
               disabled={!unapplied}
               className="px-4 py-2 rounded-md bg-app-brand text-white hover:bg-app-brand-hover shadow-sm transition-colors
@@ -340,6 +384,18 @@ export function SettingsModal({ onClose, isOnlineMode, ui, onUiChange }: Setting
         }}
         onNo={onClose}
         onCancel={() => setAskUnapplied(false)}
+      />
+    )}
+    {askDefaults && (
+      <DefaultsPrompt
+        onConfirm={() => {
+          // Back to the application's own display settings, in force at once.
+          setDraft(FONT_SIZE_DEFAULTS);
+          setApplied(FONT_SIZE_DEFAULTS);
+          void saveFontSizes(FONT_SIZE_DEFAULTS);
+          setAskDefaults(false);
+        }}
+        onCancel={() => setAskDefaults(false)}
       />
     )}
     {askExperimental && (

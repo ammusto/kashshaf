@@ -1,4 +1,6 @@
 import { useState, useEffect } from 'react';
+import { CANCEL_BUTTON } from '../ui/buttons';
+import { CornerClose } from '../ui/buttons';
 import { Trans, useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 
@@ -78,19 +80,11 @@ export function SaveCollectionModal({
 
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-[60]">
-      <div className="bg-white rounded-xl shadow-2xl w-[400px] flex flex-col">
+      <div className="bg-white rounded-xl shadow-2xl w-[560px] max-w-[95vw] flex flex-col">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
           <h2 className="text-lg font-semibold text-app-text-primary">{title ?? t('saveCollection.title')}</h2>
-          <button
-            onClick={onClose}
-            disabled={saving}
-            className="p-2 rounded-md hover:bg-app-surface-variant transition-colors disabled:opacity-50"
-          >
-            <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <CornerClose onClick={onClose} disabled={saving} />
         </div>
 
         {/* Content */}
@@ -151,7 +145,7 @@ export function SaveCollectionModal({
           <button
             onClick={onClose}
             disabled={saving}
-            className="px-4 py-2 text-app-text-secondary hover:bg-app-surface-variant rounded-md transition-colors disabled:opacity-50"
+            className={`${CANCEL_BUTTON} disabled:opacity-50`}
           >
             {t('common.cancel')}
           </button>

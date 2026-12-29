@@ -1,4 +1,6 @@
 import { useTranslation } from 'react-i18next';
+import { CANCEL_BUTTON } from '../ui/buttons';
+import { CornerClose } from '../ui/buttons';
 import { useEscape } from '../../hooks/useEscape';
 import { BUG_EMAIL, REPO_URL } from '../../utils/bugReport';
 import { openExternal } from '../../utils/openExternal';
@@ -21,24 +23,27 @@ export function AboutModal({ onClose, version, target, corpusVersion }: AboutMod
       <div className="bg-white rounded-xl shadow-2xl w-[420px] max-w-[95vw] flex flex-col" onClick={(e) => e.stopPropagation()} role="dialog" aria-labelledby="about-title">
         <div className="px-6 py-4 border-b border-app-border-light flex items-center justify-between">
           <h2 id="about-title" className="text-lg font-semibold text-app-text-primary">{t('about.title')}</h2>
-          <button onClick={onClose} aria-label={t('common.close')} className="text-app-text-tertiary hover:text-app-text-primary text-xl leading-none">×</button>
+          <CornerClose onClick={onClose} />
         </div>
         <div className="px-6 py-5 space-y-2 text-sm text-app-text-primary">
           <p className="text-base font-semibold">{t('about.productName')}</p>
           <p data-testid="about-version">
             {target === 'web' ? t('about.versionWeb', { version }) : t('about.versionDesktop', { version })}
           </p>
-          <p data-testid="about-corpus">{corpusVersion ? t('about.corpus', { version: corpusVersion }) : t('about.corpusNotInstalled')}</p>
+          {/* The web app reads the server's corpus: there is none to install, and nothing to say about it. */}
+          {target !== 'web' && (
+            <p data-testid="about-corpus">{corpusVersion ? t('about.corpus', { version: corpusVersion }) : t('about.corpusNotInstalled')}</p>
+          )}
           <p>
             <button onClick={() => openExternal(REPO_URL)} className="text-app-accent hover:underline">
               github.com/ammusto/kashshaf
             </button>
           </p>
-          <p className="text-app-text-secondary">© Antonio Musto 2026</p>
           <p className="select-all text-app-text-secondary">{BUG_EMAIL}</p>
+          <p className="text-app-text-secondary">© Antonio Musto 2026</p>
         </div>
         <div className="px-6 py-4 border-t border-app-border-light flex justify-end">
-          <button onClick={onClose} className="px-4 py-2 rounded-md bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light transition-colors">
+          <button onClick={onClose} className={CANCEL_BUTTON}>
             {t('common.close')}
           </button>
         </div>

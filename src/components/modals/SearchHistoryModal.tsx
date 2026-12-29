@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CornerClose } from '../ui/buttons';
 import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import i18n from '../../i18n';
@@ -138,19 +139,12 @@ export function SearchHistoryModal({ isOpen, onClose, onLoadSearch, variantsOnly
             {!variantsOnly && entries.length > 0 && (
               <button
                 onClick={handleClearHistory}
-                className="px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded-md transition-colors"
+                className="h-9 px-4 text-sm font-medium rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
               >
                 {t('history.clearAll')}
               </button>
             )}
-            <button
-              onClick={onClose}
-              className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
-            >
-              <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+            <CornerClose onClick={onClose} />
           </div>
         </div>
 

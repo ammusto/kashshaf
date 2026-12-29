@@ -96,7 +96,7 @@
         "smaller": "Plus petite",
         "normal": "Par défaut",
         "larger": "Plus grande",
-        "muchLarger": "Beaucoup plus grande"
+        "muchLarger": "La plus grande"
       },
       "apply": "Appliquer",
       "unapplied": {
@@ -119,6 +119,11 @@
         "small": "Petites",
         "hidden": "Masquées",
         "source": "Comme dans la source"
+      },
+      "defaults": {
+        "button": "Par défaut",
+        "confirm": "Voulez-vous vraiment rétablir les réglages par défaut de l'application ?",
+        "reset": "Réinitialiser"
       }
     },
     "autoCollapseSidebar": {

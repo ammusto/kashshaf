@@ -76,7 +76,6 @@
     "backToList": "Retour à la liste",
     "openText": "Ouvrir le texte",
     "unknownAuthor": "Auteur inconnu",
-    "onAWorkBy": "Sur un ouvrage de ",
     "kashshafData": "Données Kashshāf",
     "fields": {
       "kashshafId": "Identifiant Kashshāf",
@@ -162,7 +161,10 @@
       "selected_other": "{{formatted}} textes sélectionnés",
       "confirm": "Confirmer",
       "updateCollection": "Mettre à jour la collection"
-    }
+    },
+    "openBookPage": "Ouvrir la page du livre",
+    "openAuthorPage": "Ouvrir la page de l'auteur",
+    "backToSelect": "Retour à la sélection de textes"
   },
   "books": {
     "title": "Parcourir les textes",
@@ -213,8 +215,6 @@
     "addToSelection": "Ajouter à la sélection"
   },
   "tags": {
-    "button": "Filtres",
-    "buttonActive": "Filtres ({{n}})",
     "dimensions": {
       "subject": "Sujet",
       "form": "Forme",
@@ -233,24 +233,29 @@
     "primary": "principal",
     "fromAuthor": "de l'auteur",
     "notice": "Les étiquettes sont provisoires et proviennent des métadonnées du texte.",
-    "builtOn": "Fondé sur",
-    "relations": {
-      "commentary_on": "Commentaire de {{title}}",
-      "gloss_on": "Glose sur {{title}}",
-      "abridgement_of": "Abrégé de {{title}}",
-      "versification_of": "Versification de {{title}}",
-      "continuation_of": "Continuation de {{title}}",
-      "critique_of": "Critique de {{title}}",
-      "recension_of": "Recension de {{title}}",
-      "other": "Fondé sur {{title}}"
-    },
-    "baseAuthor": "de {{author}}",
-    "openBase": "Ouvrir cet ouvrage",
-    "selectBuiltOn_one": "Sélectionner le {{count}} texte fondé sur cet ouvrage",
-    "selectBuiltOn_other": "Sélectionner les {{count}} textes fondés sur cet ouvrage",
-    "builtOnTitle": "Textes fondés sur {{title}}",
+    "builtOnTitle": "Sélectionner les textes fondés sur :",
     "builtOnPrompt": "Ajouter les textes fondés sur cet ouvrage à la sélection actuelle, ou effacer la sélection et chercher dans ceux-ci seulement ?",
     "personHeading": "Appartenance et région",
-    "otherTags": "Autres étiquettes : {{tags}}"
+    "otherTags": "Autres étiquettes : {{tags}}",
+    "baseText": "Texte de base",
+    "baseTextHelp": "Ce texte repose sur un autre texte, indiqué ci-dessous",
+    "viewText": "Voir le texte",
+    "notInCorpus": "Le texte de base n'est pas dans le corpus",
+    "sourceTextFor": "Texte source de",
+    "selectBuiltOn_one": "Sélectionner et interroger cette œuvre",
+    "selectBuiltOn_other": "Sélectionner et interroger les {{count}} œuvres",
+    "relationKinds": {
+      "commentary_on": "Commentaire",
+      "gloss_on": "Glose",
+      "abridgement_of": "Abrégé",
+      "versification_of": "Versification",
+      "continuation_of": "Continuation",
+      "critique_of": "Critique",
+      "recension_of": "Recension",
+      "other": "Fondé sur"
+    },
+    "showFilters": "Afficher les filtres",
+    "hideFilters": "Masquer les filtres",
+    "relationType": "Type"
   }
 }

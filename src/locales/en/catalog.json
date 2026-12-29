@@ -75,7 +75,6 @@
     "backToList": "Back to List",
     "openText": "Open Text",
     "unknownAuthor": "Unknown Author",
-    "onAWorkBy": "On a work by ",
     "kashshafData": "Kashshāf Data",
     "fields": {
       "kashshafId": "Kashshāf ID",
@@ -160,7 +159,10 @@
       "selected_other": "{{formatted}} texts selected",
       "confirm": "Confirm",
       "updateCollection": "Update Collection"
-    }
+    },
+    "openBookPage": "Open Book Page",
+    "openAuthorPage": "Open Author Page",
+    "backToSelect": "Back to Select Texts"
   },
   "books": {
     "title": "Browse Texts",
@@ -209,8 +211,6 @@
     "addToSelection": "Add to Selection"
   },
   "tags": {
-    "button": "Filters",
-    "buttonActive": "Filters ({{n}})",
     "dimensions": {
       "subject": "Subject",
       "form": "Form",
@@ -229,24 +229,29 @@
     "primary": "primary",
     "fromAuthor": "from the author",
     "notice": "Tags are provisional and are taken from the text's metadata.",
-    "builtOn": "Built on",
-    "relations": {
-      "commentary_on": "Commentary on {{title}}",
-      "gloss_on": "Gloss on {{title}}",
-      "abridgement_of": "Abridgement of {{title}}",
-      "versification_of": "Versification of {{title}}",
-      "continuation_of": "Continuation of {{title}}",
-      "critique_of": "Critique of {{title}}",
-      "recension_of": "Recension of {{title}}",
-      "other": "Based on {{title}}"
-    },
-    "baseAuthor": "by {{author}}",
-    "openBase": "Open this work",
-    "selectBuiltOn_one": "Select the {{count}} text built on this work",
-    "selectBuiltOn_other": "Select all {{count}} texts built on this work",
-    "builtOnTitle": "Texts built on {{title}}",
+    "builtOnTitle": "Select Texts Built On:",
     "builtOnPrompt": "Add the texts built on this work to your current selection, or clear your selection and search just these?",
     "personHeading": "Affiliation and region",
-    "otherTags": "Other tags: {{tags}}"
+    "otherTags": "Other tags: {{tags}}",
+    "baseText": "Base Text",
+    "baseTextHelp": "This text is based on another text, which is listed below",
+    "viewText": "View Text",
+    "notInCorpus": "Base text is not in corpus",
+    "sourceTextFor": "Source Text For",
+    "selectBuiltOn_one": "Select and search this work",
+    "selectBuiltOn_other": "Select and search all {{count}} works",
+    "relationKinds": {
+      "commentary_on": "Commentary",
+      "gloss_on": "Gloss",
+      "abridgement_of": "Abridgement",
+      "versification_of": "Versification",
+      "continuation_of": "Continuation",
+      "critique_of": "Critique",
+      "recension_of": "Recension",
+      "other": "Based on"
+    },
+    "showFilters": "Show Filters",
+    "hideFilters": "Hide Filters",
+    "relationType": "Type"
   }
 }

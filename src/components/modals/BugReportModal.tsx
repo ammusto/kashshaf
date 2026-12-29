@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react';
+import { CANCEL_BUTTON } from '../ui/buttons';
+import { CornerClose } from '../ui/buttons';
 import { Trans, useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import { BUG_EMAIL, BUG_SUBJECT, githubIssueUrl } from '../../utils/bugReport';
@@ -37,7 +39,7 @@ export function BugReportModal({ onClose, details }: BugReportModalProps) {
       <div className="bg-white rounded-xl shadow-2xl w-[560px] max-w-[95vw] flex flex-col" onClick={(e) => e.stopPropagation()} role="dialog" aria-labelledby="bug-report-title">
         <div className="px-6 py-4 border-b border-app-border-light flex items-center justify-between">
           <h2 id="bug-report-title" className="text-lg font-semibold text-app-text-primary">{t('bugReport.title')}</h2>
-          <button onClick={onClose} aria-label={t('common.close')} className="text-app-text-tertiary hover:text-app-text-primary text-xl leading-none">×</button>
+          <CornerClose onClick={onClose} />
         </div>
 
         <div className="px-6 py-5 space-y-5 text-sm text-app-text-primary">
@@ -83,7 +85,7 @@ export function BugReportModal({ onClose, details }: BugReportModalProps) {
         </div>
 
         <div className="px-6 py-4 border-t border-app-border-light flex justify-end">
-          <button onClick={onClose} className="px-4 py-2 rounded-md bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light transition-colors">
+          <button onClick={onClose} className={CANCEL_BUTTON}>
             {t('common.close')}
           </button>
         </div>

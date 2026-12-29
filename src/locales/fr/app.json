@@ -28,9 +28,6 @@
     "about": "À propos",
     "settings": "Paramètres",
     "selectTexts": "Sélectionner des textes",
-    "searching": "Recherche dans :",
-    "textsCount": "{{total}} textes",
-    "allTexts": "Tous les textes",
     "clearSelection": "Effacer les textes",
     "clearSelectionTitle": "Rechercher à nouveau dans tous les textes",
     "onlineMode": "Mode en ligne",
@@ -51,7 +48,9 @@
       "quit": "Quitter"
     },
     "selectTextsSearching": "Sélectionner des textes ({{n}})",
-    "searchingAll": "Tous"
+    "searchingAll": "Tous",
+    "searchingCount_one": "Recherche dans {{total}} texte.",
+    "searchingCount_other": "Recherche dans {{total}} textes."
   },
   "sidebar": {
     "open": "Ouvrir le panneau latéral (Ctrl+B)",
@@ -100,5 +99,10 @@
   },
   "export": {
     "excelWorkbook": "Classeur Excel"
+  },
+  "secondReplace": {
+    "title": "Remplacer le second texte actuel ?",
+    "dontShow": "Ne plus afficher",
+    "replace": "Remplacer"
   }
 }

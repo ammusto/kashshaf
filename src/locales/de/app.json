@@ -28,9 +28,6 @@
     "about": "Über",
     "settings": "Einstellungen",
     "selectTexts": "Texte auswählen",
-    "searching": "Suche in:",
-    "textsCount": "{{total}} Texte",
-    "allTexts": "Alle Texte",
     "clearSelection": "Texte aufheben",
     "clearSelectionTitle": "Wieder in allen Texten suchen",
     "onlineMode": "Online-Modus",
@@ -51,7 +48,9 @@
       "quit": "Beenden"
     },
     "selectTextsSearching": "Texte auswählen ({{n}})",
-    "searchingAll": "Alle"
+    "searchingAll": "Alle",
+    "searchingCount_one": "{{total}} Text wird durchsucht.",
+    "searchingCount_other": "{{total}} Texte werden durchsucht."
   },
   "sidebar": {
     "open": "Seitenleiste öffnen (Strg+B)",
@@ -100,5 +99,10 @@
   },
   "export": {
     "excelWorkbook": "Excel-Arbeitsmappe"
+  },
+  "secondReplace": {
+    "title": "Aktuellen zweiten Text ersetzen?",
+    "dontShow": "Nicht mehr anzeigen",
+    "replace": "Ersetzen"
   }
 }

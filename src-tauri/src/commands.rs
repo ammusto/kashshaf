@@ -289,7 +289,10 @@ fn normalize_arabic_for_search(text: &str) -> String {
 
 /// Load all book metadata at once - for caching in frontend
 /// Returns ~850KB for 4,336 books (~200 bytes each)
-#[tauri::command]
+///
+/// `async`: reading and serialising the whole list takes long enough that on
+/// the main thread it holds the window (no clicks, no typing) while it runs.
+#[tauri::command(async)]
 pub fn get_all_books(
     state: State<'_, ManagedAppState>,
 ) -> Result<Vec<BookMetadata>, KashshafError> {

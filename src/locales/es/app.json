@@ -28,9 +28,6 @@
     "about": "Acerca de",
     "settings": "Configuración",
     "selectTexts": "Seleccionar textos",
-    "searching": "Buscando en:",
-    "textsCount": "{{total}} textos",
-    "allTexts": "Todos los textos",
     "clearSelection": "Quitar textos",
     "clearSelectionTitle": "Volver a buscar en todos los textos",
     "onlineMode": "Modo en línea",
@@ -51,7 +48,9 @@
       "quit": "Salir"
     },
     "selectTextsSearching": "Seleccionar textos ({{n}})",
-    "searchingAll": "Todos"
+    "searchingAll": "Todos",
+    "searchingCount_one": "Buscando en {{total}} texto.",
+    "searchingCount_other": "Buscando en {{total}} textos."
   },
   "sidebar": {
     "open": "Abrir la barra lateral (Ctrl+B)",
@@ -100,5 +99,10 @@
   },
   "export": {
     "excelWorkbook": "Libro de Excel"
+  },
+  "secondReplace": {
+    "title": "¿Reemplazar el segundo texto actual?",
+    "dontShow": "No volver a mostrar",
+    "replace": "Reemplazar"
   }
 }

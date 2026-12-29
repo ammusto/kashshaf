@@ -1,4 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
+import { CANCEL_BUTTON } from '../ui/buttons';
+import { CornerClose } from '../ui/buttons';
 import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import i18n from '../../i18n';
@@ -294,15 +296,7 @@ export function DownloadModal({
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
           <h2 className="text-lg font-semibold text-app-text-primary">{msgInfo.title}</h2>
           {canDismiss && (
-            <button
-              onClick={onDismiss}
-              aria-label={t('common.close')}
-              className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
-            >
-              <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+            <CornerClose onClick={onDismiss} />
           )}
         </div>
 
@@ -479,7 +473,7 @@ export function DownloadModal({
               {canDismiss && (
                 <button
                   onClick={onDismiss}
-                  className="px-4 py-2 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors"
+                  className={CANCEL_BUTTON}
                 >
                   {msgInfo.showLater ? t('download.actions.later') : t('common.close')}
                 </button>
@@ -509,7 +503,7 @@ export function DownloadModal({
           {downloading && (
             <button
               onClick={handleCancel}
-              className="px-4 py-2 rounded-md text-red-600 hover:bg-red-50 transition-colors"
+              className={CANCEL_BUTTON}
             >
               {t('common.cancel')}
             </button>

@@ -72,7 +72,6 @@
     "backToList": "Zurück zur Liste",
     "openText": "Text öffnen",
     "unknownAuthor": "Unbekannter Autor",
-    "onAWorkBy": "Zu einem Werk von ",
     "kashshafData": "Kashshāf-Daten",
     "fields": {
       "kashshafId": "Kashshāf-ID",
@@ -157,7 +156,10 @@
       "selected_other": "{{formatted}} Texte ausgewählt",
       "confirm": "Bestätigen",
       "updateCollection": "Sammlung aktualisieren"
-    }
+    },
+    "openBookPage": "Buchseite öffnen",
+    "openAuthorPage": "Autorenseite öffnen",
+    "backToSelect": "Zurück zur Textauswahl"
   },
   "books": {
     "title": "Textkatalog",
@@ -206,8 +208,6 @@
     "addToSelection": "Zur Auswahl hinzufügen"
   },
   "tags": {
-    "button": "Filter",
-    "buttonActive": "Filter ({{n}})",
     "dimensions": {
       "subject": "Thema",
       "form": "Form",
@@ -226,24 +226,29 @@
     "primary": "Hauptthema",
     "fromAuthor": "vom Autor",
     "notice": "Die Schlagwörter sind vorläufig und stammen aus den Metadaten des Textes.",
-    "builtOn": "Beruht auf",
-    "relations": {
-      "commentary_on": "Kommentar zu {{title}}",
-      "gloss_on": "Glosse zu {{title}}",
-      "abridgement_of": "Kurzfassung von {{title}}",
-      "versification_of": "Versifikation von {{title}}",
-      "continuation_of": "Fortsetzung von {{title}}",
-      "critique_of": "Kritik an {{title}}",
-      "recension_of": "Redaktion von {{title}}",
-      "other": "Beruht auf {{title}}"
-    },
-    "baseAuthor": "von {{author}}",
-    "openBase": "Dieses Werk öffnen",
-    "selectBuiltOn_one": "Den {{count}} Text auswählen, der auf diesem Werk beruht",
-    "selectBuiltOn_other": "Alle {{count}} Texte auswählen, die auf diesem Werk beruhen",
-    "builtOnTitle": "Texte, die auf {{title}} beruhen",
+    "builtOnTitle": "Texte auswählen, die beruhen auf:",
     "builtOnPrompt": "Die Texte, die auf diesem Werk beruhen, zur aktuellen Auswahl hinzufügen oder die Auswahl löschen und nur diese durchsuchen?",
     "personHeading": "Zugehörigkeit und Region",
-    "otherTags": "Weitere Schlagwörter: {{tags}}"
+    "otherTags": "Weitere Schlagwörter: {{tags}}",
+    "baseText": "Grundtext",
+    "baseTextHelp": "Dieser Text beruht auf einem anderen Text, der unten aufgeführt ist",
+    "viewText": "Text ansehen",
+    "notInCorpus": "Der Grundtext ist nicht im Korpus",
+    "sourceTextFor": "Grundtext für",
+    "selectBuiltOn_one": "Dieses Werk auswählen und durchsuchen",
+    "selectBuiltOn_other": "Alle {{count}} Werke auswählen und durchsuchen",
+    "relationKinds": {
+      "commentary_on": "Kommentar",
+      "gloss_on": "Glosse",
+      "abridgement_of": "Kurzfassung",
+      "versification_of": "Versifizierung",
+      "continuation_of": "Fortsetzung",
+      "critique_of": "Kritik",
+      "recension_of": "Rezension",
+      "other": "Beruht auf"
+    },
+    "showFilters": "Filter anzeigen",
+    "hideFilters": "Filter ausblenden",
+    "relationType": "Art"
   }
 }

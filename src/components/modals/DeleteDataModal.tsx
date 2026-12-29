@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CANCEL_BUTTON } from '../ui/buttons';
 import { Trans, useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 
@@ -62,7 +63,7 @@ export function DeleteDataModal({ onConfirm, onCancel }: DeleteDataModalProps) {
           <button
             onClick={onCancel}
             disabled={isDeleting}
-            className="px-4 py-2 rounded-md text-app-text-secondary hover:bg-app-surface-variant transition-colors disabled:opacity-50"
+            className={`${CANCEL_BUTTON} disabled:opacity-50`}
           >
             {t('common.cancel')}
           </button>

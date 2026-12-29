@@ -7,6 +7,10 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
  * book is loaded in the reader from a result click, and after that it stays
  * in whatever state the user leaves it, across books and tabs, until the
  * app is closed. Width is kept across sessions, like the search sidebar's.
+ *
+ * The second text's pane has a width of its own: dragging one pane leaves
+ * the other as it was. With two texts side by side there is little room,
+ * so a pane opened then starts at its narrowest, to be widened from there.
  */
 
 /**
@@ -16,6 +20,10 @@ import { useEffect, useState, useSyncExternalStore } from 'react';
  */
 let openMemory: boolean | null = null;
 let widthMemory: number | null = null;
+/** The second text's pane. */
+let secondWidthMemory: number | null = null;
+/** Two texts are side by side. */
+let beside = false;
 const listeners = new Set<() => void>();
 const emit = () => listeners.forEach((l) => l());
 const subscribe = (l: () => void) => {
@@ -29,6 +37,8 @@ const subscribe = (l: () => void) => {
 export function resetTocPaneMemory() {
   openMemory = null;
   widthMemory = null;
+  secondWidthMemory = null;
+  beside = false;
   emit();
 }
 
@@ -39,14 +49,15 @@ export const TOC_DEFAULT_WIDTH = 325;
 /** What the reader needs before the contents pane yields its width. */
 export const READER_MIN_WIDTH = 520;
 const WIDTH_KEY = 'tocWidth';
+const SECOND_WIDTH_KEY = 'tocWidthSecond';
 
 export function clampTocWidth(w: number): number {
   return Math.min(TOC_MAX_WIDTH, Math.max(TOC_MIN_WIDTH, Math.round(w)));
 }
 
-function readWidth(): number {
+function readWidth(key = WIDTH_KEY): number {
   try {
-    const saved = localStorage.getItem(WIDTH_KEY);
+    const saved = localStorage.getItem(key);
     return saved ? clampTocWidth(parseInt(saved, 10)) : TOC_DEFAULT_WIDTH;
   } catch {
     return TOC_DEFAULT_WIDTH;
@@ -77,7 +88,19 @@ function setOpen(next: boolean) {
   emit();
 }
 
-const toggle = () => setOpen(!(openMemory ?? false));
+/** Whether a second text is open beside the main one: App says so. */
+export function setTocBeside(on: boolean) {
+  beside = on;
+}
+
+const toggle = () => {
+  const next = !(openMemory ?? false);
+  // Opened beside a second text: at its narrowest. Not saved: the width the user set comes back with the room.
+  if (next && beside) widthMemory = TOC_MIN_WIDTH;
+  if (openMemory === next) return;
+  openMemory = next;
+  emit();
+};
 const close = () => setOpen(false);
 const openedFromResult = () => {
   // Only the session's first: after that the user's own state stands.
@@ -98,6 +121,17 @@ const setWidth = (w: number) => {
 };
 const getOpen = () => openMemory ?? false;
 const getWidth = () => (widthMemory ??= readWidth());
+const setSecondWidth = (w: number) => {
+  const clamped = clampTocWidth(w);
+  secondWidthMemory = clamped;
+  try {
+    localStorage.setItem(SECOND_WIDTH_KEY, String(clamped));
+  } catch {
+    /* no storage: the width lasts the session */
+  }
+  emit();
+};
+const getSecondWidth = () => (secondWidthMemory ??= readWidth(SECOND_WIDTH_KEY));
 
 // One shortcut listener however many readers are mounted: one each would
 // toggle the pane once per tab.
@@ -114,11 +148,11 @@ const NOTHING = () => {};
  * `own`: a pane of this reader's alone, which starts closed and opens only
  * from its own Contents button. The second text's reader has one: nothing
  * the session remembers, no result click, no Open Text and no shortcut
- * opens it. Only the width is shared.
+ * opens it. Its width is its own too.
  */
 export function useTocPane(own = false): TocPane {
   const shared = useSyncExternalStore(subscribe, getOpen);
-  const width = useSyncExternalStore(subscribe, getWidth);
+  const width = useSyncExternalStore(subscribe, own ? getSecondWidth : getWidth);
   const [ownOpen, setOwnOpen] = useState(false);
 
   useEffect(() => {
@@ -132,12 +166,19 @@ export function useTocPane(own = false): TocPane {
   if (own) {
     return {
       open: ownOpen,
-      toggle: () => setOwnOpen((v) => !v),
+      toggle: () => {
+        // It is always beside the main text: opened at its narrowest.
+        if (!ownOpen) {
+          secondWidthMemory = TOC_MIN_WIDTH;
+          emit();
+        }
+        setOwnOpen(!ownOpen);
+      },
       close: () => setOwnOpen(false),
       openedFromResult: NOTHING,
       openExplicitly: NOTHING,
       width,
-      setWidth,
+      setWidth: setSecondWidth,
     };
   }
   return { open: shared, toggle, close, openedFromResult, openExplicitly, width, setWidth };

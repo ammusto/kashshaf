@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CornerClose } from '../ui/buttons';
 import { Trans, useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import { ExperimentalBadge } from '../shared/ExperimentalBadge';
@@ -568,15 +569,7 @@ export function HelpPanel({
             </button>
           )}
         </div>
-        <button
-          onClick={onClose}
-          className="p-2 rounded hover:bg-app-accent-light transition-colors"
-          title={t('panel.close')}
-        >
-          <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-          </svg>
-        </button>
+        <CornerClose small onClick={onClose} label={t('panel.close')} />
       </div>
 
       {/* Tabs */}

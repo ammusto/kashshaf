@@ -2,6 +2,9 @@ use std::path::{Path, PathBuf};
 
 fn main() {
     stand_in_for_mcp();
+    // The icons are compiled into the binary (the Dock icon of `tauri dev`
+    // among them), and cargo does not otherwise notice when one changes.
+    println!("cargo:rerun-if-changed=icons");
     tauri_build::build()
 }
 

@@ -75,7 +75,6 @@
     "backToList": "Volver a la lista",
     "openText": "Abrir texto",
     "unknownAuthor": "Autor desconocido",
-    "onAWorkBy": "Sobre una obra de ",
     "kashshafData": "Datos de Kashshāf",
     "fields": {
       "kashshafId": "ID de Kashshāf",
@@ -161,7 +160,10 @@
       "selected_other": "{{formatted}} textos seleccionados",
       "confirm": "Confirmar",
       "updateCollection": "Actualizar colección"
-    }
+    },
+    "openBookPage": "Abrir página del libro",
+    "openAuthorPage": "Abrir página del autor",
+    "backToSelect": "Volver a Seleccionar textos"
   },
   "books": {
     "title": "Explorar textos",
@@ -212,8 +214,6 @@
     "addToSelection": "Añadir a la selección"
   },
   "tags": {
-    "button": "Filtros",
-    "buttonActive": "Filtros ({{n}})",
     "dimensions": {
       "subject": "Materia",
       "form": "Forma",
@@ -232,24 +232,29 @@
     "primary": "principal",
     "fromAuthor": "del autor",
     "notice": "Las etiquetas son provisionales y proceden de los metadatos del texto.",
-    "builtOn": "Basado en",
-    "relations": {
-      "commentary_on": "Comentario de {{title}}",
-      "gloss_on": "Glosa de {{title}}",
-      "abridgement_of": "Compendio de {{title}}",
-      "versification_of": "Versificación de {{title}}",
-      "continuation_of": "Continuación de {{title}}",
-      "critique_of": "Crítica de {{title}}",
-      "recension_of": "Recensión de {{title}}",
-      "other": "Basado en {{title}}"
-    },
-    "baseAuthor": "de {{author}}",
-    "openBase": "Abrir esta obra",
-    "selectBuiltOn_one": "Seleccionar el {{count}} texto basado en esta obra",
-    "selectBuiltOn_other": "Seleccionar los {{count}} textos basados en esta obra",
-    "builtOnTitle": "Textos basados en {{title}}",
+    "builtOnTitle": "Seleccionar textos basados en:",
     "builtOnPrompt": "¿Añadir los textos basados en esta obra a la selección actual, o borrar la selección y buscar solo en estos?",
     "personHeading": "Afiliación y región",
-    "otherTags": "Otras etiquetas: {{tags}}"
+    "otherTags": "Otras etiquetas: {{tags}}",
+    "baseText": "Texto base",
+    "baseTextHelp": "Este texto se basa en otro texto, que figura abajo",
+    "viewText": "Ver texto",
+    "notInCorpus": "El texto base no está en el corpus",
+    "sourceTextFor": "Texto fuente de",
+    "selectBuiltOn_one": "Seleccionar y buscar esta obra",
+    "selectBuiltOn_other": "Seleccionar y buscar las {{count}} obras",
+    "relationKinds": {
+      "commentary_on": "Comentario",
+      "gloss_on": "Glosa",
+      "abridgement_of": "Compendio",
+      "versification_of": "Versificación",
+      "continuation_of": "Continuación",
+      "critique_of": "Crítica",
+      "recension_of": "Recensión",
+      "other": "Basado en"
+    },
+    "showFilters": "Mostrar filtros",
+    "hideFilters": "Ocultar filtros",
+    "relationType": "Tipo"
   }
 }

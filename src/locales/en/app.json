@@ -28,9 +28,6 @@
     "about": "About",
     "settings": "Settings",
     "selectTexts": "Select Texts",
-    "searching": "Searching:",
-    "textsCount": "{{total}} Texts",
-    "allTexts": "All Texts",
     "clearSelection": "Clear Texts",
     "clearSelectionTitle": "Search all texts again",
     "onlineMode": "Online Mode",
@@ -51,7 +48,9 @@
       "quit": "Quit"
     },
     "selectTextsSearching": "Select Texts ({{n}})",
-    "searchingAll": "All"
+    "searchingAll": "All",
+    "searchingCount_one": "Searching {{total}} text.",
+    "searchingCount_other": "Searching {{total}} texts."
   },
   "sidebar": {
     "open": "Open sidebar (Ctrl+B)",
@@ -100,5 +99,10 @@
   },
   "export": {
     "excelWorkbook": "Excel Workbook"
+  },
+  "secondReplace": {
+    "title": "Replace current second text?",
+    "dontShow": "Don't show again",
+    "replace": "Replace"
   }
 }

@@ -1,4 +1,5 @@
 import { fullTextOnHover } from '../../utils/fullTextOnHover';
+import { CornerClose } from '../ui/buttons';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from 'react-i18next';
@@ -10,6 +11,7 @@ import { bookMatchesQuery, normalizeForCatalogSearch } from '../../utils/catalog
 import { compareYears, formatYear, parseYearInput, yearInRange } from '../../utils/years';
 import { countTags, emptyTagFilter, matchesTags, tagFilterSize, type TagFilter } from '../../utils/tags';
 import { ClearableSearchInput } from '../shared/ClearableSearchInput';
+import { MetadataBrowser } from './MetadataBrowser';
 import { TagPanel, TagPanelButton } from '../shared/TagPanel';
 import { scaledRowHeight, useFontScale } from '../../utils/fontSizes';
 
@@ -50,7 +52,14 @@ function compareBooks(
     const bName = b.author_id !== undefined ? authorsMap.get(b.author_id) ?? '' : '';
     cmp = aName.localeCompare(bName, 'ar');
   } else if (sortKey === 'death') {
-    return compareYears(a.death_ah, b.death_ah, sortDir);
+    // By death date, then the author's name, then the title, as in the text browser.
+    const aName = a.author_id !== undefined ? authorsMap.get(a.author_id) ?? '' : '';
+    const bName = b.author_id !== undefined ? authorsMap.get(b.author_id) ?? '' : '';
+    return (
+      compareYears(a.death_ah, b.death_ah, sortDir) ||
+      aName.localeCompare(bName, 'ar') ||
+      (a.title || '').localeCompare(b.title || '', 'ar')
+    );
   } else if (sortKey === 'genre') {
     const aGenre = a.genre_id !== undefined ? genresMap.get(a.genre_id) ?? '' : '';
     const bGenre = b.genre_id !== undefined ? genresMap.get(b.genre_id) ?? '' : '';
@@ -131,8 +140,10 @@ export function TextSelectionModal({
   // Enter confirms, as the Confirm button does. Not from a button, which Enter
   // presses, nor while another dialog is open over this one.
   const rootRef = useRef<HTMLDivElement>(null);
+  // A book's page or an author's, opened from a row: over the dialog, which keeps its selection.
+  const [page, setPage] = useState<{ book?: BookMetadata; authorId?: number } | null>(null);
   useEffect(() => {
-    if (mode !== 'select') return;
+    if (mode !== 'select' || page) return;
     function onKeyDown(e: KeyboardEvent) {
       if (e.key !== 'Enter' || e.defaultPrevented || e.isComposing) return;
       const target = e.target as HTMLElement | null;
@@ -372,6 +383,7 @@ export function TextSelectionModal({
   });
 
   return (
+    <>
     <div
       ref={rootRef}
       data-font-area="browser"
@@ -393,8 +405,8 @@ export function TextSelectionModal({
             onClick={() => setActiveTab('all')}
             className={`h-9 px-5 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'all'
-                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
-                : 'text-app-text-secondary hover:bg-app-row-hover'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
             }`}
           >
             {t('textSelection.tabs.all', { formatted: filteredBooks.length.toLocaleString() })}
@@ -405,8 +417,8 @@ export function TextSelectionModal({
             onClick={() => setActiveTab('selected')}
             className={`h-9 px-5 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'selected'
-                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
-                : 'text-app-text-secondary hover:bg-app-row-hover'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
             }`}
           >
             {t('textSelection.tabs.selected', { n: selectedBookIds.size })}
@@ -432,14 +444,7 @@ export function TextSelectionModal({
             </>
           )}
 
-          <button
-            onClick={cancel}
-            aria-label={t('common.close')}
-            className="w-9 h-9 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
-                     flex items-center justify-center text-app-text-secondary text-lg transition-colors"
-          >
-            ×
-          </button>
+          <CornerClose onClick={cancel} />
         </div>
 
         {/* Tab Content */}
@@ -580,8 +585,7 @@ export function TextSelectionModal({
               {!tagIndex.present && hasActiveFilters && (
                 <button
                   onClick={clearFilters}
-                  className="h-8 px-3 text-xs font-medium rounded bg-gray-100 text-gray-600
-                           hover:bg-gray-200 transition-colors whitespace-nowrap"
+                  className="h-8 px-3 text-xs font-medium rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
                 >
                   {t('common.filters.clear')}
                 </button>
@@ -663,6 +667,7 @@ export function TextSelectionModal({
                           isSelected={isSelected}
                           onToggle={() => toggleBook(book.id)}
                           authorsMap={authorsMap}
+                          onOpenPage={setPage}
                         />
                       </div>
                     );
@@ -739,6 +744,7 @@ export function TextSelectionModal({
                           isSelected={true}
                           onToggle={() => toggleBook(book.id)}
                           authorsMap={authorsMap}
+                          onOpenPage={setPage}
                         />
                       </div>
                     );
@@ -792,7 +798,7 @@ export function TextSelectionModal({
             <div className="flex-1" />
             <button
               onClick={cancel}
-              className="px-4 py-2 text-sm font-medium text-app-text-secondary hover:bg-app-surface-variant rounded-md transition-colors"
+              className="h-9 min-w-24 px-5 text-sm font-medium bg-red-50 text-red-600 rounded-md hover:bg-red-100 transition-colors"
             >
               {t('common.cancel')}
             </button>
@@ -821,6 +827,13 @@ export function TextSelectionModal({
         )}
       </div>
     </div>
+    {page && (
+      <MetadataBrowser
+        onClose={() => setPage(null)}
+        entry={{ ...page, backLabel: t('textSelection.backToSelect') }}
+      />
+    )}
+    </>
   );
 }
 
@@ -900,11 +913,14 @@ function BookRow({
   isSelected,
   onToggle,
   authorsMap,
+  onOpenPage,
 }: {
   book: BookMetadata;
   isSelected: boolean;
   onToggle: () => void;
   authorsMap: Map<number, string>;
+  /** Opens the book's page or its author's, over the dialog. */
+  onOpenPage: (page: { book?: BookMetadata; authorId?: number }) => void;
 }) {
   const { t } = useTranslation('catalog');
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
@@ -933,10 +949,15 @@ function BookRow({
 
       {/* 4-column row, RTL: title (right) | author | death | genre (left) */}
       <div className="flex-1 min-w-0 flex items-center" dir="rtl">
-        <SelectCell width={50} arabic>
+        <SelectCell width={50} arabic page={{ label: t('textSelection.openBookPage'), open: () => onOpenPage({ book }) }}>
           {book.title}
         </SelectCell>
-        <SelectCell width={35} arabic muted>
+        <SelectCell
+          width={35}
+          arabic
+          muted
+          page={book.author_id !== undefined ? { label: t('textSelection.openAuthorPage'), open: () => onOpenPage({ authorId: book.author_id }) } : undefined}
+        >
           {authorName || t('common.unknown')}
         </SelectCell>
         <SelectCell width={15}>{death}</SelectCell>
@@ -950,16 +971,47 @@ function SelectCell({
   arabic,
   muted,
   capitalize,
+  page,
   children,
 }: {
   width: number;
   arabic?: boolean;
   muted?: boolean;
   capitalize?: boolean;
+  /** A button after the text that opens its page (the book's, the author's). It does not select the row. */
+  page?: { label: string; open: () => void };
   children: React.ReactNode;
 }) {
   // The sizes and colours of the corpus browser's rows.
   const textColor = muted ? 'text-app-text-secondary' : 'text-app-text-primary';
+  if (page) {
+    return (
+      <div style={{ width: `${width}%` }} className="px-3 flex items-center gap-1.5 min-w-0">
+        <span
+          onMouseEnter={fullTextOnHover}
+          className={`min-w-0 truncate ${textColor} ${arabic ? 'text-2xl font-arabic leading-loose' : 'text-base'}`}
+          dir="auto"
+        >
+          {children}
+        </span>
+        <button
+          type="button"
+          onClick={(e) => {
+            e.stopPropagation();
+            page.open();
+          }}
+          title={page.label}
+          aria-label={page.label}
+          className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-app-text-tertiary border border-transparent
+                     hover:bg-white hover:border-app-border-medium hover:shadow-sm hover:text-app-text-primary transition-colors"
+        >
+          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" strokeWidth={2} viewBox="0 0 24 24" aria-hidden>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M14 5h5v5M19 5l-8 8M11 7H6a1 1 0 00-1 1v10a1 1 0 001 1h10a1 1 0 001-1v-5" />
+          </svg>
+        </button>
+      </div>
+    );
+  }
   return (
     <div
       style={{ width: `${width}%` }}

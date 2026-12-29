@@ -150,7 +150,7 @@ function VariantsBuilder({
             <button type="button" onClick={onRecent} title={t('empty.recent')} className="hover:text-app-text-primary transition-colors">
               {t('passage.recent')}
             </button>
-            <button type="button" onClick={() => onFormChange(null)} className="hover:text-red-500 transition-colors">
+            <button type="button" onClick={() => onFormChange(null)} className="h-6 px-2 text-xs font-medium rounded bg-red-50 text-red-600 hover:bg-red-100 transition-colors">
               {t('passage.clear')}
             </button>
           </span>

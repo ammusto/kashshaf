@@ -124,7 +124,7 @@ export function Sidebar({
           <button
             onClick={selection.onSelectTexts}
             data-testid="selection-count"
-            title={`${t('toolbar.searching')} ${t('toolbar.textsCount', { total: selection.selectedTextsCount.toLocaleString() })}`}
+            title={t('toolbar.searchingCount', { count: selection.selectedTextsCount, total: selection.selectedTextsCount.toLocaleString() })}
             className="mb-2 h-7 rounded-md bg-app-brand hover:bg-app-brand-hover text-white text-[11px] font-semibold"
           >
             {selection.selectedTextsCount > 999 ? '999+' : selection.selectedTextsCount}

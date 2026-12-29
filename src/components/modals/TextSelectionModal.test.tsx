@@ -21,6 +21,8 @@ function makeApi(): SearchAPI {
     ]),
     getAuthors: vi.fn(async () => [[1, 'مؤلف']]),
     getGenres: vi.fn(async () => []),
+    // A book's page asks for its full row.
+    getBook: vi.fn(async () => null),
   } as unknown as SearchAPI;
 }
 
@@ -154,5 +156,55 @@ describe('the selection modal', () => {
     fireEvent.click(screen.getByTestId('text-selection-backdrop'));
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(lastSelection(onChange)).toEqual([3]);
+  });
+});
+
+describe('a book\'s page and an author\'s, from a row of the selection modal', () => {
+  // The list is virtualized: it draws rows only for a container with a size.
+  const sizes = ['offsetHeight', 'offsetWidth'] as const;
+  beforeEach(() => {
+    for (const name of sizes) Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => 600 });
+    vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 600, height: 600, top: 0, left: 0, right: 600, bottom: 600, x: 0, y: 0, toJSON: () => ({}) });
+  });
+  afterEach(() => {
+    for (const name of sizes) delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
+    vi.restoreAllMocks();
+  });
+
+  it('opens the book\'s page without selecting the row, and Back returns to the modal', async () => {
+    const { onChange, onClose } = renderModal([]);
+    await screen.findByText('كتاب واحد');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open Book Page' })[0]);
+    // The row was not selected by the click.
+    expect(onChange).not.toHaveBeenCalled();
+    const back = await screen.findByRole('button', { name: 'Back to Select Texts' });
+    // The first row: with no dates and one author, the titles are in alphabetical order.
+    expect(screen.getByTestId('book-heading')).toHaveTextContent('كتاب اثنان');
+    fireEvent.click(back);
+    expect(screen.queryByTestId('book-heading')).toBeNull();
+    // The modal is still open, as it was.
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByTestId('text-selection-backdrop')).toBeInTheDocument();
+  });
+
+  it('opens the author\'s page, from which a book\'s page and back again', async () => {
+    const { onChange } = renderModal([]);
+    await screen.findByText('كتاب واحد');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open Author Page' })[0]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(await screen.findByRole('button', { name: 'Back to Select Texts' })).toBeInTheDocument();
+    // Escape goes back from the page, not out of the modal.
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('button', { name: 'Back to Select Texts' })).toBeNull();
+    expect(screen.getByTestId('text-selection-backdrop')).toBeInTheDocument();
+  });
+
+  it('is there on the Selected tab too, and does not unselect the row', async () => {
+    const { onChange } = renderModal([2]);
+    await screen.findByText('كتاب اثنان');
+    fireEvent.click(screen.getByRole('button', { name: /Selected Texts/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Open Book Page' })[0]);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(await screen.findByTestId('book-heading')).toHaveTextContent('كتاب اثنان');
   });
 });

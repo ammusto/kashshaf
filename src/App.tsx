@@ -51,7 +51,12 @@ import { Toolbar } from './components/Toolbar';
 import { SearchTabs, type TabData } from './components/SearchTabs';
 import { isWebTarget } from './utils/platform';
 import { getEligibleAnnouncements, getPastAnnouncements } from './utils/announcements';
-import { markMultipleAnnouncementsDismissed, setSkipAnnouncementPopups } from './utils/storage';
+import { getAppSetting, setAppSetting, markMultipleAnnouncementsDismissed, setSkipAnnouncementPopups } from './utils/storage';
+import { ReplaceSecondModal } from './components/modals/ReplaceSecondModal';
+import { setTocBeside } from './hooks/useTocPane';
+
+/** Set once the person ticks "Don't show again" on the replace-second-text question. */
+const REPLACE_SECOND_KEY = 'ui.second.replace_no_ask';
 import {
   getCollections,
   createCollection,
@@ -129,7 +134,9 @@ function App() {
     helpPlace.current = { tab, scrollTop: 0 };
     setHelpOpenCount((n) => n + 1);
     setHelpOpen(true);
-  }, []);
+    sidebar.collapseForSearch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sidebar.collapseForSearch]);
   const [bugOpen, setBugOpen] = useState(false);
   const { settings: uiSettings, set: setUiSetting } = useUiSettings();
   /** Variants is experimental: without that setting there is no way to it. */
@@ -634,8 +641,30 @@ function App() {
     secondPage.current = { part_index: entry.part_index, page_id: entry.page_id };
   }, []);
 
+  // A second text is open and a different one is asked for: asked about
+  // first, unless the person has said not to be.
+  const [replaceSecond, setReplaceSecond] = useState<(() => void) | null>(null);
+  const skipReplaceAsk = useRef(false);
+  useEffect(() => {
+    getAppSetting(REPLACE_SECOND_KEY)
+      .then((v) => {
+        skipReplaceAsk.current = v === 'true';
+      })
+      .catch(() => {});
+  }, []);
+  const secondNow = useRef(second);
+  secondNow.current = second;
+  const openingSecond = useCallback((bookId: number, open: () => void) => {
+    const current = secondNow.current.current;
+    if (current !== null && current.bookId !== bookId && !skipReplaceAsk.current) setReplaceSecond(() => open);
+    else open();
+  }, []);
+  useEffect(() => {
+    setTocBeside(secondShown);
+  }, [secondShown]);
+
   /** A result's page beside the main reader, with its search's highlights; the main reader stays where it is. */
-  const handleOpenSecondFromResult = useCallback((result: SearchResult, context: SearchContext) => {
+  const handleOpenSecondFromResult = useCallback((result: SearchResult, context: SearchContext) => openingSecond(result.id, () => {
     const at = secondPage.current;
     secondPage.current = null;
     setSecond((state) =>
@@ -650,10 +679,10 @@ function App() {
         at
       )
     );
-  }, []);
+  }), [openingSecond]);
 
   /** A text from Browse Texts beside the main reader, at its first page. */
-  const handleOpenSecondFromBook = useCallback(async (book: BookMetadata) => {
+  const handleOpenSecondFromBook = useCallback((book: BookMetadata) => openingSecond(book.id, async () => {
     let first: PageEntry | undefined;
     try {
       first = (await api.listBookPages(book.id))[0];
@@ -670,7 +699,7 @@ function App() {
     setSecond((state) => openSecond(state, { bookId: book.id, anchor, clickedMatches: null, highlight: null }, at));
     setTextBrowserOpen(false);
     setHelpOpen(false);
-  }, [api, t]);
+  }), [api, t, openingSecond]);
 
   const handleSecondBack = useCallback(() => {
     const at = secondPage.current;
@@ -880,7 +909,11 @@ function App() {
           onSearchHistory={() => setSearchHistoryModalOpen(true)}
           onSavedSearches={() => setSavedSearchesModalOpen(true)}
           onCollections={handleOpenCollectionsModal}
-          onHelp={() => setHelpOpen(!helpOpen)}
+          onHelp={() => {
+            // Help takes the room: opening it folds the search sidebar.
+            if (!helpOpen) sidebar.collapseForSearch();
+            setHelpOpen(!helpOpen);
+          }}
           helpActive={helpOpen}
           onAbout={() => setAboutOpen(true)}
           uiSettings={uiSettings}
@@ -1088,6 +1121,20 @@ function App() {
           />
         )}
 
+        {replaceSecond && (
+          <ReplaceSecondModal
+            onCancel={() => setReplaceSecond(null)}
+            onReplace={(dontShowAgain) => {
+              if (dontShowAgain) {
+                skipReplaceAsk.current = true;
+                void setAppSetting(REPLACE_SECOND_KEY, 'true').catch(() => {});
+              }
+              const open = replaceSecond;
+              setReplaceSecond(null);
+              open();
+            }}
+          />
+        )}
         {selectionOffer && (
           <SearchInTextModal
             bookTitle={selectionOffer.name}

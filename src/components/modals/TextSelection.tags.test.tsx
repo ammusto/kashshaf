@@ -72,7 +72,7 @@ describe('Select Texts with tags', () => {
   it('shows the tag panel in place of the genre dropdown and filters by it', async () => {
     render(<BooksProvider api={makeApi('tags')}><Picker /></BooksProvider>);
     // The filters start folded each time the window opens.
-    const filters = await screen.findByRole('button', { name: 'Filters' });
+    const filters = await screen.findByRole('button', { name: 'Show Filters' });
     expect(screen.queryByTestId('tag-panel')).toBeNull();
     fireEvent.click(filters);
     expect(screen.getByTestId('tag-panel')).toBeInTheDocument();
@@ -80,7 +80,7 @@ describe('Select Texts with tags', () => {
     expect(screen.getByRole('button', { name: /All Texts \(3\)/ })).toBeInTheDocument();
     fireEvent.click(screen.getByLabelText(/^Commentary/));
     expect(screen.getByRole('button', { name: /All Texts \(1\)/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Filters (1)' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Filters \(1\)/ })).toBeInTheDocument();
     // Clear Filters clears the tags with the rest.
     fireEvent.click(screen.getByRole('button', { name: 'Clear Filters' }));
     expect(screen.getByRole('button', { name: /All Texts \(3\)/ })).toBeInTheDocument();
@@ -93,7 +93,7 @@ describe.each(['empty', 'no-route', 'failing'] as const)('Select Texts and Brows
     await waitFor(() => expect(screen.getByRole('button', { name: /All Texts \(3\)/ })).toBeInTheDocument());
     expect(screen.getByText('Genre:')).toBeInTheDocument();
     expect(screen.queryByTestId('tag-panel')).toBeNull();
-    expect(screen.queryByRole('button', { name: 'Filters' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Show Filters' })).toBeNull();
     unmount();
 
     render(<BooksProvider api={makeApi(kind)}><MetadataBrowser onClose={() => {}} /></BooksProvider>);
@@ -128,11 +128,41 @@ describe('a book with tags in its detail view', () => {
     expect(screen.queryByTestId('low-confidence')).toBeNull();
     expect(card).not.toHaveTextContent('Source:');
     const built = screen.getByTestId('book-relations');
-    expect(built).toHaveTextContent('Commentary on كتاب واحد');
-    fireEvent.click(within(built).getByRole('button', { name: 'Open this work' }));
+    // Base Text: what this is to it, the work as a row, and the way to it. Nothing to select here.
+    expect(built).toHaveTextContent('Base Text');
+    expect(within(built).getByTestId('work-row')).toHaveTextContent('Commentary');
+    expect(within(built).getByTestId('work-row')).toHaveTextContent('كتاب واحد');
+    fireEvent.click(within(built).getByRole('button', { name: 'View Text' }));
     expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 1 }));
-    fireEvent.click(within(built).getByRole('button', { name: /built on this work/ }));
+    expect(within(built).queryByRole('button', { name: /Select/ })).toBeNull();
+    expect(screen.queryByTestId('book-derived')).toBeNull();
+  });
+
+  it('on a work others are built on, lists them under Source Text For and offers to select them', async () => {
+    const onSelect = vi.fn();
+    const onOpen = vi.fn();
+    render(
+      <BooksProvider api={makeApi('tags')}>
+        <Waiting>
+          <BookDetailView
+            book={{ id: 1, title: 'كتاب واحد', author_id: 1, tags: '[]' }}
+            authorsMap={new Map()}
+            genresMap={new Map()}
+            onSelectBooks={onSelect}
+            onOpenBook={onOpen}
+          />
+        </Waiting>
+      </BooksProvider>
+    );
+    const derived = await screen.findByTestId('book-derived');
+    expect(derived).toHaveTextContent('Source Text For');
+    expect(within(derived).getByTestId('work-row')).toHaveTextContent('Commentary');
+    expect(within(derived).getByTestId('work-row')).toHaveTextContent('كتاب اثنان');
+    fireEvent.click(within(derived).getByRole('button', { name: 'View Text' }));
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 2 }));
+    fireEvent.click(within(derived).getByRole('button', { name: 'Select and search this work' }));
     expect(onSelect).toHaveBeenCalledWith([2], 'كتاب واحد');
+    expect(screen.queryByTestId('book-relations')).toBeNull();
   });
 
   it('words a relation it does not know generically', async () => {
@@ -143,7 +173,12 @@ describe('a book with tags in its detail view', () => {
         </Waiting>
       </BooksProvider>
     );
-    expect(await screen.findByTestId('book-relations')).toHaveTextContent('Based on شيء');
+    const built = await screen.findByTestId('book-relations');
+    expect(built).toHaveTextContent('Based on');
+    expect(built).toHaveTextContent('شيء');
+    // The work it is built on is not one the corpus holds.
+    expect(built).toHaveTextContent('Base text is not in corpus');
+    expect(within(built).queryByRole('button', { name: 'View Text' })).toBeNull();
   });
 });
 
@@ -174,5 +209,37 @@ describe('a selection holding a text the corpus no longer has', () => {
     await waitFor(() => expect(screen.getByTestId('text-selection-status')).toHaveTextContent('(2)'));
     await new Promise((r) => setTimeout(r, 30));
     expect(screen.getByTestId('text-selection-status')).toHaveTextContent('(2)');
+  });
+});
+
+describe('the order of the catalogue by death date', () => {
+  it('is by death date, then the author\'s name, then the title, whichever way the dates run', async () => {
+    const books = [
+      { id: 1, title: 'ج', author_id: 2, death_ah: 300, parts: 1, in_corpus: true },
+      { id: 2, title: 'ب', author_id: 1, death_ah: 300, parts: 1, in_corpus: true },
+      { id: 3, title: 'ا', author_id: 2, death_ah: 300, parts: 1, in_corpus: true },
+      { id: 4, title: 'د', author_id: 3, death_ah: 200, parts: 1, in_corpus: true },
+    ];
+    const api = {
+      getAllBooks: vi.fn(async () => books),
+      getAuthors: vi.fn(async () => [[1, 'أحمد'], [2, 'زيد'], [3, 'محمد']]),
+      getGenres: vi.fn(async () => []),
+      getTagCatalog: vi.fn(async () => ({ tags: [], books: [], relations: [] })),
+    } as unknown as SearchAPI;
+    const sizes = ['offsetHeight', 'offsetWidth'] as const;
+    for (const name of sizes) Object.defineProperty(HTMLElement.prototype, name, { configurable: true, get: () => 800 });
+    const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ width: 800, height: 800, top: 0, left: 0, right: 800, bottom: 800, x: 0, y: 0, toJSON: () => ({}) });
+    try {
+      render(<BooksProvider api={api}><MetadataBrowser onClose={() => {}} /></BooksProvider>);
+      const titles = () => [...document.querySelectorAll('[dir="rtl"] > div:first-of-type')].map((el) => el.textContent).filter((text) => ['ا', 'ب', 'ج', 'د'].includes(text ?? ''));
+      // Earliest first; among those who died in 300, أحمد before زيد, and زيد's two works in alphabetical order.
+      await waitFor(() => expect(titles()).toEqual(['د', 'ب', 'ا', 'ج']));
+      // The other way round by date, the same within a date.
+      fireEvent.click(screen.getByRole('button', { name: /^Death/ }));
+      await waitFor(() => expect(titles()).toEqual(['ب', 'ا', 'ج', 'د']));
+    } finally {
+      for (const name of sizes) delete (HTMLElement.prototype as unknown as Record<string, unknown>)[name];
+      rect.mockRestore();
+    }
   });
 });

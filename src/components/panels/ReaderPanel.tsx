@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { CornerClose } from '../ui/buttons';
 import { useTranslation } from 'react-i18next';
 import { perfMark, perfMeasure } from '../../utils/perf';
 import type { HighlightRequest } from '../../utils/highlightRequest';
@@ -521,15 +522,7 @@ export function ReaderPanel({
           >
             <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
               <h2 className="text-lg font-semibold text-app-text-primary">{t('panel.citation')}</h2>
-              <button
-                onClick={() => setShowCite(false)}
-                aria-label={t('panel.close')}
-                className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
-              >
-                <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                </svg>
-              </button>
+              <CornerClose onClick={() => setShowCite(false)} label={t('panel.close')} />
             </div>
             <div className="px-6 py-5">
               {/* The citation follows the page in view, not the page that was

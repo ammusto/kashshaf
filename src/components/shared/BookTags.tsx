@@ -6,6 +6,7 @@ import { useBooks } from '../../contexts/BooksContext';
 import { InfoTooltip } from '../ui';
 import { fullTextOnHover } from '../../utils/fullTextOnHover';
 import { TAG_DIMENSIONS, baseKey, specificTags, tagLabel, type TagIndex } from '../../utils/tags';
+import { formatYear } from '../../utils/years';
 
 /** A translation that may not exist: a relation the corpus added since. */
 function useOptionalText() {
@@ -71,59 +72,171 @@ export function BookTagLines({ book }: { book: BookMetadata }) {
   );
 }
 
-/** The works a book is built on, each with a way to that work and to everything built on it. */
+/**
+ * One work in a list of works, read right to left: what can be done with it,
+ * its title, its author, the death date, and what it is to the book shown
+ * (a commentary, an abridgement). The columns are those of `WorkHeadings`.
+ */
+function WorkRow({
+  kind,
+  title,
+  author,
+  death,
+  children,
+}: {
+  kind: string;
+  title: string;
+  author: string;
+  death: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li dir="rtl" className="flex items-center gap-4 px-4 h-12 border-b border-app-border-light last:border-b-0" data-testid="work-row">
+      <span className="w-28 flex-shrink-0 flex justify-start">{children}</span>
+      <span className="flex-[3] min-w-0 truncate text-right text-xl font-arabic text-app-text-primary" onMouseEnter={fullTextOnHover}>
+        {title}
+      </span>
+      <span className="flex-[2] min-w-0 truncate text-right text-xl font-arabic text-app-text-secondary" onMouseEnter={fullTextOnHover}>
+        {author || '—'}
+      </span>
+      <span dir="auto" className="w-24 flex-shrink-0 text-center text-sm text-app-text-primary">
+        {death || '—'}
+      </span>
+      <span dir="auto" className="w-28 flex-shrink-0 truncate text-center text-sm text-app-text-primary" onMouseEnter={fullTextOnHover}>
+        {kind}
+      </span>
+    </li>
+  );
+}
+
+/** The headings over a list of works, as the text browser heads its table. */
+function WorkHeadings() {
+  const { t } = useTranslation('catalog');
+  return (
+    <div
+      dir="rtl"
+      className="flex items-center gap-4 px-4 h-10 border-b border-app-border-light text-sm font-semibold text-app-text-secondary select-none"
+      data-testid="work-headings"
+    >
+      <span className="w-28 flex-shrink-0" />
+      <span className="flex-[3] min-w-0 text-center">{t('common.columns.title')}</span>
+      <span className="flex-[2] min-w-0 text-center">{t('common.columns.author')}</span>
+      <span className="w-24 flex-shrink-0 text-center">{t('common.columns.death')}</span>
+      <span className="w-28 flex-shrink-0 text-center">{t('tags.relationType')}</span>
+    </div>
+  );
+}
+
+const VIEW_TEXT =
+  'h-8 px-3 text-sm font-medium rounded-md bg-white border border-app-border-strong text-app-text-primary hover:bg-app-surface-variant transition-colors';
+
+/**
+ * A book's place among the works it belongs with, in two cards.
+ *
+ * Base Text: the work this one is a commentary, an abridgement or the like
+ * of, as a row with a way to it when the corpus holds it and a note when it
+ * does not.
+ *
+ * Source Text For: on a work others are built on, those texts, and a button
+ * that makes them the selection.
+ */
 export function BookRelationsCard({
   book,
   onOpenBook,
   onSelectBooks,
 }: {
   book: BookMetadata;
-  /** Opens the detail view of a base work the corpus holds. */
+  /** Opens the detail view of a work the corpus holds. */
   onOpenBook?: (book: BookMetadata) => void;
-  /** Makes these texts the selection: everything built on one work. */
+  /** Makes these texts the selection: everything built on this work. */
   onSelectBooks?: (ids: number[], title: string) => void;
 }) {
   const { t } = useTranslation('catalog');
-  const { tagIndex, booksMap, authorEntries } = useBooks();
+  const { tagIndex, booksMap, authorEntries, authorsMap } = useBooks();
   const optional = useOptionalText();
+  if (!tagIndex.present) return null;
   const relations: BookRelationRow[] = tagIndex.relationsByBook.get(book.id) ?? [];
-  if (!tagIndex.present || relations.length === 0) return null;
+  const built = (tagIndex.booksByBase.get(`b:${book.id}`) ?? []).filter((id) => id !== book.id && booksMap.has(id));
+  if (relations.length === 0 && built.length === 0) return null;
+
+  const kindOf = (kind: string) => optional(`tags.relationKinds.${kind}`, t('tags.relationKinds.other'));
+  const authorOf = (b: BookMetadata) => (b.author_id !== undefined ? authorsMap.get(b.author_id) ?? '' : '');
 
   return (
-    <div className="bg-white rounded-xl p-6 shadow-app-md" data-testid="book-relations">
-      <h2 className="text-lg font-semibold text-app-text-primary mb-4">{t('tags.builtOn')}</h2>
-      <ul className="space-y-2">
-        {relations.map((relation, i) => {
-          const [, kind, title, personId, baseBookId] = relation;
-          const base = baseBookId != null ? booksMap.get(baseBookId) : undefined;
-          const author = personId != null ? authorEntries.get(personId)?.name : undefined;
-          const built = tagIndex.booksByBase.get(baseKey(relation)) ?? [];
-          const words = optional(`tags.relations.${kind}`, t('tags.relations.other', { title }), { title });
-          return (
-            <li key={`${kind}-${title}-${i}`} className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <span className="text-base text-app-text-primary" dir="auto">
-                {words}
-                {author && <span className="text-app-text-secondary"> {t('tags.baseAuthor', { author })}</span>}
-              </span>
-              {base && onOpenBook && (
-                <button type="button" onClick={() => onOpenBook(base)} className="text-sm text-app-accent hover:underline">
-                  {t('tags.openBase')}
-                </button>
-              )}
-              {onSelectBooks && built.length > 0 && (
-                <button
-                  type="button"
-                  onClick={() => onSelectBooks(built, title)}
-                  className="px-2.5 py-1 text-xs font-medium rounded bg-app-surface-variant text-app-text-primary hover:bg-app-accent-light transition-colors"
+    <>
+      {relations.length > 0 && (
+        <div className="bg-white rounded-xl p-6 shadow-app-md" data-testid="book-relations">
+          <h2 className="text-lg font-semibold text-app-text-primary mb-4 flex items-center gap-1.5">
+            {t('tags.baseText')}
+            <InfoTooltip content={t('tags.baseTextHelp')} />
+          </h2>
+          <WorkHeadings />
+          <ul>
+            {relations.map((relation, i) => {
+              const [, kind, title, personId, baseBookId] = relation;
+              const base = baseBookId != null ? booksMap.get(baseBookId) : undefined;
+              const person = personId != null ? authorEntries.get(personId) : undefined;
+              return (
+                <WorkRow
+                  key={`${kind}-${title}-${i}`}
+                  kind={kindOf(kind)}
+                  title={base?.title ?? title}
+                  author={base ? authorOf(base) || person?.name || '' : person?.name ?? ''}
+                  death={formatYear(base?.death_ah ?? person?.death_ah, base?.death_uncertain ?? person?.death_uncertain)}
                 >
-                  {t('tags.selectBuiltOn', { count: built.length })}
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
+                  {base && onOpenBook ? (
+                    <button type="button" onClick={() => onOpenBook(base)} className={VIEW_TEXT}>
+                      {t('tags.viewText')}
+                    </button>
+                  ) : (
+                    !base && <span className="text-xs text-app-text-tertiary leading-tight">{t('tags.notInCorpus')}</span>
+                  )}
+                </WorkRow>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
+      {built.length > 0 && (
+        <div className="bg-white rounded-xl p-6 shadow-app-md" data-testid="book-derived">
+          <div className="flex items-center gap-4 mb-4">
+            <h2 className="text-lg font-semibold text-app-text-primary flex-1">{t('tags.sourceTextFor')}</h2>
+            {onSelectBooks && (
+              <button
+                type="button"
+                onClick={() => onSelectBooks(built, book.title)}
+                className="h-9 px-4 text-sm font-medium rounded-md bg-app-brand text-white hover:bg-app-brand-hover shadow-sm transition-colors"
+              >
+                {t('tags.selectBuiltOn', { count: built.length })}
+              </button>
+            )}
+          </div>
+          <WorkHeadings />
+          <ul>
+            {built.map((id) => {
+              const derived = booksMap.get(id)!;
+              const relation = (tagIndex.relationsByBook.get(id) ?? []).find((r) => baseKey(r) === `b:${book.id}`);
+              return (
+                <WorkRow
+                  key={id}
+                  kind={kindOf(relation?.[1] ?? 'other')}
+                  title={derived.title}
+                  author={authorOf(derived)}
+                  death={formatYear(derived.death_ah, derived.death_uncertain)}
+                >
+                  {onOpenBook && (
+                    <button type="button" onClick={() => onOpenBook(derived)} className={VIEW_TEXT}>
+                      {t('tags.viewText')}
+                    </button>
+                  )}
+                </WorkRow>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+    </>
   );
 }
 

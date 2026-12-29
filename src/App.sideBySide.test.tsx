@@ -166,7 +166,11 @@ describe('the second text', () => {
     expect(tabTitles()).toEqual(['نص']);
     expect(readerTitle()).toHaveTextContent('كتاب سبعة');
 
+    // Another text is already beside the main one: asked about first.
     fireEvent.click(screen.getAllByTestId('open-second')[0]);
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Replace current second text?');
+    expect(secondTitle()).toHaveTextContent('كتاب ثمانية');
+    fireEvent.click(screen.getByRole('button', { name: 'Replace' }));
     await waitFor(() => expect(secondTitle()).toHaveTextContent('كتاب سبعة'));
     fireEvent.click(within(second()).getByRole('button', { name: 'Back' }));
     await waitFor(() => expect(secondTitle()).toHaveTextContent('كتاب ثمانية'));

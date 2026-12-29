@@ -129,15 +129,10 @@ describe('Settings > Display: the reader\'s Arabic font and line height', () => 
     expect(onClose).not.toHaveBeenCalled();
   });
 
-  it('offers the editors\' marks small, hidden or as in the source, saved under reader.editor_marks', async () => {
+  it('the editors\' marks are not offered for now: drawn small, and still saved under reader.editor_marks', async () => {
     open();
-    const modes = within(screen.getByTestId('editor-marks')).getAllByRole('radio');
-    expect(modes.map((m) => m.textContent)).toEqual(['Small', 'Hidden', 'As in the source']);
-    expect(modes[0]).toHaveAttribute('aria-checked', 'true');
-    fireEvent.click(modes[1]);
+    expect(screen.queryByTestId('editor-marks')).toBeNull();
     expect(getFontSizes().editorMarks).toBe('small');
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    expect(getFontSizes().editorMarks).toBe('hidden');
     const data = new Map<string, string>();
     const store = { get: async (k: string) => data.get(k) ?? null, set: async (k: string, v: string) => void data.set(k, v) };
     await saveFontSizes({ ...FONT_SIZE_DEFAULTS, editorMarks: 'source' }, store);
@@ -152,6 +147,32 @@ describe('Settings > Display: the reader\'s Arabic font and line height', () => 
     expect(data.get('ui.reader.arabic_font')).toBe('notoSans');
     expect(data.get('ui.reader.line_height')).toBe('compact');
     expect(await readFontSizes(store)).toEqual({ ...FONT_SIZE_DEFAULTS, arabicFont: 'notoSans', lineHeight: 'compact' });
+  });
+});
+
+describe('Settings > Display: back to the defaults', () => {
+  it('Default asks first, and Cancel leaves everything as it is', () => {
+    applyFontSizes({ ...FONT_SIZE_DEFAULTS, reader: 'larger', arabicFont: 'amiri' });
+    open();
+    fireEvent.click(screen.getByTestId('display-defaults'));
+    expect(screen.getByRole('alertdialog')).toHaveTextContent('Are you sure you want to reset to application defaults?');
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(getFontSizes().reader).toBe('larger');
+  });
+
+  it('Reset puts the application\'s own settings in force at once', () => {
+    applyFontSizes({ ...FONT_SIZE_DEFAULTS, reader: 'larger', arabicFont: 'amiri', lineHeight: 'loose' });
+    open();
+    fireEvent.click(screen.getByTestId('display-defaults'));
+    fireEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(getFontSizes()).toEqual(FONT_SIZE_DEFAULTS);
+    expect(slider('reader')).toHaveValue('1');
+    expect(screen.queryByRole('alertdialog')).toBeNull();
+  });
+
+  it('the largest size is called Largest', () => {
+    open();
+    expect(within(screen.getByTestId('font-size-ui')).getByText('Largest')).toBeInTheDocument();
   });
 });
 

@@ -84,7 +84,6 @@
     "backToList": "العودة إلى القائمة",
     "openText": "فتح النص",
     "unknownAuthor": "مؤلف غير معروف",
-    "onAWorkBy": "على كتابٍ من تأليف ",
     "kashshafData": "بيانات كشّاف",
     "fields": {
       "kashshafId": "معرّف كشّاف",
@@ -173,7 +172,10 @@
       "selected_other": "{{formatted}} نص محدد",
       "confirm": "تأكيد",
       "updateCollection": "تحديث المجموعة"
-    }
+    },
+    "openBookPage": "فتح صفحة الكتاب",
+    "openAuthorPage": "فتح صفحة المؤلف",
+    "backToSelect": "العودة إلى تحديد النصوص"
   },
   "books": {
     "title": "تصفّح النصوص",
@@ -230,8 +232,6 @@
     "addToSelection": "إضافة إلى التحديد"
   },
   "tags": {
-    "button": "عوامل التصفية",
-    "buttonActive": "عوامل التصفية ({{n}})",
     "dimensions": {
       "subject": "الموضوع",
       "form": "الشكل",
@@ -250,24 +250,29 @@
     "primary": "رئيسي",
     "fromAuthor": "من المؤلف",
     "notice": "الوسوم مؤقتة ومأخوذة من البيانات الوصفية للنص.",
-    "builtOn": "مبني على",
-    "relations": {
-      "commentary_on": "شرح {{title}}",
-      "gloss_on": "حاشية على {{title}}",
-      "abridgement_of": "مختصر {{title}}",
-      "versification_of": "نظم {{title}}",
-      "continuation_of": "ذيل {{title}}",
-      "critique_of": "ردّ على {{title}}",
-      "recension_of": "تحرير {{title}}",
-      "other": "مبني على {{title}}"
-    },
-    "baseAuthor": "لـ{{author}}",
-    "openBase": "فتح هذا العمل",
-    "selectBuiltOn_one": "اختيار النص المبني على هذا العمل ({{count}})",
-    "selectBuiltOn_other": "اختيار كل النصوص المبنية على هذا العمل ({{count}})",
-    "builtOnTitle": "النصوص المبنية على {{title}}",
+    "builtOnTitle": "تحديد النصوص المبنية على:",
     "builtOnPrompt": "أتضيف النصوص المبنية على هذا العمل إلى اختيارك الحالي، أم تمسح اختيارك وتبحث في هذه وحدها؟",
     "personHeading": "الانتماء والإقليم",
-    "otherTags": "وسوم أخرى: {{tags}}"
+    "otherTags": "وسوم أخرى: {{tags}}",
+    "baseText": "النص الأصل",
+    "baseTextHelp": "هذا النص مبني على نص آخر، وهو مذكور أدناه",
+    "viewText": "عرض النص",
+    "notInCorpus": "النص الأصل ليس في المدوّنة",
+    "sourceTextFor": "نص أصل لـ",
+    "selectBuiltOn_one": "تحديد هذا العمل والبحث فيه",
+    "selectBuiltOn_other": "تحديد كل الأعمال ({{count}}) والبحث فيها",
+    "relationKinds": {
+      "commentary_on": "شرح",
+      "gloss_on": "حاشية",
+      "abridgement_of": "مختصر",
+      "versification_of": "نظم",
+      "continuation_of": "تكملة",
+      "critique_of": "نقد",
+      "recension_of": "رواية",
+      "other": "مبني على"
+    },
+    "showFilters": "إظهار المرشحات",
+    "hideFilters": "إخفاء المرشحات",
+    "relationType": "النوع"
   }
 }

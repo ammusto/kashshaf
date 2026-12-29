@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { CornerClose } from '../ui/buttons';
 import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import type { BookMetadata } from '../../types';
@@ -63,13 +64,7 @@ export function BooksModal({ onClose, onSelectBook }: BooksModalProps) {
         <div className="px-8 py-5 border-b border-app-border-light flex items-center gap-5">
           <h2 className="text-xl font-semibold text-app-text-primary">📚 {t('books.title')}</h2>
           <div className="flex-1" />
-          <button
-            onClick={onClose}
-            className="w-9 h-9 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
-                     flex items-center justify-center text-app-text-secondary text-lg transition-colors"
-          >
-            ×
-          </button>
+          <CornerClose onClick={onClose} />
         </div>
 
         {/* Filters */}

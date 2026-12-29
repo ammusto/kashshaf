@@ -228,8 +228,8 @@ export function SearchResultRow({
               title={t('row.openSideBySide')}
               aria-label={t('row.openSideBySide')}
               data-testid="open-second"
-              className={`flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-app-text-secondary
-                         hover:bg-app-surface-variant hover:text-app-text-primary transition-opacity
+              className={`flex-shrink-0 w-6 h-6 flex items-center justify-center rounded text-app-text-secondary border border-transparent
+                         hover:bg-white hover:border-app-border-medium hover:shadow-sm hover:text-app-text-primary transition-opacity
                          focus-visible:opacity-100 group-hover:opacity-100 ${selected ? 'opacity-100' : 'opacity-0'}`}
             >
               <SideBySideIcon />

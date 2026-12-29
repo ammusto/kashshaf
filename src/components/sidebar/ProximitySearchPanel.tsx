@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useOverflows } from '../../hooks/useOverflows';
 import { InfoTooltip } from '../ui/Tooltip';
 import type { ProximitySearchQuery } from '../../types/search';
 import { readingsToSend } from '../../types/search';
@@ -79,6 +81,9 @@ export function ProximitySearchPanel({ onSearch, onClearForm, loading, showToast
     proximityOrdered ||
     proximityPageTerms.length > 0;
 
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const scrolls = useOverflows(scrollRef);
+
   const hasValidQuery = proximityTerms.every((term) => term.term.trim());
 
   const handleSearch = () => {
@@ -110,7 +115,8 @@ export function ProximitySearchPanel({ onSearch, onClearForm, loading, showToast
     <div className="space-y-3 flex-1 flex flex-col min-h-0 overflow-hidden" onKeyDown={handleKeyDown}>
       <FormHeader heading={t('form.heading')} changed={changed} onClear={handleClear} />
 
-      <div className="flex-1 overflow-y-auto space-y-3 min-h-0" data-testid="proximity-form">
+      {/* When the terms outgrow the panel and scroll, a gap keeps the scrollbar off their boxes. */}
+      <div ref={scrollRef} className={`flex-1 overflow-y-auto space-y-3 min-h-0 ${scrolls ? 'pe-2' : ''}`} data-testid="proximity-form">
         {proximityTerms.map((input, i) => (
           <div key={i} className="space-y-3">
             {i > 0 && (

@@ -1,4 +1,5 @@
 import { fullTextOnHover } from '../../utils/fullTextOnHover';
+import { CornerClose } from '../ui/buttons';
 import { useState, useMemo, useRef, useCallback, useEffect } from 'react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import { useTranslation } from 'react-i18next';
@@ -28,6 +29,13 @@ interface MetadataBrowserProps {
   onOpenSideBySide?: (book: BookMetadata) => void;
   /** Makes some texts the selection the searches run over (everything built on one work). */
   onSelectBooks?: (ids: number[], title: string) => void;
+  /**
+   * Opened on one book's page or one author's, from somewhere else (Select
+   * Texts): Back from there returns to where it was opened, under this
+   * label. The browser's own session (its tab, filters, scroll) is neither
+   * read nor changed.
+   */
+  entry?: { book?: BookMetadata; authorId?: number; backLabel: string };
 }
 
 type BrowserTab = 'texts' | 'authors';
@@ -65,7 +73,7 @@ type TextSortKey = 'title' | 'author' | 'death' | 'genre';
  * shows the same tab, view, filters, sort and scroll position. Not saved
  * across restarts.
  */
-const session = {
+const newSession = () => ({
   activeTab: 'texts' as BrowserTab,
   view: 'list' as ViewState,
   selectedBook: null as BookMetadata | null,
@@ -83,29 +91,34 @@ const session = {
   authorSortKey: 'death' as AuthorSortKey,
   authorSortDir: 'asc' as 'asc' | 'desc',
   scroll: 0,
-};
+});
+const session = newSession();
 
-export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelectBooks }: MetadataBrowserProps) {
+export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelectBooks, entry }: MetadataBrowserProps) {
+  // What the browser starts from: its session, or, opened on one page from elsewhere, nothing.
+  const [start] = useState(() =>
+    entry ? { ...newSession(), view: (entry.book ? 'detail' : 'authorBooks') as ViewState, selectedBook: entry.book ?? null } : session
+  );
   const { t } = useTranslation('catalog');
   const { books: allBooks, genres, authorsMap, authorEntries, genresMap, tagIndex, loading, api } = useBooks();
   const { i18n } = useTranslation();
 
   // Tab state
-  const [activeTab, setActiveTab] = useState<BrowserTab>(session.activeTab);
+  const [activeTab, setActiveTab] = useState<BrowserTab>(start.activeTab);
 
   // View state: 'list', 'detail' (for books), or 'authorBooks' (for author's books modal)
-  const [view, setView] = useState<ViewState>(session.view);
-  const [selectedBook, setSelectedBook] = useState<BookMetadata | null>(session.selectedBook);
-  const [selectedAuthor, setSelectedAuthor] = useState<AuthorInfo | null>(session.selectedAuthor);
-  const [detailSource, setDetailSource] = useState<DetailSource>(session.detailSource); // Track where we came from
+  const [view, setView] = useState<ViewState>(start.view);
+  const [selectedBook, setSelectedBook] = useState<BookMetadata | null>(start.selectedBook);
+  const [selectedAuthor, setSelectedAuthor] = useState<AuthorInfo | null>(start.selectedAuthor);
+  const [detailSource, setDetailSource] = useState<DetailSource>(start.detailSource); // Track where we came from
 
   // Filters (shared between tabs)
-  const [deathAhMin, setDeathAhMin] = useState<string>(session.deathAhMin);
-  const [deathAhMax, setDeathAhMax] = useState<string>(session.deathAhMax);
-  const [selectedGenreIds, setSelectedGenreIds] = useState<Set<number>>(session.selectedGenreIds);
-  const [searchQuery, setSearchQuery] = useState(session.searchQuery);
+  const [deathAhMin, setDeathAhMin] = useState<string>(start.deathAhMin);
+  const [deathAhMax, setDeathAhMax] = useState<string>(start.deathAhMax);
+  const [selectedGenreIds, setSelectedGenreIds] = useState<Set<number>>(start.selectedGenreIds);
+  const [searchQuery, setSearchQuery] = useState(start.searchQuery);
   // Tags take the genre dropdown's place where the corpus has them.
-  const [tagFilter, setTagFilter] = useState<TagFilter>(session.tagFilter);
+  const [tagFilter, setTagFilter] = useState<TagFilter>(start.tagFilter);
   // Closed every time the window opens.
   const [tagsOpen, setTagsOpen] = useState(false);
   const toggleTagsOpen = useCallback(() => {
@@ -121,20 +134,20 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
   const exportDropdownRef = useRef<HTMLDivElement>(null);
 
   // Scroll position preservation
-  const scrollPositionRef = useRef<number>(session.scroll);
+  const scrollPositionRef = useRef<number>(start.scroll);
   const listParentRef = useRef<HTMLDivElement>(null);
 
   // Texts table column widths (percentages summing to 100). User can drag the
   // dividers between header cells to redistribute width between adjacent cols.
-  const [colWidths, setColWidths] = useState(session.colWidths);
+  const [colWidths, setColWidths] = useState(start.colWidths);
   const tableRef = useRef<HTMLDivElement>(null);
 
   // Sort state for the texts table. Default matches the existing on-load
   // ordering (death asc, NULLs last) so behavior is unchanged until a header
   // is clicked.
   type SortKey = TextSortKey;
-  const [sortKey, setSortKey] = useState<SortKey>(session.sortKey);
-  const [sortDir, setSortDir] = useState<'asc' | 'desc'>(session.sortDir);
+  const [sortKey, setSortKey] = useState<SortKey>(start.sortKey);
+  const [sortDir, setSortDir] = useState<'asc' | 'desc'>(start.sortDir);
 
   const handleSortClick = useCallback((key: SortKey) => {
     setSortKey((prevKey) => {
@@ -150,11 +163,11 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
   }, []);
 
   // Authors table column widths (percentages) and resize / sort state.
-  const [authorColWidths, setAuthorColWidths] = useState(session.authorColWidths);
+  const [authorColWidths, setAuthorColWidths] = useState(start.authorColWidths);
   const authorTableRef = useRef<HTMLDivElement>(null);
 
-  const [authorSortKey, setAuthorSortKey] = useState<AuthorSortKey>(session.authorSortKey);
-  const [authorSortDir, setAuthorSortDir] = useState<'asc' | 'desc'>(session.authorSortDir);
+  const [authorSortKey, setAuthorSortKey] = useState<AuthorSortKey>(start.authorSortKey);
+  const [authorSortDir, setAuthorSortDir] = useState<'asc' | 'desc'>(start.authorSortDir);
 
   const startAuthorResize = useCallback(
     (
@@ -271,7 +284,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
     if (lastTab.current === activeTab) return;
     lastTab.current = activeTab;
     scrollPositionRef.current = 0;
-    session.scroll = 0;
+    if (!entry) session.scroll = 0;
     if (listParentRef.current) {
       listParentRef.current.scrollTop = 0;
     }
@@ -287,7 +300,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
     if (lastFilters.current.every((v, i) => v === filterDeps[i])) return;
     lastFilters.current = filterDeps;
     scrollPositionRef.current = 0;
-    session.scroll = 0;
+    if (!entry) session.scroll = 0;
     if (listParentRef.current) {
       listParentRef.current.scrollTop = 0;
     }
@@ -296,6 +309,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
 
   // Keep the session copy current, so closing the browser loses nothing.
   useEffect(() => {
+    if (entry) return;
     Object.assign(session, {
       activeTab, view, selectedBook, selectedAuthor, detailSource,
       deathAhMin, deathAhMax, selectedGenreIds, tagFilter, searchQuery,
@@ -304,7 +318,8 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
   });
   const handleListScroll = useCallback((e: React.UIEvent<HTMLDivElement>) => {
     scrollPositionRef.current = e.currentTarget.scrollTop;
-    session.scroll = e.currentTarget.scrollTop;
+    if (!entry) session.scroll = e.currentTarget.scrollTop;
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const toggleGenre = useCallback((genreId: number) => {
@@ -444,12 +459,15 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
     if (view === 'detail' && detailSource === 'authorBooks') {
       // Came from author's books view, go back there
       setView('authorBooks');
+    } else if (entry) {
+      // Opened on this page from elsewhere: back is back there.
+      onClose();
     } else {
       // Default: go back to list
       setView('list');
     }
     // Keep selected items so we can potentially highlight them
-  }, [view, detailSource]);
+  }, [view, detailSource, entry, onClose]);
 
   // Export metadata with format selection
   const handleExportMetadata = useCallback(async (format: ExportFormat) => {
@@ -511,6 +529,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
     return (
       <BookDetailView
         book={selectedBook}
+        backLabel={entry && detailSource !== 'authorBooks' ? entry.backLabel : undefined}
         onBack={handleBack}
         onClose={onClose}
         onOpenText={onOpenText}
@@ -523,12 +542,14 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
     );
   }
 
-  // Author's books modal view
-  if (view === 'authorBooks' && selectedAuthor) {
+  // Author's books modal view. Opened on an author from elsewhere, the author is found among the catalogue's.
+  const shownAuthor = selectedAuthor ?? (entry?.authorId !== undefined ? filteredAuthors.find((a) => a.author_id === entry.authorId) ?? null : null);
+  if (view === 'authorBooks' && shownAuthor) {
     return (
       <AuthorBooksView
-        author={selectedAuthor}
-        books={getAuthorBooks(selectedAuthor.author_id)}
+        author={shownAuthor}
+        books={getAuthorBooks(shownAuthor.author_id)}
+        backLabel={entry ? entry.backLabel : undefined}
         onBack={handleBack}
         onClose={onClose}
         onBookClick={(book) => handleBookClick(book, 'authorBooks')}
@@ -553,8 +574,8 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
             onClick={() => setActiveTab('texts')}
             className={`h-10 px-5 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'texts'
-                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
-                : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-row-hover'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
             }`}
           >
             {t('browser.tabs.texts')}
@@ -563,8 +584,8 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
             onClick={() => setActiveTab('authors')}
             className={`h-10 px-5 rounded-md text-sm font-medium transition-colors ${
               activeTab === 'authors'
-                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline'
-                : 'bg-app-surface-variant text-app-text-secondary hover:bg-app-row-hover'
+                ? 'bg-app-surface-variant text-app-text-primary outline-1 -outline-offset-1 outline-app-selected-outline border border-transparent'
+                : 'bg-white text-app-text-primary hover:bg-app-row-hover border border-app-border-light'
             }`}
           >
             {t('browser.tabs.authors')}
@@ -617,17 +638,14 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
           )}
         </div>
 
-        <button
-          onClick={onClose}
-          className="w-10 h-10 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
-                   flex items-center justify-center text-app-text-secondary text-xl transition-colors"
-        >
-          ×
-        </button>
+        <CornerClose onClick={onClose} />
       </div>
 
       {/* Filters */}
       <div className="px-8 py-2 border-b border-app-border-light bg-white flex items-center gap-4">
+        {/* The filters' own button, first in the bar. */}
+        {tagIndex.present && <TagPanelButton large filter={tagFilter} open={tagsOpen} onToggle={toggleTagsOpen} />}
+
         {/* Date Range */}
         <div className="flex items-center gap-2">
           <label className="text-sm text-app-text-secondary font-medium">{t('common.filters.death')}</label>
@@ -636,7 +654,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
             placeholder={t('common.filters.from')}
             value={deathAhMin}
             onChange={(e) => setDeathAhMin(e.target.value)}
-            className="w-24 h-9 px-3 text-sm rounded-lg border border-app-border-medium
+            className="w-24 h-10 px-3 text-sm rounded-lg border border-app-border-medium
                      focus:outline-none focus:border-app-accent focus:ring-1 focus:ring-app-accent"
           />
           <span className="text-app-text-tertiary">-</span>
@@ -645,12 +663,10 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
             placeholder={t('common.filters.to')}
             value={deathAhMax}
             onChange={(e) => setDeathAhMax(e.target.value)}
-            className="w-24 h-9 px-3 text-sm rounded-lg border border-app-border-medium
+            className="w-24 h-10 px-3 text-sm rounded-lg border border-app-border-medium
                      focus:outline-none focus:border-app-accent focus:ring-1 focus:ring-app-accent"
           />
         </div>
-
-        {tagIndex.present && <TagPanelButton filter={tagFilter} open={tagsOpen} onToggle={toggleTagsOpen} />}
 
         {/* Genre Multi-Select: a corpus without tags */}
         {!tagIndex.present && (
@@ -710,8 +726,7 @@ export function MetadataBrowser({ onClose, onOpenText, onOpenSideBySide, onSelec
         {!tagIndex.present && hasActiveFilters && (
           <button
             onClick={clearFilters}
-            className="h-9 px-4 text-sm font-medium rounded-md bg-gray-100 text-gray-600
-                     hover:bg-gray-200 transition-colors"
+            className="h-10 px-4 text-sm font-medium rounded-md bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
           >
             {t('common.filters.clear')}
           </button>
@@ -982,7 +997,15 @@ function compareBooks(
     const bName = b.author_id !== undefined ? authorsMap.get(b.author_id) ?? '' : '';
     cmp = aName.localeCompare(bName, 'ar');
   } else if (sortKey === 'death') {
-    return compareYears(a.death_ah, b.death_ah, sortDir);
+    // By death date, then the author's name, then the title: one author's
+    // works stand together, in alphabetical order, whichever way the dates run.
+    const aName = a.author_id !== undefined ? authorsMap.get(a.author_id) ?? '' : '';
+    const bName = b.author_id !== undefined ? authorsMap.get(b.author_id) ?? '' : '';
+    return (
+      compareYears(a.death_ah, b.death_ah, sortDir) ||
+      aName.localeCompare(bName, 'ar') ||
+      (a.title || '').localeCompare(b.title || '', 'ar')
+    );
   } else if (sortKey === 'genre' && tagIndex?.present) {
     // The fourth column is the primary subject where the corpus has tags: in the vocabulary's order.
     return comparePrimarySubject(tagIndex, a.id, b.id, sortDir);
@@ -1022,7 +1045,8 @@ function compareAuthors(
   if (sortKey === 'name') {
     cmp = a.author.localeCompare(b.author, 'ar');
   } else if (sortKey === 'death') {
-    return compareYears(a.death_ah, b.death_ah, sortDir);
+    // By death date, then by name.
+    return compareYears(a.death_ah, b.death_ah, sortDir) || a.author.localeCompare(b.author, 'ar');
   } else if (sortKey === 'books') {
     cmp = a.bookCount - b.bookCount;
   } else if (sortKey === 'genres' && tagIndex.present) {
@@ -1043,6 +1067,16 @@ function compareAuthors(
   return sortDir === 'asc' ? cmp : -cmp;
 }
 
+/**
+ * Where a column ends, across a bar or a row with `px-8` padding: the
+ * columns' widths are shares of what is inside the padding, so the line
+ * between two of them is that share of the inside, not of the whole. A line
+ * placed by the whole width stood up to half a letter into a column.
+ */
+function columnEdge(percent: number): string {
+  return `calc(2rem + (100% - 4rem) * ${percent / 100})`;
+}
+
 function ResizeHandle({
   leftPercent,
   onMouseDown,
@@ -1053,7 +1087,7 @@ function ResizeHandle({
   return (
     <div
       onMouseDown={onMouseDown}
-      style={{ left: `${leftPercent}%` }}
+      style={{ left: columnEdge(leftPercent) }}
       className="absolute top-0 bottom-0 -translate-x-1/2 w-2 cursor-col-resize
                  group flex items-center justify-center"
     >
@@ -1106,7 +1140,7 @@ function BookListRow({
         <span
           key={i}
           aria-hidden="true"
-          style={{ left: `${left}%` }}
+          style={{ left: columnEdge(left) }}
           className="absolute top-0 bottom-0 w-px -translate-x-1/2 bg-app-border-light pointer-events-none"
         />
       ))}
@@ -1307,6 +1341,7 @@ function AuthorBooksView({
   author,
   books,
   onBack,
+  backLabel,
   onClose,
   onBookClick,
   authorsMap,
@@ -1320,6 +1355,8 @@ function AuthorBooksView({
   author: AuthorInfo;
   books: BookMetadata[];
   onBack: () => void;
+  /** Where Back goes, when not to the list of authors. */
+  backLabel?: string;
   onClose: () => void;
   onBookClick: (book: BookMetadata) => void;
   authorsMap: Map<number, string>;
@@ -1368,16 +1405,10 @@ function AuthorBooksView({
           <svg className="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
-          <span className="font-medium">{t('browser.authorBooks.back')}</span>
+          <span className="font-medium">{backLabel ?? t('browser.authorBooks.back')}</span>
         </button>
         <div className="flex-1" />
-        <button
-          onClick={onClose}
-          className="w-10 h-10 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
-                   flex items-center justify-center text-app-text-secondary text-xl transition-colors"
-        >
-          ×
-        </button>
+        <CornerClose onClick={onClose} />
       </div>
 
       {/* Author Info */}
@@ -1516,9 +1547,8 @@ export function BookDetailView({
   const authorName = book.author_id !== undefined ? authorsMap.get(book.author_id) : undefined;
   const genreName = book.genre_id !== undefined ? genresMap.get(book.genre_id) : undefined;
   const author = book.author_id !== undefined ? authorEntries.get(book.author_id) : undefined;
-  // Corpus 5.0.0: a second author, and the author of the work this one is built on.
+  // Corpus 5.0.0: a second author. The work this one is built on has its own card below.
   const coAuthors = namesOf(book.persons?.slice(1), authorEntries);
-  const originalAuthors = namesOf(book.original_persons, authorEntries);
   const death = formatDeath(book.death_ah, book.death_uncertain);
   const deathArabic = formatDeathArabic(book.death_ah, book.death_uncertain);
 
@@ -1560,18 +1590,12 @@ export function BookDetailView({
         )}
         <div className="flex-1" />
         {onClose && (
-          <button
-            onClick={onClose}
-            className="w-10 h-10 bg-app-surface-variant rounded-md hover:bg-red-50 hover:text-red-600
-                     flex items-center justify-center text-app-text-secondary text-xl transition-colors"
-          >
-            ×
-          </button>
+          <CornerClose onClick={onClose} />
         )}
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-auto">
+      <div key={book.id} className="flex-1 overflow-auto">
         <div className="max-w-[1100px] mx-auto px-8 py-5 space-y-4">
           {/* Title, then as on an author's page: the Arabic name and the Latin one, a line each, both with the death date. */}
           <div data-testid="book-heading">
@@ -1586,12 +1610,6 @@ export function BookDetailView({
               <div className="mt-1 text-lg text-app-text-secondary">
                 {author?.nameLatShort || author?.nameLatFull}
                 {death && <span className="ms-2">({death})</span>}
-              </div>
-            )}
-            {originalAuthors.length > 0 && (
-              <div className="mt-1 text-lg text-app-text-secondary font-arabic" dir="rtl">
-                <span className="text-app-text-tertiary font-sans text-sm" dir="auto">{t('detail.onAWorkBy')}</span>
-                {originalAuthors.join('، ')}
               </div>
             )}
           </div>

@@ -42,7 +42,7 @@ describe('the bug report dialog', () => {
 });
 
 describe('the About dialog', () => {
-  it('names the version, the target and the corpus, or that none is installed', () => {
+  it('names the version, the target and, on the desktop, the corpus or that none is installed', () => {
     const { rerender } = render(<AboutModal onClose={() => {}} version="0.8.1" target="desktop" corpusVersion="4.3.0" />);
     expect(screen.getByTestId('about-version')).toHaveTextContent('Version 0.8.1, desktop app');
     expect(screen.getByTestId('about-corpus')).toHaveTextContent('Corpus 4.3.0');
@@ -51,6 +51,12 @@ describe('the About dialog', () => {
     expect(screen.getByText('antonio@kashshaf.com')).toBeInTheDocument();
     rerender(<AboutModal onClose={() => {}} version="0.8.1" target="web" corpusVersion={null} />);
     expect(screen.getByTestId('about-version')).toHaveTextContent('web app');
+    // The web app has no corpus to install: it says nothing about one.
+    expect(screen.queryByTestId('about-corpus')).toBeNull();
+    rerender(<AboutModal onClose={() => {}} version="0.8.1" target="desktop" corpusVersion={null} />);
     expect(screen.getByTestId('about-corpus')).toHaveTextContent('Corpus not installed');
+    // The copyright stands under the address.
+    const lines = [...document.querySelectorAll('p')].map((p) => p.textContent);
+    expect(lines.indexOf('© Antonio Musto 2026')).toBe(lines.indexOf('antonio@kashshaf.com') + 1);
   });
 });

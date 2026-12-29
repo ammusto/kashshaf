@@ -28,9 +28,6 @@
     "about": "Informazioni",
     "settings": "Impostazioni",
     "selectTexts": "Seleziona testi",
-    "searching": "Ricerca in:",
-    "textsCount": "{{total}} testi",
-    "allTexts": "Tutti i testi",
     "clearSelection": "Annulla testi",
     "clearSelectionTitle": "Cerca di nuovo in tutti i testi",
     "onlineMode": "Modalità online",
@@ -51,7 +48,9 @@
       "quit": "Esci"
     },
     "selectTextsSearching": "Seleziona testi ({{n}})",
-    "searchingAll": "Tutti"
+    "searchingAll": "Tutti",
+    "searchingCount_one": "Ricerca in {{total}} testo.",
+    "searchingCount_other": "Ricerca in {{total}} testi."
   },
   "sidebar": {
     "open": "Apri la barra laterale (Ctrl+B)",
@@ -100,5 +99,10 @@
   },
   "export": {
     "excelWorkbook": "Cartella di lavoro Excel"
+  },
+  "secondReplace": {
+    "title": "Sostituire il secondo testo attuale?",
+    "dontShow": "Non mostrare più",
+    "replace": "Sostituisci"
   }
 }

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { CornerClose } from './ui/buttons';
 import { useTranslation } from 'react-i18next';
 import type { PageEntry } from '../types';
 import type { SearchAPI } from '../api';
@@ -141,17 +142,7 @@ export function SecondPane({
           <button type="button" onClick={() => onOpenAsMain(title)} title={t('second.openAsMainTitle')} className={BAR_BUTTON}>
             {t('second.openAsMain')}
           </button>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label={t('second.close')}
-            title={t('second.close')}
-            className="w-6 h-6 flex items-center justify-center rounded text-app-text-secondary hover:bg-app-surface-variant hover:text-app-text-primary flex-shrink-0"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <CornerClose small onClick={onClose} label={t('second.close')} />
         </div>
         <div className="flex-1 min-h-0">
           <ErrorBoundary what={t('second.boundaryName')} onError={(e) => console.error('second reader failed', e)}>

@@ -96,7 +96,7 @@
         "smaller": "Smaller",
         "normal": "Default",
         "larger": "Larger",
-        "muchLarger": "Much larger"
+        "muchLarger": "Largest"
       },
       "apply": "Apply",
       "unapplied": {
@@ -119,6 +119,11 @@
         "small": "Small",
         "hidden": "Hidden",
         "source": "As in the source"
+      },
+      "defaults": {
+        "button": "Default",
+        "confirm": "Are you sure you want to reset to application defaults?",
+        "reset": "Reset"
       }
     },
     "autoCollapseSidebar": {

@@ -1,4 +1,5 @@
 import { useState, useMemo } from 'react';
+import { CornerClose } from '../ui/buttons';
 import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
 import i18n from '../../i18n';
@@ -119,14 +120,7 @@ export function AnnouncementsModal({ announcements, past = [], onDismiss }: Anno
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
           <h2 className="text-lg font-semibold text-app-text-primary">{t('announcements.title')}</h2>
           {!hasNonDismissibleForced && (
-            <button
-              onClick={handleDismiss}
-              className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
-            >
-              <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
+            <CornerClose onClick={handleDismiss} />
           )}
         </div>
 

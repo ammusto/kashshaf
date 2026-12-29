@@ -96,7 +96,7 @@
         "smaller": "Más pequeña",
         "normal": "Predeterminada",
         "larger": "Más grande",
-        "muchLarger": "Mucho más grande"
+        "muchLarger": "La más grande"
       },
       "apply": "Aplicar",
       "unapplied": {
@@ -119,6 +119,11 @@
         "small": "Pequeñas",
         "hidden": "Ocultas",
         "source": "Como en la fuente"
+      },
+      "defaults": {
+        "button": "Predeterminado",
+        "confirm": "¿Seguro que quiere restablecer los valores predeterminados de la aplicación?",
+        "reset": "Restablecer"
       }
     },
     "autoCollapseSidebar": {

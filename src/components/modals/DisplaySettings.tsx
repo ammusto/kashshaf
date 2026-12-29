@@ -4,7 +4,6 @@ import { ROW_HEIGHT } from '../../constants/search';
 import {
   ARABIC_FONTS,
   ARABIC_FONT_FAMILIES,
-  EDITOR_MARKS,
   FONT_AREAS,
   FONT_SCALES,
   FONT_SIZES,
@@ -299,6 +298,7 @@ export function DisplaySettings({ draft, onChange }: DisplaySettingsProps) {
         />
       </div>
 
+      {/* Editors' marks: the choice is off for now, and the reader draws them small.
       <div data-testid="editor-marks">
         <div className="mb-1.5">
           <span id="editor-marks-label" className={HEADING}>
@@ -328,6 +328,7 @@ export function DisplaySettings({ draft, onChange }: DisplaySettingsProps) {
           })}
         </div>
       </div>
+      */}
 
       {FONT_AREAS.map((area) => {
         const size = draft[area];

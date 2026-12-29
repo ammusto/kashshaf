@@ -1,4 +1,5 @@
 import { fullTextOnHover } from '../../utils/fullTextOnHover';
+import { CornerClose } from '../ui/buttons';
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useEscape } from '../../hooks/useEscape';
@@ -122,14 +123,7 @@ export function CollectionsModal({
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-app-border-light">
           <h2 className="text-lg font-semibold text-app-text-primary">{t('collections.title')}</h2>
-          <button
-            onClick={onClose}
-            className="p-2 rounded-md hover:bg-app-surface-variant transition-colors"
-          >
-            <svg className="w-5 h-5 text-app-text-secondary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
+          <CornerClose onClick={onClose} />
         </div>
 
         {/* Content */}
@@ -268,7 +262,7 @@ export function CollectionsModal({
                                 <div className="flex gap-2">
                                   <button
                                     onClick={handleCancelEdit}
-                                    className="text-xs px-2 py-1 text-app-text-secondary hover:bg-app-surface-variant rounded"
+                                    className="text-xs px-2 py-1 font-medium rounded bg-red-50 text-red-600 hover:bg-red-100"
                                   >
                                     {t('common.cancel')}
                                   </button>

@@ -252,16 +252,42 @@ jobs:
       - name: Create DMG
         run: |
           VERSION=${RELEASE_TAG#v}
-          # The app beside a shortcut to /Applications, so the window that
-          # opens shows where to drag it. After signing and stapling: ditto
-          # keeps the signature and the notarization ticket.
-          rm -rf dmg-root
+          DMG=Kashshaf_${VERSION}_macos.dmg
+          # After signing and stapling: ditto keeps the signature and the
+          # notarization ticket.
+          rm -rf dmg-root "$DMG"
           mkdir dmg-root
           ditto target/universal/Kashshaf.app dmg-root/Kashshaf.app
-          ln -s /Applications dmg-root/Applications
           codesign --verify --deep --strict dmg-root/Kashshaf.app
-          hdiutil create -volname "Kashshaf" -srcfolder dmg-root -ov -format UDZO Kashshaf_${VERSION}_macos.dmg
+          # The window an installer is expected to open: large icons, the app
+          # on the left, Applications on the right, an arrow between them
+          # (src-tauri/dmg/background.png, drawn by
+          # scripts/make_dmg_background.py; the positions here are the ones
+          # that picture is drawn for). create-dmg lays the window out
+          # through Finder, which a runner sometimes refuses; then the plain
+          # image, app beside an Applications shortcut, is built instead, so
+          # a release is never lost to the window's looks.
+          brew install create-dmg || true
+          if command -v create-dmg >/dev/null && create-dmg \
+              --volname "Kashshaf" \
+              --background src-tauri/dmg/background.png \
+              --window-pos 200 120 \
+              --window-size 660 400 \
+              --icon-size 128 \
+              --icon "Kashshaf.app" 170 190 \
+              --hide-extension "Kashshaf.app" \
+              --app-drop-link 490 190 \
+              --no-internet-enable \
+              "$DMG" dmg-root; then
+            echo "disk image built with create-dmg"
+          else
+            echo "::warning::create-dmg failed; building the plain disk image"
+            rm -f "$DMG"
+            ln -s /Applications dmg-root/Applications
+            hdiutil create -volname "Kashshaf" -srcfolder dmg-root -ov -format UDZO "$DMG"
+          fi
           rm -rf dmg-root
+          test -s "$DMG"
       - uses: actions/upload-artifact@v4
         with:
           name: kashshaf-macos

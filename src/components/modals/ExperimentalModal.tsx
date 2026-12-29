@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { CANCEL_BUTTON } from '../ui/buttons';
 import { useEscape } from '../../hooks/useEscape';
 
 interface ExperimentalModalProps {
@@ -25,7 +26,7 @@ export function ExperimentalModal({ onConfirm, onCancel }: ExperimentalModalProp
         </h2>
         <p className="px-6 py-5 text-sm text-app-text-primary leading-relaxed">{t('settings.experimental.notice')}</p>
         <div className="px-6 py-4 border-t border-app-border-light flex justify-end gap-2">
-          <button type="button" onClick={onCancel} className={`${button} text-app-text-secondary hover:bg-app-surface-variant`}>
+          <button type="button" onClick={onCancel} className={CANCEL_BUTTON}>
             {t('common.cancel')}
           </button>
           <button

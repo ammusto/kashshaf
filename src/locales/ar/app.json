@@ -28,9 +28,6 @@
     "about": "حول",
     "settings": "الإعدادات",
     "selectTexts": "تحديد النصوص",
-    "searching": "البحث في:",
-    "textsCount": "{{total}} من النصوص",
-    "allTexts": "كل النصوص",
     "clearSelection": "مسح النصوص",
     "clearSelectionTitle": "العودة إلى البحث في جميع النصوص",
     "onlineMode": "الوضع المتصل",
@@ -51,7 +48,9 @@
       "quit": "إنهاء"
     },
     "selectTextsSearching": "تحديد النصوص ({{n}})",
-    "searchingAll": "الكل"
+    "searchingAll": "الكل",
+    "searchingCount_one": "البحث في {{total}} نص.",
+    "searchingCount_other": "البحث في {{total}} من النصوص."
   },
   "sidebar": {
     "open": "فتح الشريط الجانبي (Ctrl+B)",
@@ -100,5 +99,10 @@
   },
   "export": {
     "excelWorkbook": "مصنّف Excel"
+  },
+  "secondReplace": {
+    "title": "استبدال النص الثاني الحالي؟",
+    "dontShow": "عدم الإظهار مرة أخرى",
+    "replace": "استبدال"
   }
 }

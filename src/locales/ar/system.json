@@ -96,7 +96,7 @@
         "smaller": "أصغر",
         "normal": "افتراضي",
         "larger": "أكبر",
-        "muchLarger": "أكبر بكثير"
+        "muchLarger": "الأكبر"
       },
       "apply": "تطبيق",
       "unapplied": {
@@ -119,6 +119,11 @@
         "small": "صغيرة",
         "hidden": "مخفية",
         "source": "كما في المصدر"
+      },
+      "defaults": {
+        "button": "افتراضي",
+        "confirm": "هل تريد بالتأكيد إعادة الضبط إلى إعدادات التطبيق الافتراضية؟",
+        "reset": "إعادة الضبط"
       }
     },
     "autoCollapseSidebar": {

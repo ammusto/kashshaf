@@ -45,7 +45,7 @@
     "allLoaded_other": "Caricati tutti i {{shown}} risultati"
   },
   "row": {
-    "openSideBySide": "Apri accanto al testo principale",
+    "openSideBySide": "Apri nella seconda finestra",
     "bookFallbackTitle": "Libro {{id}}"
   },
   "citation": {
