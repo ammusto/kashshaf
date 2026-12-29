@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.9.13] — 2026-12-29
+
+**Book pages.** A text shows its base text and the texts built on it, each with View Text.
+
+**Select Texts.** Book and author pages open from the list.
+
+**Second text.** Opening another asks before replacing the current one, and each text's Contents has its own width.
+
+**Display settings.** A Default button resets them.
+
+**Browse Texts.** Sorting by death date also orders by author, then title.
+
+**Fixed.** The window froze briefly when a name search had a death year.
+
+**macOS.** A new app icon, and an install window with an arrow to Applications.
+
 ## [0.9.12] — 2026-12-27
 
 **Display settings.** Text size for each part of the app, the reader's Arabic font and its line height, in Settings.
